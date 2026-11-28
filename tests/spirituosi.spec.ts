@@ -57,7 +57,7 @@ test('the restored original audio has playable metadata and loads only on reques
 });
 
 test('the full Spirituosi text and direct media links work without JavaScript',async({browser})=>{
- const context=await browser.newContext({javaScriptEnabled:false,baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
+ const context=await browser.newContext({javaScriptEnabled:false,storageState:{cookies:[],origins:[]},baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
  const page=await context.newPage();await page.goto('/es/#spirituosi');
  await expect(page.locator('#spirituosi [data-ensemble-story]>p')).toHaveCount(4);
  await expect(page.locator('#spirituosi')).toContainText('Bernd Kornherr');

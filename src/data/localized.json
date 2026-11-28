@@ -364,7 +364,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "Musikplayer werden erst geladen, wenn Sie eine Plattform auswählen. Spotify, Apple Music, Deezer oder YouTube erhalten dann die für ihren Player erforderlichen Verbindungsdaten gemäß ihren eigenen Richtlinien.",
     "Enable sound": "Ton einschalten",
     "Mute sound": "Ton ausschalten",
-    "Watch the full video": "Vollständiges Video ansehen"
+    "Watch the full video": "Vollständiges Video ansehen",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager verwaltet die Mess-Tags dieser Website. Der Container wird nur geladen, wenn Sie der Reichweitenmessung zustimmen. Für Werbung ist eine gesonderte Einwilligung erforderlich."
   },
   "fr": {
     "Save CV as PDF": "Enregistrer le CV en PDF",
@@ -731,7 +732,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "Les lecteurs musicaux se chargent uniquement lorsque vous choisissez une plateforme. Spotify, Apple Music, Deezer ou YouTube reçoivent alors les données de connexion nécessaires à leur lecteur, selon leurs propres politiques.",
     "Enable sound": "Activer le son",
     "Mute sound": "Couper le son",
-    "Watch the full video": "Voir la vidéo complète"
+    "Watch the full video": "Voir la vidéo complète",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager gère les balises de mesure de ce site. Son conteneur ne se charge que si vous acceptez la mesure d’audience. La publicité nécessite un consentement distinct."
   },
   "it": {
     "Save CV as PDF": "Salva il CV in PDF",
@@ -1098,7 +1100,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "I lettori musicali vengono caricati solo quando scegli una piattaforma. Spotify, Apple Music, Deezer o YouTube ricevono i dati di connessione necessari al loro lettore, secondo le rispettive politiche.",
     "Enable sound": "Attiva audio",
     "Mute sound": "Disattiva audio",
-    "Watch the full video": "Guarda il video completo"
+    "Watch the full video": "Guarda il video completo",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager gestisce i tag di misurazione di questo sito. Il contenitore viene caricato solo se accetti la misurazione del pubblico. La pubblicità richiede un consenso separato."
   },
   "sv": {
     "Save CV as PDF": "Spara CV som PDF",
@@ -1465,7 +1468,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "Musikspelare laddas först när du väljer en plattform. Spotify, Apple Music, Deezer eller YouTube får då de anslutningsuppgifter som behövs för spelaren enligt sina egna policyer.",
     "Enable sound": "Aktivera ljud",
     "Mute sound": "Stäng av ljud",
-    "Watch the full video": "Se hela videon"
+    "Watch the full video": "Se hela videon",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager hanterar webbplatsens mätningstaggar. Behållaren laddas endast om du godkänner publikmätning. Annonsering kräver ett separat samtycke."
   },
   "hu": {
     "Save CV as PDF": "Önéletrajz mentése PDF-ként",
@@ -1832,7 +1836,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "A zenelejátszók csak a platform kiválasztásakor töltődnek be. A Spotify, Apple Music, Deezer vagy YouTube ekkor megkapja a lejátszóhoz szükséges kapcsolati adatokat, a saját szabályzata szerint.",
     "Enable sound": "Hang bekapcsolása",
     "Mute sound": "Némítás",
-    "Watch the full video": "Teljes videó megtekintése"
+    "Watch the full video": "Teljes videó megtekintése",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "A Google Tag Manager kezeli a webhely mérési címkéit. A tároló csak akkor töltődik be, ha hozzájárulsz a látogatottság méréséhez. A hirdetéshez külön hozzájárulás szükséges."
   },
   "hr": {
     "Save CV as PDF": "Spremi životopis kao PDF",
@@ -2199,7 +2204,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "Glazbeni reproduktori učitavaju se tek kada odaberete platformu. Spotify, Apple Music, Deezer ili YouTube tada primaju podatke o vezi potrebne za reproduktor, prema vlastitim pravilima.",
     "Enable sound": "Uključi zvuk",
     "Mute sound": "Isključi zvuk",
-    "Watch the full video": "Pogledaj cijeli video"
+    "Watch the full video": "Pogledaj cijeli video",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager upravlja oznakama za mjerenje na ovoj stranici. Spremnik se učitava samo ako prihvatiš mjerenje posjećenosti. Oglašavanje zahtijeva zasebnu privolu."
   },
   "ru": {
     "Save CV as PDF": "Сохранить резюме в PDF",
@@ -2566,7 +2572,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "Музыкальные плееры загружаются только после выбора платформы. Spotify, Apple Music, Deezer или YouTube затем получают данные подключения, необходимые для работы плеера, в соответствии со своими правилами.",
     "Enable sound": "Включить звук",
     "Mute sound": "Выключить звук",
-    "Watch the full video": "Смотреть полное видео"
+    "Watch the full video": "Смотреть полное видео",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager управляет тегами измерения на этом сайте. Контейнер загружается только с вашего согласия на измерение посещаемости. Для рекламы требуется отдельное согласие."
   },
   "zh-TW": {
     "Save CV as PDF": "將履歷儲存為 PDF",
@@ -2933,7 +2940,8 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "音樂播放器僅在您選擇平台後載入。Spotify、Apple Music、Deezer 或 YouTube 屆時會依各自政策接收提供播放器所需的連線資料。",
     "Enable sound": "開啟聲音",
     "Mute sound": "靜音",
-    "Watch the full video": "觀看完整影片"
+    "Watch the full video": "觀看完整影片",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager 管理本網站的分析標籤。只有在你同意受眾分析後，系統才會載入其容器。廣告需要另行同意。"
   },
   "ja": {
     "Save CV as PDF": "履歴書をPDFで保存",
@@ -3300,6 +3308,7 @@
     "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.": "音楽プレーヤーは、サービスを選択したときにのみ読み込まれます。Spotify、Apple Music、Deezer、YouTube は、それぞれの方針に従い、プレーヤーの提供に必要な接続情報を受け取ります。",
     "Enable sound": "音声をオン",
     "Mute sound": "ミュート",
-    "Watch the full video": "動画全編を見る"
+    "Watch the full video": "動画全編を見る",
+    "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.": "Google Tag Manager は、このサイトの計測タグを管理します。コンテナは、アクセス解析に同意した場合にのみ読み込まれます。広告には別途同意が必要です。"
   }
 }

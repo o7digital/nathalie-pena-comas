@@ -53,7 +53,7 @@ for (const [lang,width] of [['es',1440],['en',390],['fr',390],['fr',320],['de',7
 }
 
 test('the full biography remains readable without JavaScript',async({browser})=>{
- const context=await browser.newContext({javaScriptEnabled:false,baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
+ const context=await browser.newContext({javaScriptEnabled:false,storageState:{cookies:[],origins:[]},baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
  const page=await context.newPage();await page.goto('/fr/#about');
  await expect(page.locator('#about .biography-prose>p')).toHaveCount(12);
  await expect(page.locator('#about')).toContainText('Joyce DiDonato');
@@ -111,7 +111,7 @@ test('French PDF button opens its localized print edition and the return link wo
 });
 
 test('the print edition works as a readable document without JavaScript',async({browser})=>{
- const context=await browser.newContext({javaScriptEnabled:false,baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
+ const context=await browser.newContext({javaScriptEnabled:false,storageState:{cookies:[],origins:[]},baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
  const page=await context.newPage();
  await page.goto('/fr/cv/');
  await expect(page.locator('[data-biography]')).toHaveCount(6);

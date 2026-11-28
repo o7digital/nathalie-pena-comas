@@ -61,6 +61,6 @@ test('browser Back dismisses the player, Forward restores the chooser without a 
 });
 
 test('external destinations still work without JavaScript and booking links do not enter the listening chooser',async({browser,page})=>{
- const context=await browser.newContext({javaScriptEnabled:false,baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});const plain=await context.newPage();await plain.goto('/es/#music');await expect(plain.locator('.release-feature [data-listen]')).toHaveAttribute('href','https://orcd.co/quintoelemento');await expect(plain.locator('#music-modal')).not.toBeVisible();await context.close();
+ const context=await browser.newContext({javaScriptEnabled:false,storageState:{cookies:[],origins:[]},baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});const plain=await context.newPage();await plain.goto('/es/#music');await expect(plain.locator('.release-feature [data-listen]')).toHaveAttribute('href','https://orcd.co/quintoelemento');await expect(plain.locator('#music-modal')).not.toBeVisible();await context.close();
  await page.goto('/es/');for(const link of await page.locator('a[href*="tuboleta.com.do"]').all())await expect(link).not.toHaveAttribute('data-listen');
 });

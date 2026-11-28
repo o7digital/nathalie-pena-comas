@@ -43,7 +43,7 @@ test('video loads on confirmation, traps focus, and restores focus on Escape', a
  await expect(page.locator('#video-fallback')).toHaveAttribute('href', /otT5_7vJYv4/);
 });
 test('language routes work without JavaScript; localized SEO and sitemap exist', async ({ browser, request }) => {
- const context = await browser.newContext({ javaScriptEnabled: false, baseURL: process.env.TEST_BASE_URL || "http://localhost:4322" }); const page = await context.newPage();
+ const context = await browser.newContext({ javaScriptEnabled: false, storageState:{cookies:[],origins:[]}, baseURL: process.env.TEST_BASE_URL || "http://localhost:4322" }); const page = await context.newPage();
  await page.goto('/es/'); await page.locator('.language-switch summary').click(); await page.locator('.language-switch a[lang="en"]').click();
  await expect(page).toHaveURL(/\/en\/$/); await expect(page.locator('.hero-ctas a').first()).toContainText('Discover Nathalie');
  await expect(page.locator('link[hreflang="es"]')).toHaveCount(1);
@@ -52,10 +52,12 @@ test('language routes work without JavaScript; localized SEO and sitemap exist',
  for (const path of ['/es/privacy/', '/en/privacy/', '/robots.txt', '/sitemap.xml']) expect((await request.get(path)).ok()).toBe(true);
  await context.close();
 });
+test.describe('direct analytics consent',()=>{
+test.use({storageState:{cookies:[],origins:[]}});
 test('analytics and advertising require separate consent; withdrawal persists', async ({ page }) => {
  const gaEvents: string[] = []; const pixelEvents: string[] = [];
  await page.route('**/en/', async route => {
-  const response = await route.fetch(); const body = (await response.text()).replace(/data-ga(?:="")?(?=[ >])/, 'data-ga="G-TEST123"').replace(/data-pixel(?:="")?(?=[ >])/, 'data-pixel="123456"');
+  const response = await route.fetch(); const body = (await response.text()).replace(/data-gtm="[^"]*"/, 'data-gtm=""').replace(/data-ga(?:="")?(?=[ >])/, 'data-ga="G-TEST123"').replace(/data-pixel(?:="")?(?=[ >])/, 'data-pixel="123456"');
   await route.fulfill({ response, body });
  });
  await page.route('https://www.googletagmanager.com/**', route => { gaEvents.push(route.request().url()); return route.fulfill({body:'',contentType:'text/javascript'}); });
@@ -75,6 +77,7 @@ test('analytics and advertising require separate consent; withdrawal persists', 
  await page.locator('footer [data-preferences]').click(); await page.locator('[data-consent="reject"]').click(); await page.waitForLoadState('networkidle');
  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('npc-consent-v1') || '{}').analytics)).toBe(false);
  expect(gaEvents).toHaveLength(1);
+});
 });
 test('reduced motion keeps content visible', async ({ page }) => {
  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/es/');

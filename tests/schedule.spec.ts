@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import official from '../cms/schedule-official-2026-11-08.json' with {type:'json'};
-test.use({javaScriptEnabled:false});
+test.use({javaScriptEnabled:false,storageState:{cookies:[],origins:[]}});
 
 for(const lang of ['es','en'] as const)for(const width of [390,1440]){
  test(`${lang} official agenda follows the hero and works without JavaScript at ${width}px`,async({page})=>{

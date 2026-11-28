@@ -2913,10 +2913,17 @@
           "auxiliary": false
         },
         {
+          "key": "copy:Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.",
+          "source": "Google Tag Manager gestiona las etiquetas de medición de este sitio. Su contenedor se carga solo si aceptas la medición de audiencia. La publicidad requiere su consentimiento separado.",
+          "english": "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.",
+          "label": "Párrafo 1",
+          "auxiliary": false
+        },
+        {
           "key": "copy:Audience measurement and advertising are disabled by default. If configured, Google Analytics 4 and Meta Pixel load only after you consent to the relevant category. They may record visits and music platform clicks, including destination, language and link section. You can reject both categories without limiting navigation.",
           "source": "La medición de audiencia y la publicidad están desactivadas por defecto. Cuando se configuren, Google Analytics 4 y Meta Pixel solo se cargarán después de tu consentimiento para la categoría correspondiente. Podrán registrar visitas y clics hacia plataformas musicales, con el destino, idioma y sección del enlace. Puedes rechazar ambas categorías sin limitar la navegación.",
           "english": "Audience measurement and advertising are disabled by default. If configured, Google Analytics 4 and Meta Pixel load only after you consent to the relevant category. They may record visits and music platform clicks, including destination, language and link section. You can reject both categories without limiting navigation.",
-          "label": "Párrafo 1",
+          "label": "Párrafo 2",
           "auxiliary": false
         },
         {
@@ -2930,7 +2937,7 @@
           "key": "copy:If you save a choice, this browser stores your preferences locally for up to 180 days. You can change them or withdraw consent here or in the footer. If storage is blocked, your choice applies only to the current session.",
           "source": "Si guardas una elección, este navegador conserva tus preferencias en almacenamiento local durante un máximo de 180 días. Puedes cambiarlas o retirar tu consentimiento aquí o en el pie de página. Si el almacenamiento está bloqueado, tu elección solo se aplica a la sesión actual.",
           "english": "If you save a choice, this browser stores your preferences locally for up to 180 days. You can change them or withdraw consent here or in the footer. If storage is blocked, your choice applies only to the current session.",
-          "label": "Párrafo 2",
+          "label": "Párrafo 3",
           "auxiliary": false
         },
         {
@@ -2951,14 +2958,14 @@
           "key": "copy:Images and fonts are served from this site. The home introduction automatically loads a muted YouTube video. Other videos load after playback confirmation. Players use youtube-nocookie.com; YouTube receives connection data under its own terms. External music platforms apply their own policies when opened.",
           "source": "Las imágenes y las fuentes se sirven desde este sitio. La introducción del inicio carga automáticamente un video de YouTube sin sonido. Los demás videos se cargan tras confirmar la reproducción. Los reproductores usan youtube-nocookie.com; YouTube recibe datos de conexión según sus propias condiciones. Las plataformas musicales externas aplican sus políticas al abrirlas.",
           "english": "Images and fonts are served from this site. The home introduction automatically loads a muted YouTube video. Other videos load after playback confirmation. Players use youtube-nocookie.com; YouTube receives connection data under its own terms. External music platforms apply their own policies when opened.",
-          "label": "Párrafo 3",
+          "label": "Párrafo 4",
           "auxiliary": false
         },
         {
           "key": "copy:Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.",
           "source": "Los reproductores musicales se cargan únicamente al seleccionar una plataforma. Spotify, Apple Music, Deezer o YouTube reciben entonces los datos de conexión necesarios para ofrecer su reproductor, conforme a sus propias políticas.",
           "english": "Music players load only when you select a platform. Spotify, Apple Music, Deezer or YouTube then receive the connection data needed to provide their player, under their own policies.",
-          "label": "Párrafo 4",
+          "label": "Párrafo 5",
           "auxiliary": false
         },
         {
@@ -2972,7 +2979,7 @@
           "key": "copy:Vercel hosts the site and may process technical connection data to deliver pages. For enquiries about the artist or use of her content, use the representation details in the Contact section.",
           "source": "Vercel aloja el sitio y puede procesar datos técnicos de conexión para entregar las páginas. Para consultas sobre la artista o el uso de sus contenidos, utiliza los contactos de representación de la sección Contacto.",
           "english": "Vercel hosts the site and may process technical connection data to deliver pages. For enquiries about the artist or use of her content, use the representation details in the Contact section.",
-          "label": "Párrafo 5",
+          "label": "Párrafo 6",
           "auxiliary": false
         },
         {

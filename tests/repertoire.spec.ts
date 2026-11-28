@@ -34,7 +34,7 @@ for (const [lang,width] of [['fr',390],['es',1440],['en',768],['de',320],['ru',3
 }
 
 test('all 58 official entries remain readable without JavaScript', async ({browser}) => {
- const context=await browser.newContext({javaScriptEnabled:false,baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
+ const context=await browser.newContext({javaScriptEnabled:false,storageState:{cookies:[],origins:[]},baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
  const page=await context.newPage(); await page.goto('/fr/#repertorio');
  await expect(page.locator('[data-repertoire-tabs]')).toBeHidden();
  await expect(page.locator('#repertoire-opera')).toBeVisible();

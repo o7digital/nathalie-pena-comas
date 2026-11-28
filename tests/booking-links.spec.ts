@@ -18,7 +18,7 @@ for(const lang of ['es','en','fr','de','it','sv','hu','hr','ru','zh-TW','ja']){
 }
 
 test('original performance, album and news destinations are available without JavaScript',async({browser})=>{
- const context=await browser.newContext({javaScriptEnabled:false,baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
+ const context=await browser.newContext({javaScriptEnabled:false,storageState:{cookies:[],origins:[]},baseURL:process.env.TEST_BASE_URL||'http://localhost:4322'});
  const page=await context.newPage();await page.goto('/es/');
  const media=page.locator('[data-official-links="videos"]');await media.locator('summary').click();
  await expect(media.locator('a[href="https://www.youtube.com/watch?v=ep8oTorhG5E"]')).toContainText('Andrea Bocelli');

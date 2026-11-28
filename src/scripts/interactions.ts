@@ -63,14 +63,28 @@ const analyticsBox = $<HTMLInputElement>('#consent-analytics'); const marketingB
 const consentKey = 'npc-consent-v1'; const maxAge = 180 * 86400000;
 function readConsent(): Consent | null { try { const value = JSON.parse(localStorage.getItem(consentKey) ?? 'null'); return value && typeof value.analytics === 'boolean' && typeof value.marketing === 'boolean' && typeof value.time === 'number' && Date.now() - value.time < maxAge ? value : null; } catch { return null; } }
 let consent = readConsent();
+const gtm = document.body.dataset.gtm ?? '',hasGtm=/^GTM-[A-Z0-9]+$/.test(gtm);
 const ga = document.body.dataset.ga ?? ''; const pixel = document.body.dataset.pixel ?? '';
-const configured = /^G-[A-Z0-9]+$/.test(ga) || /^\d+$/.test(pixel);
+const hasGa=/^G-[A-Z0-9]+$/.test(ga),configured = hasGtm || hasGa || /^\d+$/.test(pixel);
+let googleLoaded=false,lastGoogleConsent='';
+function googleConsent(){return {analytics_storage:consent?.analytics?'granted':'denied',ad_storage:consent?.marketing?'granted':'denied',ad_user_data:consent?.marketing?'granted':'denied',ad_personalization:consent?.marketing?'granted':'denied'};}
+if(hasGtm||hasGa){
+ win.dataLayer ||= [];
+ win.gtag ||= function(){win.dataLayer!.push(arguments);};
+ win.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+ win.gtag('js',new Date());
+}
+function updateGoogleConsent(){
+ const state=googleConsent(),serialized=JSON.stringify(state);
+ if(win.gtag&&serialized!==lastGoogleConsent){win.gtag('consent','update',state);win.dataLayer!.push({event:'site_consent_update',...state});lastGoogleConsent=serialized;}
+}
 function addScript(src: string) { const script = document.createElement('script'); script.src = src; script.async = true; document.head.append(script); }
 function activate() {
- if (consent?.analytics && /^G-[A-Z0-9]+$/.test(ga) && !win.gtag) {
-  win.dataLayer = []; win.gtag = (...args) => win.dataLayer!.push(args);
-  win.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-  win.gtag('js', new Date()); win.gtag('config', ga, { send_page_view: true }); addScript(`https://www.googletagmanager.com/gtag/js?id=${ga}`);
+ updateGoogleConsent();
+ if(consent?.analytics&&!googleLoaded&&(hasGtm||hasGa)){
+  googleLoaded=true;
+  if(hasGtm){win.dataLayer!.push({'gtm.start':Date.now(),event:'gtm.js'});addScript(`https://www.googletagmanager.com/gtm.js?id=${gtm}`);}
+  else{win.gtag!('config',ga,{send_page_view:true});addScript(`https://www.googletagmanager.com/gtag/js?id=${ga}`);}
  }
  if (consent?.marketing && /^\d+$/.test(pixel) && !win.fbq) {
   const fbq: NonNullable<AnalyticsWindow['fbq']> = (...args) => { if (fbq.callMethod) fbq.callMethod(...args); else fbq.queue!.push(args); };
@@ -90,9 +104,17 @@ document.querySelectorAll<HTMLElement>('[data-consent]').forEach(button => butto
  try { localStorage.setItem(consentKey, JSON.stringify(consent)); } catch { /* Storage may be blocked; this session still respects the choice. */ }
  consentDialog?.close();
  if ((previous?.analytics && !consent.analytics) || (previous?.marketing && !consent.marketing)) {
-  win.gtag?.('consent', 'update', { analytics_storage: 'denied' }); win.fbq?.('consent', 'revoke');
+  updateGoogleConsent();if(!consent.marketing)win.fbq?.('consent','revoke');
   // Remove provider scripts and cookies by reloading into the saved denied state.
-  for (const cookie of document.cookie.split(';')) { const name = cookie.split('=')[0].trim(); if (/^(_ga|_gid|_gat|_fbp|_fbc)/.test(name)) { const domains = [location.hostname, '.' + location.hostname, '.' + location.hostname.split('.').slice(-2).join('.')]; document.cookie = `${name}=; Max-Age=0; path=/`; domains.forEach(domain => { document.cookie = `${name}=; Max-Age=0; path=/; domain=${domain}`; }); } }
+  for(const cookie of document.cookie.split(';')){
+   const name=cookie.split('=')[0].trim();
+   const analyticsRevoked=previous?.analytics&&!consent.analytics,marketingRevoked=previous?.marketing&&!consent.marketing;
+   if(analyticsRevoked&&/^(_ga(?:_|$)|_gid$|_gat(?:_|$))/.test(name)||marketingRevoked&&/^(_gcl_|_gac_|_fbp$|_fbc$)/.test(name)){
+    const domains=[location.hostname,'.'+location.hostname,'.'+location.hostname.split('.').slice(-2).join('.')],paths=new Set(['/']),parts=location.pathname.split('/').filter(Boolean);
+    for(let i=1;i<=parts.length;i++){const path='/'+parts.slice(0,i).join('/');paths.add(path);paths.add(path+'/');}
+    for(const path of paths){document.cookie=`${name}=; Max-Age=0; path=${path}`;domains.forEach(domain=>{document.cookie=`${name}=; Max-Age=0; path=${path}; domain=${domain}`;});}
+   }
+  }
   location.reload(); return;
  }
  activate();
@@ -105,7 +127,7 @@ document.addEventListener('click', e => {
  const platform = providers[url.hostname]; if (!platform) return;
  const section=anchor.closest<HTMLElement>('#music-modal')?.dataset.sourceSection||anchor.closest('section')?.id||'footer';
  const event = { platform, destination: url.href, language: document.body.dataset.lang, section };
- if (consent?.analytics) win.gtag?.('event', 'music_platform_click', event);
+ if(consent?.analytics){if(hasGtm)win.dataLayer?.push({event:'music_platform_click',...event});else win.gtag?.('event','music_platform_click',event);}
  if (consent?.marketing) win.fbq?.('trackCustom', 'MusicPlatformClick', event);
 });
 // Keep keyboard navigation inside the active dialogue, including reverse Tab.
