@@ -203,9 +203,12 @@ export function createStudioServer(options = {}) {
   const hasProtectedEdit=rules.some(rule=>{
    const section=siteMap.sections.find(section=>section.id===rule.id);
    return (change.texts||[]).some(row=>{
-    const field=section.fields.find(field=>field.key===row.key);if(!field)return false;
-    const value=before.site_texts.find(text=>text.key===row.key&&text.locale==='es')?.value??field.source;
-    return rule.protected_keywords.some(word=>keywordPresent(value,word));
+    const field=section.fields.find(field=>field.key===row.key),recordKey=row.key.match(/^content:([^:]+):([^:]+):([^:]+)$/);
+    const collection=section.collection||(section.id==='home'?'albums':null);
+    const record=recordKey&&recordKey[1]===collection?sectionRecords(section,before).find(record=>record.id===recordKey[2]):null;
+    if(!field&&!record)return false;
+    const value=before.site_texts.find(text=>text.key===row.key&&text.locale==='es')?.value;
+    return rule.protected_keywords.some(word=>keywordPresent(value,word)||keywordPresent(field?.source??record?.[recordKey?.[3]],word));
    })||change.record&&sectionRecords(section,before).some(row=>row.id===change.record.id&&Object.keys(change.record.data).some(field=>typeof row[field]==='string'&&rule.protected_keywords.some(word=>keywordPresent(row[field],word))));
   });
   if(hasProtectedEdit)await requireSeoAccess(s);

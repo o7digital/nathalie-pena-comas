@@ -118,3 +118,12 @@ test('SEO unlocking checks the current artist ID and refuses unrelated editors a
  assert.equal((await other.request('/api/seo-access/unlock','POST',{password:seoPassword})).status,403);
  assert.equal((await other.rule('about')).status,423);assert.equal(other.writes.length,0);
 });
+test('protected record copy also requires SEO access through the individual text endpoint',async t=>{
+ const s=await setup(t);assert.equal((await s.rule('albums',{protected_keywords:['Alta Gracia']})).status,200);
+ s.content.site_texts.push({id:'album-title-es',key:'content:albums:album-a:title',locale:'es',value:'Alta Gracia',status:'published'});
+ await s.request('/api/seo-access/lock','POST',{});
+ assert.equal((await s.request('/api/content/site_texts/album-title-es','PATCH',{value:'Alta Gracia · Nueva edición'})).status,423);
+ assert.equal(s.content.site_texts.find(row=>row.id==='album-title-es').value,'Alta Gracia');
+ await s.request('/api/seo-access/unlock','POST',{password:seoPassword});
+ assert.equal((await s.request('/api/content/site_texts/album-title-es','PATCH',{value:'Alta Gracia · Nueva edición'})).status,200);
+});
