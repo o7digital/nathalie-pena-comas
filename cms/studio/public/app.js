@@ -9,6 +9,8 @@ import {editingKinds,guidanceBadge,editingLegend} from './editor-guidance.js';
 import {uploadPhoto} from './media-upload.js';
 import {validatePhotoFile} from './photo-data.js';
 import {userGuideMarkup} from './guide.js';
+import {createSeoAccessUI} from './seo-access.js';
+import {createGuideTour} from './guide-tour.js';
 import {createVideoUploadUI} from './video-upload.js';
 import {videoSourceType} from './video-data.js';
 export {};
@@ -38,7 +40,7 @@ async function api(path,options={}){
  const data=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(data.error||'No se pudo completar la solicitud.');error.status=response.status;if(data.savedContactId)error.savedContactId=data.savedContactId;throw error;}return data;
 }
-function showLogin(error=''){visualUI?.destroy();visualUI=null;seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
+function showLogin(error=''){visualUI?.destroy();visualUI=null;seoAccessUI.reset();guideTour.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
 async function reload(){const result=await api('/api/content');state.data=result.content;state.seoRules=result.seoRules||[];renderNavigation();render();}
 function renderNavigation(){
  $('#navigation').innerHTML=nav.map(([key,title,glyph])=>`<a class="nav-item ${route()===key?'active':''} ${key==='arm'?'arm':''}" href="#${key}" ${route()===key?'aria-current="page"':''}>${icon(glyph)}<span>${title}</span>${['gallery','videos','albums'].includes(key)?`<small class="nav-count">${state.data?.[collectionFor[key]]?.filter(r=>r.status!=='archived').length??''}</small>`:''}</a>`).join('');
@@ -47,7 +49,7 @@ function renderNavigation(){
 function actions(add=true){return `<div class="head-actions"><a class="button quiet" href="${escapeHtml(state.config.preview)}" target="_blank" rel="noopener">Ver sitio ↗</a>${add?`<button class="button primary" ${['gallery','videos'].includes(route())?'data-editing-kind="media"':''} data-action="new">＋ ${route()==='gallery'?'Subir fotos':route()==='videos'?'Subir vídeo':route()==='concerts'?'Nueva actuación':'Nuevo álbum'}</button>`:`<button class="button gold" data-action="publish">Actualizar vista previa ↗</button>`}</div>`;}
 function heading(title,subtitle,add=true){
  const index=state.site.sections.findIndex(section=>section.id===route());
- return `<header class="page-head editorial-head"><div class="page-head-copy"><span class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> MI UNIVERSO ARTÍSTICO</span><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div>${actions(add)}${index>=0?`<span class="section-edition" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>`:''}</header>`;
+ return `<header class="page-head editorial-head"><div class="page-head-copy"><span class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> MI UNIVERSO ARTÍSTICO</span><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div>${actions(add)}${index>=0?`<span class="section-edition" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>`:''}</header>`+seoAccessUI.banner();
 }
 function render(){
  if(!state.data)return;
@@ -55,7 +57,7 @@ function render(){
  renderNavigation();const current=route();
  closeNav();
  if(current==='overview')return dashboard();
- if(current==='guide'){$('#main').innerHTML=userGuideMarkup();return;}
+ if(current==='guide'){$('#main').innerHTML=userGuideMarkup(guideTour.cards());return;}
  if(current==='arm')return renderArm();
  if(current==='social')return socialUI.show();
  if(current==='analytics')return reportingUI.show();
@@ -119,7 +121,7 @@ function sectionEditor(section,collapsed=false){
  const picture=section.image?state.data.site_images.find(row=>row.key===section.image):null;
  const input=field=>{const kind=guidanceFor({key:field.key});const value=state.drafts[field.key]??spanishValue(field),email=field.source.includes('@')&&!field.source.includes(' '),short=email||['Título','Antetítulo','Texto del enlace'].includes(field.label)&&value.length<160;return `<label class="copy-field" data-editing-kind="${kind}"><span>${email?'Correo electrónico':escapeHtml(field.label)} ${guidanceBadge(kind)}</span>${short?`<input type="${email?'email':'text'}" data-text-key="${escapeHtml(field.key)}" value="${escapeHtml(value)}" required>`:`<textarea data-text-key="${escapeHtml(field.key)}" rows="${value.length>250?5:value.length>85?3:2}">${escapeHtml(value)}</textarea>`}<small class="editing-field-help">${editingKinds[kind].help}</small></label>`;};
  const main=section.fields.filter(field=>!field.auxiliary),extra=section.fields.filter(field=>field.auxiliary);
- const body=`<div class="section-editor-layout ${picture?'with-photo':''}"><form class="section-copy" data-section-form="${section.id}"><div class="language-banner"><span class="source-language">ES</span><div><strong>Escribe en español.</strong><p>Al guardar, se actualizan automáticamente los otros 10 idiomas.</p></div><span class="badge ${state.config.translationReady?'published':'draft'}">${state.config.translationReady?'Traducción automática':'Traducción no configurada'}</span></div><div class="section-editor-toolbar"><p class="editable-hint">Rojo: SEO · No tocar. Verde: puedes editar. Azul: subir fotos y vídeos.</p><button type="button" class="button translate-button" data-action="translate-again" title="Guarda el español que ves y actualiza sus diez traducciones" ${state.config.translationReady?'':'disabled'}>Traducir a 10 idiomas ↗</button></div><div class="copy-fields">${main.map(input).join('')}</div>${extra.length?`<details class="auxiliary-fields"><summary>Etiquetas y controles · ${extra.length}</summary><div class="copy-fields">${extra.map(input).join('')}</div></details>`:''}<p class="form-error section-save-error" role="alert"></p><footer class="section-save"><p>Después de guardar, actualiza la vista previa para ver los cambios en el sitio.</p><button class="button primary" type="submit" ${section.fields.some(row=>Object.hasOwn(state.drafts,row.key))?'':'disabled'}>Guardar y traducir ↗</button></footer></form>${picture?`<aside class="section-photo-panel" data-editing-kind="media"><div class="section-photo-frame"><span class="photo-caption-tag">NATHALIE PEÑA-COMAS</span><img src="${image(picture,960)}" alt="${escapeHtml(section.title)} — imagen actual"></div><div class="section-photo-copy">${guidanceBadge('media')}<span class="eyebrow">IMAGEN DE LA SECCIÓN</span><h2>${escapeHtml(section.title)}</h2><button class="button" data-edit="${escapeHtml(picture.id)}" data-collection="site_images">Cambiar imagen ↗</button></div></aside>`:''}</div>`;
+ const body=`<div class="section-editor-layout ${picture?'with-photo':''}"><form class="section-copy" data-section-form="${section.id}"><div class="language-banner"><span class="source-language">ES</span><div><strong>Escribe en español.</strong><p>Al guardar, se actualizan automáticamente los otros 10 idiomas.</p></div><span class="badge ${state.config.translationReady?'published':'draft'}">${state.config.translationReady?'Traducción automática':'Traducción no configurada'}</span></div><div class="section-editor-toolbar"><p class="editable-hint">Rojo: SEO · Contraseña requerida. Verde: puedes editar. Azul: subir fotos y vídeos.</p><button type="button" class="button translate-button" data-action="translate-again" title="Guarda el español que ves y actualiza sus diez traducciones" ${state.config.translationReady?'':'disabled'}>Traducir a 10 idiomas ↗</button></div><div class="copy-fields">${main.map(input).join('')}</div>${extra.length?`<details class="auxiliary-fields"><summary>Etiquetas y controles · ${extra.length}</summary><div class="copy-fields">${extra.map(input).join('')}</div></details>`:''}<p class="form-error section-save-error" role="alert"></p><footer class="section-save"><p>Después de guardar, actualiza la vista previa para ver los cambios en el sitio.</p><button class="button primary" type="submit" ${section.fields.some(row=>Object.hasOwn(state.drafts,row.key))?'':'disabled'}>Guardar y traducir ↗</button></footer></form>${picture?`<aside class="section-photo-panel" data-editing-kind="media"><div class="section-photo-frame"><span class="photo-caption-tag">NATHALIE PEÑA-COMAS</span><img src="${image(picture,960)}" alt="${escapeHtml(section.title)} — imagen actual"></div><div class="section-photo-copy">${guidanceBadge('media')}<span class="eyebrow">IMAGEN DE LA SECCIÓN</span><h2>${escapeHtml(section.title)}</h2><button class="button" data-edit="${escapeHtml(picture.id)}" data-collection="site_images">Cambiar imagen ↗</button></div></aside>`:''}</div>`;
  return collapsed?`<details class="section-copy-panel panel" open><summary><span>${icon('text')} Textos de ${escapeHtml(section.title)}</span><small>${section.fields.length} textos editables · Español → 10 idiomas</small></summary>${body}</details>`:`<section class="panel section-copy-panel">${body}</section>`;
 }
 function translationReview(){
@@ -170,7 +172,8 @@ function guidanceFor(target){
 }
 function applySeoLocks(){
  const section=state.site.sections.find(section=>section.id===route());if(!section)return;
- for(const input of document.querySelectorAll('[data-text-key]'))if(seoLocks({key:input.dataset.textKey}).length){input.disabled=true;input.title='SEO · No tocar. Texto fijado.';}
+ for(const input of document.querySelectorAll('[data-text-key]')){input.readOnly=guidanceFor({key:input.dataset.textKey})==='seo'&&!seoAccessUI.unlocked();if(seoLocks({key:input.dataset.textKey}).length){input.disabled=true;input.title='SEO · Sección fijada.';}}
+ for(const input of document.querySelectorAll('#editor-fields [data-editing-kind="seo"] input,#editor-fields [data-editing-kind="seo"] textarea'))input.readOnly=!seoAccessUI.unlocked();
  const frozen=state.seoRules.some(rule=>rule.id===section.id&&rule.locked);
  if(frozen)for(const hint of document.querySelectorAll('.section-copy .editable-hint'))hint.textContent='Sección fijada en SEO. Desbloquéala para editar.';
  for(const button of document.querySelectorAll('[data-section-form] [type=submit], [data-action="translate-again"]'))if(frozen||(button.dataset.action==='translate-again'&&section.fields.some(field=>seoLocks({key:field.key}).length))){button.disabled=true;button.title='Desbloquea la sección correspondiente en SEO antes de modificarla.';}
@@ -194,7 +197,7 @@ function changeVisualText(target,value){
 }
 function mountSectionVisual(section){
  const root=$('.visual-editor');if(!root)return;
- visualUI=mountVisualEditor(root,{section,rows:visualRows(section),photos:visualPhotos(section),valueOf:visualValue,photoOf:visualPhoto,prefs:state.visualPrefs,dirtyCount:()=>visualDirty(section),busy:()=>state.translating,guidanceFor,canEdit:target=>!state.seoRules.some(rule=>rule.id===section.id&&rule.locked)&&!seoLocks(target).length,
+ visualUI=mountVisualEditor(root,{section,rows:visualRows(section),photos:visualPhotos(section),valueOf:visualValue,photoOf:visualPhoto,prefs:state.visualPrefs,dirtyCount:()=>visualDirty(section),busy:()=>state.translating,guidanceFor,canEdit:target=>!state.seoRules.some(rule=>rule.id===section.id&&rule.locked)&&!seoLocks(target).length&&(target.collection==='site_images'||guidanceFor(target)!=='seo'||seoAccessUI.unlocked()),
   onText:changeVisualText,onSave:()=>saveVisual(section),onPhoto:async(row,file)=>{
    if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type))throw Error('Selecciona una foto JPG, PNG, WebP o AVIF.');
    if(file.size>25*1024*1024)throw Error('El máximo es 25 MB por fotografía.');
@@ -269,7 +272,7 @@ function openEditor(id=null,explicitCollection=null,selectedDate=null){
  if(id)for(const field of ['title','detail','credit','ensemble','venue','city']){const key=targetKey({collection,id,field});if(Object.hasOwn(state.recordDrafts,key))row[field]=state.recordDrafts[key];}
  state.editor={collection,id};state.editorImage=(id?state.photoDrafts[`${collection}:${id}`]:null)||imageId(row)||'';
  $('#editor-eyebrow').textContent=labels[collection];$('#editor-title').textContent=collection==='concerts'?(id?'Editar actuación':'Nueva actuación'):(id?'Cada detalle cuenta.':'Algo nuevo empieza aquí.');$('#editor-error').textContent='';
- let html='<p class="editor-help">Rojo: SEO · No tocar. Verde: puedes editar. Azul: subir fotos y vídeos.</p>';
+ let html='<p class="editor-help">Rojo: SEO · Contraseña requerida. Verde: puedes editar. Azul: subir fotos y vídeos.</p>';
  if(collection==='videos')html+=videoUploadUI.open(row);else videoUploadUI.reset();
  if(['gallery','albums','videos','site_images'].includes(collection))html+=editorPhoto();
  if(collection==='site_texts')html+=`<span class="badge accent">${language[row.locale]}</span><p class="editor-help">${escapeHtml(textName(row))}</p><label class="guided-field" data-editing-kind="${guidanceFor({key:row.key})}">Tu texto ${guidanceBadge(guidanceFor({key:row.key}))}<textarea name="value" rows="10">${escapeHtml(row.value)}</textarea></label>`;
@@ -283,7 +286,7 @@ function openEditor(id=null,explicitCollection=null,selectedDate=null){
  html+=select('Visibilidad','status',row.status||'draft',[['draft','Borrador · Solo en tu Studio'],['published','Publicado · Incluir en la vista previa'],['archived','Archivado · Fuera del sitio']]);
  if(['gallery','albums','videos','concerts'].includes(collection))html+='<p class="editor-help">Escribe en español. Las traducciones se generan automáticamente al guardar; los nombres de artistas y obras se conservan.</p>';
  html+='<p class="editor-help">Guarda tus cambios y actualiza la vista previa cuando todo esté listo.</p>';
- $('#editor-fields').innerHTML=html;$('#editor').showModal();if(collection==='videos')videoUploadUI.mounted();
+ $('#editor-fields').innerHTML=html;if($('#editor-fields .guided-field[data-editing-kind=seo]'))$('#editor-fields').insertAdjacentHTML('afterbegin',seoAccessUI.banner('editor-seo-elevation'));$('#editor').showModal();applySeoLocks();if(collection==='videos')videoUploadUI.mounted();
 }
 function youtubeId(value){const raw=value.trim();if(/^[A-Za-z\d_-]{11}$/.test(raw))return raw;try{const url=new URL(raw);if(['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(url.hostname)){const id=url.hostname==='youtu.be'?url.pathname.split('/')[1]:url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).at(-1);if(/^[A-Za-z\d_-]{11}$/.test(id||''))return id;}}catch{}throw new Error('Revisa el enlace de YouTube.');}
 async function saveEditor(event){
@@ -384,12 +387,14 @@ async function startSession(){
  state.site=await api('/api/site-map');nav=[['overview','Resumen','home'],...state.site.sections.map(section=>[section.id,section.title,section.icon]),['seo','SEO · Secciones','search'],['arm','Relaciones · ARM','people'],['social','O7 Pulse Social','globe'],['analytics','Analytics & Reporting','layout'],['subscription','Mi suscripción','briefcase'],['guide','Guía de uso','text']];
  $('#sidebar-preview').href=state.config.preview;
  if(state.config.includedUntil){const date=new Date(state.config.includedUntil);if(Number.isFinite(date.getTime()))$('#workspace-plan').textContent='Hosting incluido hasta el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Mexico_City'}).format(date)+' · Renovación por configurar';}
- await reload();
+ await reload();seoAccessUI.schedule();
 }
 async function init(){try{state.config=await api('/api/config');$('#login-mode-label').hidden=!state.config.armReady;await startSession();}catch(error){showLogin(error.status===401?'':error.message);}}
 const armUI=createArmUI({api,session:()=>state.session,config:()=>state.config,isCurrent:()=>Boolean(state.session)&&route()==='arm',toast,onConnect:async()=>{state.session=await api('/api/session');}});
 const socialUI=createSocialUI({api,content:()=>state.data,isCurrent:()=>Boolean(state.session)&&route()==='social',toast});
 const reportingUI=createReportingUI({api,session:()=>state.session||{},config:()=>state.config,isCurrent:key=>Boolean(state.session)&&route()===key,toast});
-const seoUI=createSeoUI({api,sections:()=>state.site.sections,rules:()=>state.seoRules,content:seoDraftContent,hasContentDrafts:section=>visualDirty(section)>0,onSaved:rule=>{state.seoRules=[...state.seoRules.filter(row=>row.id!==rule.id),rule];render();},toast});
+const seoUI=createSeoUI({api,canEdit:()=>seoAccessUI.unlocked(),sections:()=>state.site.sections,rules:()=>state.seoRules,content:seoDraftContent,hasContentDrafts:section=>visualDirty(section)>0,onSaved:rule=>{state.seoRules=[...state.seoRules.filter(row=>row.id!==rule.id),rule];render();},toast});
+const seoAccessUI=createSeoAccessUI({api,status:()=>state.session?.seoAccess,onChange:value=>{if(state.session){state.session.seoAccess=value;render();applySeoLocks();const editorBanner=$('#editor-seo-elevation');if(editorBanner)editorBanner.outerHTML=seoAccessUI.banner('editor-seo-elevation');}},toast});
+const guideTour=createGuideTour({navigate:id=>{if(route()===id)render();else location.hash=id;},account:()=>state.session?.email||state.session?.name,onProgress:()=>{if(route()==='guide')render();}});
 const videoUploadUI=createVideoUploadUI({getImage:()=>state.editorImage,onPoster:id=>{state.editorImage=id;$('#editor-photo').outerHTML=editorPhoto();},isSaving:()=>editorSaving||editorPhotoBusy});
 init();

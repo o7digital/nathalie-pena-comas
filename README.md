@@ -71,6 +71,8 @@ Références : [Google — versions localisées](https://developers.google.com/s
 
 ## Nathalie Studio et Directus
 
+Le Studio propose une [aide interactive en espagnol](https://studio-dev-4236.up.railway.app/#guide) et un [manuel PDF illustré complet](cms/studio/docs/Guia-Nathalie-Studio-ES.pdf). Les champs SEO rouges se déverrouillent pendant 15 minutes avec une clé SEO distincte, réservée à Nathalie et à l'administrateur désigné. Configuration, remise privée de la clé et validation : [guide technique Studio](cms/studio/README.md).
+
 Le CMS de développement fonctionne sur Railway, avec PostgreSQL et un volume persistant pour les médias. La preview Vercel de `dev` lit les fiches publiées lors du build et conserve les images sur Vercel. La production reste indépendante du CMS. Accès, édition, bouton de mise à jour de la preview, sauvegardes et migration future vers VPS3 : [guide CMS](cms/README.md).
 
 [Nathalie Studio](https://studio-dev-4236.up.railway.app) fournit l'interface éditoriale dans l'ordre des sections du site, avec leurs textes et médias, ainsi que la confidentialité. Les 190 textes fixes sont préremplis et les champs éditables sont signalés en vert. Chaque rubrique propose un bouton de traduction et les liens vers les onze versions du site. L'espagnol est la source : les modifications sont traduites automatiquement dans les dix autres langues à l'enregistrement, puis stockées dans Directus. La route `/admin/` de la preview y conduit via `PUBLIC_STUDIO_URL`. L'espace ARM est relié au tenant Nathalie dans O7 Pulse ; l'administrateur provisoire y accède depuis sa session Studio. La souscription inclut 12 mois et son renouvellement reste à configurer. Le service est documenté dans [le guide Studio](cms/studio/README.md).

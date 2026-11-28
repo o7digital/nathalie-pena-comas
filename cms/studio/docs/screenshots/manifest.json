@@ -1,0 +1,165 @@
+{
+  "source": "Interfaz real de Nathalie Studio en desarrollo; sin guardar contenido, publicar ni enviar mensajes.",
+  "screenshots": [
+    {
+      "id": "01-acceso",
+      "file": "01-acceso.png",
+      "screen": "#login-view"
+    },
+    {
+      "id": "02-resumen",
+      "file": "02-resumen.png",
+      "screen": "#main"
+    },
+    {
+      "id": "03-menu",
+      "file": "03-menu.png",
+      "screen": "#sidebar"
+    },
+    {
+      "id": "04-editor-visual",
+      "file": "04-editor-visual.png",
+      "screen": ".visual-editor"
+    },
+    {
+      "id": "05-textos-traducciones",
+      "file": "05-textos-traducciones.png",
+      "screen": ".studio-text-fields"
+    },
+    {
+      "id": "06-clave-seo",
+      "file": "06-clave-seo.png",
+      "screen": "#seo-unlock"
+    },
+    {
+      "id": "07-seo-secciones",
+      "file": "07-seo-secciones.png",
+      "screen": "#main"
+    },
+    {
+      "id": "08-reglas-seo",
+      "file": "08-reglas-seo.png",
+      "screen": "[data-seo-panel=about]"
+    },
+    {
+      "id": "09-galeria",
+      "file": "09-galeria.png",
+      "screen": "#main"
+    },
+    {
+      "id": "10-ficha-foto",
+      "file": "10-ficha-foto.png",
+      "screen": "#editor"
+    },
+    {
+      "id": "11-videos",
+      "file": "11-videos.png",
+      "screen": "#main"
+    },
+    {
+      "id": "12-subir-video",
+      "file": "12-subir-video.png",
+      "screen": "#editor"
+    },
+    {
+      "id": "13-discografia",
+      "file": "13-discografia.png",
+      "screen": "#main"
+    },
+    {
+      "id": "14-ficha-album",
+      "file": "14-ficha-album.png",
+      "screen": "#editor"
+    },
+    {
+      "id": "15-agenda",
+      "file": "15-agenda.png",
+      "screen": "#main"
+    },
+    {
+      "id": "16-actuacion",
+      "file": "16-actuacion.png",
+      "screen": "#editor"
+    },
+    {
+      "id": "17-ajustes",
+      "file": "17-ajustes.png",
+      "screen": "#main"
+    },
+    {
+      "id": "18-privacidad",
+      "file": "18-privacidad.png",
+      "screen": "#main"
+    },
+    {
+      "id": "19-relaciones",
+      "file": "19-relaciones.png",
+      "screen": ".arm-head"
+    },
+    {
+      "id": "20-contacto",
+      "file": "20-contacto.png",
+      "screen": "#arm-editor"
+    },
+    {
+      "id": "21-importar",
+      "file": "21-importar.png",
+      "screen": "#arm-editor"
+    },
+    {
+      "id": "22-propuesta",
+      "file": "22-propuesta.png",
+      "screen": "#arm-editor"
+    },
+    {
+      "id": "23-tarea",
+      "file": "23-tarea.png",
+      "screen": "#arm-editor"
+    },
+    {
+      "id": "24-correo",
+      "file": "24-correo.png",
+      "screen": "#olivia-composer"
+    },
+    {
+      "id": "25-redes",
+      "file": "25-redes.png",
+      "screen": "#main"
+    },
+    {
+      "id": "26-cuentas-sociales",
+      "file": "26-cuentas-sociales.png",
+      "screen": "#main"
+    },
+    {
+      "id": "27-publicacion",
+      "file": "27-publicacion.png",
+      "screen": "#main"
+    },
+    {
+      "id": "28-informes",
+      "file": "28-informes.png",
+      "screen": "#main"
+    },
+    {
+      "id": "29-suscripcion",
+      "file": "29-suscripcion.png",
+      "screen": "#main"
+    },
+    {
+      "id": "30-guia",
+      "file": "30-guia.png",
+      "screen": "#main"
+    },
+    {
+      "id": "31-recorrido",
+      "file": "31-recorrido.png",
+      "screen": ".guide-tour-panel"
+    },
+    {
+      "id": "32-movil",
+      "file": "32-movil.png",
+      "screen": "#main"
+    }
+  ]
+}

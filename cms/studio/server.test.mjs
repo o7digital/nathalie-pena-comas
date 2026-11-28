@@ -5,6 +5,9 @@ import { once } from 'node:events';
 import { createStudioServer } from './server.mjs';
 import siteMap from './site-map.json' with {type:'json'};
 import {targetLocales,sourceHash} from './translations.mjs';
+import {hashSeoPassword} from './seo-access.mjs';
+const seoPassword='private-test-SEO-password';
+const seoPasswordHash=await hashSeoPassword(seoPassword);
 
 async function setup(t, overrides = {}) {
  const reportingRows=[];const calls=[];const texts=structuredClone(overrides.texts||[]);const translationCalls=[];
@@ -38,14 +41,16 @@ async function setup(t, overrides = {}) {
  });
  upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
  const provider=`http://127.0.0.1:${upstream.address().port}`;
- const server=createStudioServer({cms:provider,crm:provider+'/api',secret:'test-session-secret-with-more-than-32-characters',secure:false,publishHook:provider+'/hook',translate:async sources=>{translationCalls.push(sources);return Object.fromEntries(targetLocales.map(locale=>[locale,Object.fromEntries(sources.map(row=>[row.key,locale+': '+row.value]))]));},...overrides});
+ const server=createStudioServer({cms:provider,crm:provider+'/api',secret:'test-session-secret-with-more-than-32-characters',secure:false,...(overrides.seoUnlocked?{adminEmail:'owner@example.test',seoPasswordHash}:{}),publishHook:provider+'/hook',translate:async sources=>{translationCalls.push(sources);return Object.fromEntries(targetLocales.map(locale=>[locale,Object.fromEntries(sources.map(row=>[row.key,locale+': '+row.value]))]));},...overrides});
  server.listen(0,'127.0.0.1');await once(server,'listening');
  const origin=`http://127.0.0.1:${server.address().port}`;
  t.after(()=>{server.closeAllConnections();upstream.closeAllConnections();server.close();upstream.close();});
  const request=(path,options={})=>fetch(origin+path,options);
  async function login(mode='cms') {
   const response=await request('/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({email:'owner@example.test',password:'private-password',mode})});
-  return {response,cookie:response.headers.get('set-cookie')?.split(';')[0]};
+  let cookie=response.headers.get('set-cookie')?.split(';')[0];
+  if(overrides.seoUnlocked&&response.ok&&mode==='cms'){const unlock=await request('/api/seo-access/unlock',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({password:seoPassword})});assert.equal(unlock.status,200);cookie=unlock.headers.get('set-cookie').split(';')[0];}
+  return {response,cookie};
  }
  return {request,login,origin,calls,texts,translationCalls};
 }
@@ -55,7 +60,7 @@ test('the private studio serves its login but never exposes server files or unau
  const page=await request('/');assert.equal(page.status,200);assert.match(await page.text(),/Tu universo/);
  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  assert.equal((await request('/server.mjs')).status,404);
- assert.equal((await request('/api/content')).status,401);
+ assert.equal((await request('/api/content')).status,401);assert.equal((await request('/api/guide.pdf')).status,401);
  assert.equal((await request('/api/image/00000000-0000-4000-a000-000000000000')).status,401);
  assert.equal((await request('/api/session',{headers:{Cookie:'npc_studio=forged'}})).status,401);
 });
@@ -242,7 +247,7 @@ test('delegated ARM access rejects a service account in another tenant',async t=
 
 test('section editing is Spanish-first and updates all ten translations together',async t=>{
  const field=siteMap.sections.find(row=>row.id==='about').fields.find(row=>!row.auxiliary);
- const {request,login,origin,texts,translationCalls}=await setup(t,{texts:[{id:'spanish-1',key:field.key,locale:'es',value:field.source,status:'published'}]});
+ const {request,login,origin,texts,translationCalls}=await setup(t,{seoUnlocked:true,texts:[{id:'spanish-1',key:field.key,locale:'es',value:field.source,status:'published'}]});
  const {cookie}=await login();
  const save=value=>request('/api/sections/about',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({texts:[{key:field.key,value}]})});
  const response=await save('Un nuevo texto en español.');assert.equal(response.status,200);assert.equal((await response.json()).translatedLanguages,10);
@@ -256,7 +261,7 @@ test('section editing is Spanish-first and updates all ten translations together
 
 test('a translation failure retains the previous Spanish text and does not write partial changes',async t=>{
  const field=siteMap.sections.find(row=>row.id==='about').fields.find(row=>!row.auxiliary);
- const {request,login,origin,calls,texts}=await setup(t,{texts:[{id:'spanish-1',key:field.key,locale:'es',value:field.source,status:'published'}],translate:async()=>{throw new Error('Translator unavailable');}});
+ const {request,login,origin,calls,texts}=await setup(t,{seoUnlocked:true,texts:[{id:'spanish-1',key:field.key,locale:'es',value:field.source,status:'published'}],translate:async()=>{throw new Error('Translator unavailable');}});
  const {cookie}=await login();
  const response=await request('/api/sections/about',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({texts:[{key:field.key,value:'Do not partially save this'}]})});
  assert.equal(response.status,503);assert.equal(texts[0].value,field.source);assert(!calls.some(row=>row.path.startsWith('/items/')&&row.method!=='GET'));
@@ -264,7 +269,7 @@ test('a translation failure retains the previous Spanish text and does not write
 
 test('section edits reject unrelated fields and read-only accounts cannot consume translations',async t=>{
  const field=siteMap.sections.find(row=>row.id==='about').fields[0];
- const {request,login,origin,translationCalls}=await setup(t,{readOnly:true});const {cookie}=await login();
+ const {request,login,origin,translationCalls}=await setup(t,{seoUnlocked:true,readOnly:true});const {cookie}=await login();
  const save=texts=>request('/api/sections/about',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({texts})});
  assert.equal((await save([{key:'unrelated-key',value:'No'}])).status,400);
  assert.equal((await save([{key:field.key,value:'No'}])).status,403);assert.equal(translationCalls.length,0);
@@ -278,7 +283,7 @@ test('incomplete translations prevent a preview deployment',async t=>{
 });
 
 test('whole-section translation is batched and keeps all eleven locales coherent',async t=>{
- const {request,login,origin,texts,translationCalls}=await setup(t);
+ const {request,login,origin,texts,translationCalls}=await setup(t,{seoUnlocked:true});
  const {cookie}=await login();
  const section=siteMap.sections.find(section=>section.id==='settings');
  assert(section.fields.length>40);
@@ -291,7 +296,7 @@ test('whole-section translation is batched and keeps all eleven locales coherent
 
 test('a failure in the final translation batch never persists earlier batches or the new Spanish original',async t=>{
  let calls=0;
- const {request,login,origin,texts}=await setup(t,{translate:async sources=>{
+ const {request,login,origin,texts}=await setup(t,{seoUnlocked:true,translate:async sources=>{
   if(++calls===2)throw new Error('Translation unavailable');
   return Object.fromEntries(targetLocales.map(locale=>[locale,Object.fromEntries(sources.map(source=>[source.key,locale+': '+source.value]))]));
  }});

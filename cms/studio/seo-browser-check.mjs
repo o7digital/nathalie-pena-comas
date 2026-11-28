@@ -32,7 +32,7 @@ try{
    if(rule?.protected_keywords.length&&seoChecks(rule,section,next).protected.some(row=>!row.present))return route.fulfill({status:409,json:{error:'Conserva las palabras protegidas de La artista: Raíces latinas.'}});
    content.site_texts=next.site_texts;return route.fulfill({json:{ok:true,changed:input.texts.length,translatedLanguages:10}});
   }
-  const data={'/api/config':{preview:site+'/es/',translationReady:true},'/api/session':{name:'Test SEO editor'},'/api/site-map':siteMap,'/api/content':{content,seoRules:rules}};
+  const data={'/api/config':{preview:site+'/es/',translationReady:true},'/api/session':{name:'Test SEO editor',seoAccess:{configured:true,eligible:true,unlocked:true,until:Date.now()+900000}},'/api/site-map':siteMap,'/api/content':{content,seoRules:rules}};
   return route.fulfill({status:Object.hasOwn(data,path)?200:404,json:data[path]||{error:'Unexpected path'}});
  });
  await page.goto(origin+'/#seo');await page.locator('.seo-section-grid').waitFor();assert.equal(await page.locator('.seo-section-grid article').count(),siteMap.sections.length);

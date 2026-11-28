@@ -1,0 +1,623 @@
+{
+  "title": "Guía de uso de Nathalie Studio",
+  "language": "es",
+  "version": "2026-11-28",
+  "introduction": [
+    "Este manual está pensado para Nathalie Peña-Comas y su equipo autorizado. Explica los espacios visibles del backend, desde la edición del sitio hasta las relaciones profesionales y los informes.",
+    "Las capturas se obtuvieron de la interfaz real en desarrollo con acceso autorizado, sin guardar fichas, publicar contenidos, conectar redes ni enviar mensajes. Los formularios de contacto y correo se muestran sin datos personales.",
+    "Los enlaces del índice y los marcadores del PDF permiten ir directamente a un tema. Lee primero los estados del contenido y después el capítulo de la tarea que quieras realizar.",
+    "La contraseña habitual y la clave SEO no figuran en este documento. Conserva ambas de forma privada. La disponibilidad de conexiones y servicios puede cambiar después de esta versión."
+  ],
+  "chapters": [
+    {
+      "id": "acceso",
+      "title": "Entrar, salir y proteger tu cuenta",
+      "intro": "Tu espacio privado reúne la edición del sitio y la gestión de tu actividad artística. Necesitas tu cuenta personal para entrar.",
+      "steps": [
+        "Abre https://studio-dev-4236.up.railway.app en tu navegador. También puedes guardar el enlace entre tus favoritos.",
+        "En Usuario o correo electrónico, escribe nathalie. Introduce tu contraseña habitual y pulsa Entrar a mi Studio. Si aparece una elección de cuenta, utiliza Studio · Contenido.",
+        "En un ordenador compartido, utiliza Cerrar sesión al terminar. No compartas tu contraseña ni la incluyas en correos o capturas.",
+        "Si no puedes entrar, comprueba las mayúsculas y el teclado. Solicita ayuda si el problema continúa; no pruebes repetidamente contraseñas distintas."
+      ],
+      "tips": [
+        "La contraseña de entrada y la contraseña de superusuario SEO son distintas. La clave SEO se solicita únicamente al desbloquear la edición roja."
+      ],
+      "screens": [
+        {
+          "file": "01-acceso.png",
+          "caption": "Pantalla de entrada. La captura no contiene ninguna contraseña."
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "title": "Orientarte en el menú",
+      "intro": "Las primeras secciones siguen el orden del sitio. Los espacios de gestión están en la parte inferior del menú.",
+      "steps": [
+        "Resumen muestra los accesos principales. Inicio, Agenda, La artista, Trayectoria, Discografía, Repertorio clásico, Contemporáneo, Vídeos, Prensa y noticias, Spirituosi, Galería, Newsletter, Contacto, Idiomas y ajustes y Privacidad corresponden a los contenidos del sitio.",
+        "SEO · Secciones reúne las reglas de cada sección. Relaciones · ARM contiene contactos, propuestas y tareas. O7 Pulse Social reúne la gestión de publicaciones.",
+        "Analytics & Reporting muestra los informes disponibles; Mi suscripción muestra el servicio y su periodo incluido.",
+        "Guía de uso abre la ayuda y los recorridos. En móvil, abre el menú con el botón de la esquina superior izquierda."
+      ],
+      "tips": [],
+      "screens": [
+        {
+          "file": "03-menu.png",
+          "caption": "Barra lateral del Studio. Desplázala para acceder a las opciones inferiores."
+        }
+      ]
+    },
+    {
+      "id": "resumen",
+      "title": "Resumen y estados del contenido",
+      "intro": "Guardar, elegir la visibilidad y actualizar el sitio son acciones distintas. Comprenderlas evita publicar antes de tiempo.",
+      "steps": [
+        "Borrador conserva el contenido en el Studio para revisarlo. Una fotografía nueva empieza como borrador.",
+        "Publicado indica que el contenido puede incorporarse a la siguiente actualización del sitio. Cambiar este estado no reconstruye la web por sí solo.",
+        "Archivado deja el contenido fuera de las futuras actualizaciones. Puedes encontrarlo con ese filtro y recuperarlo como borrador.",
+        "Actualizar vista previa prepara la versión de revisión de dev. Revisa el resultado con Ver sitio o Visitar mi sitio.",
+        "La puesta en línea del dominio oficial se solicita al equipo después de revisar la preview."
+      ],
+      "tips": [
+        "Una página que ya está en línea conserva su última versión hasta que finaliza una nueva actualización."
+      ],
+      "screens": [
+        {
+          "file": "02-resumen.png",
+          "caption": "Resumen de Nathalie Studio y acceso a la revisión del sitio."
+        }
+      ]
+    },
+    {
+      "id": "visual",
+      "title": "Editar las secciones en la vista visual",
+      "intro": "La vista visual muestra la página con su diseño y te permite seleccionar los textos o fotografías que quieres cambiar.",
+      "steps": [
+        "Abre una sección, por ejemplo La artista. En el editor visual, elige ordenador, tableta o móvil para revisar el encuadre.",
+        "Pulsa un texto editable para escribir directamente o utilizar el inspector. Los campos verdes están disponibles para la edición habitual.",
+        "Las fotografías y vídeos se identifican en azul. Una selección de archivo todavía necesita guardarse para aplicarse a la ficha.",
+        "Los campos rojos requieren la contraseña SEO. Una sección Fijada también necesita que modifiques su bloqueo en las reglas SEO.",
+        "Utiliza Vista previa para leer sin editar. Revisa los cambios y guarda cuando estén listos."
+      ],
+      "tips": [
+        "Si cambias de sección, el Studio conserva los borradores en la sesión de edición. Guarda antes de cerrar la pestaña o salir."
+      ],
+      "screens": [
+        {
+          "file": "04-editor-visual.png",
+          "caption": "Editor visual de La artista, con la página y el inspector."
+        }
+      ]
+    },
+    {
+      "id": "textos",
+      "title": "Escribir en español y traducir",
+      "intro": "El original editable es el español. El Studio prepara las diez versiones adicionales al guardar una modificación cuando la traducción está disponible.",
+      "steps": [
+        "Abre Campos de texto, idiomas y traducciones para consultar los formularios de la sección.",
+        "Edita los campos verdes. Comprueba nombres, títulos de obras, fechas, correos y enlaces antes de guardar.",
+        "Pulsa Guardar y traducir y espera al mensaje de confirmación. Traducir a 10 idiomas vuelve a preparar las traducciones del texto visible.",
+        "Revisa las versiones inglesa, alemana, francesa, italiana, sueca, húngara, croata, rusa, china tradicional y japonesa. Los enlaces de idioma abren sus páginas.",
+        "Si una traducción falla, conserva los textos abiertos y vuelve a intentarlo. No actualices la vista previa hasta resolver el aviso."
+      ],
+      "tips": [
+        "Las traducciones se revisan en lectura. Los cambios se realizan en el original español."
+      ],
+      "screens": [
+        {
+          "file": "05-textos-traducciones.png",
+          "caption": "Campos de texto y controles de traducción de una sección."
+        }
+      ]
+    },
+    {
+      "id": "imagenes",
+      "title": "Cambiar el retrato de una sección",
+      "intro": "Inicio, La artista, Prensa y noticias y otras secciones pueden mostrar una fotografía propia. El reemplazo debe revisarse con su encuadre real.",
+      "steps": [
+        "Abre la sección correspondiente y selecciona su fotografía en el editor visual o pulsa Cambiar imagen en sus campos.",
+        "Elige una foto JPG, PNG, WebP o AVIF de hasta 25 MB. Una foto HEIC del teléfono debe convertirse realmente a JPG.",
+        "Espera a que aparezca la miniatura. Comprueba que la cara y los elementos importantes quedan visibles en ordenador y móvil.",
+        "Guarda los cambios. Después actualiza la vista previa para revisar la fotografía en el sitio."
+      ],
+      "tips": [
+        "Cancelar antes de guardar conserva la foto anterior de la ficha. Conserva los originales en tu propia carpeta de fotografías."
+      ],
+      "screens": [
+        {
+          "file": "04-editor-visual.png",
+          "caption": "La fotografía de la sección se revisa dentro del diseño."
+        }
+      ]
+    },
+    {
+      "id": "galeria",
+      "title": "Subir fotografías a la Galería",
+      "intro": "Galería permite añadir varias fotografías y decidir su título, crédito, orden y visibilidad.",
+      "steps": [
+        "Abre Galería y pulsa Subir fotos o Subir fotos desde mi dispositivo. En ordenador también puedes usar la zona de arrastre.",
+        "Selecciona como máximo 30 fotos por lote. Los formatos admitidos son JPG, PNG, WebP y AVIF; el máximo es 25 MB por archivo.",
+        "Espera al mensaje de fotografías añadidas. Mantén la pestaña abierta durante el envío. Cada foto nueva se guarda como Borrador.",
+        "Abre Editar en cada tarjeta para revisar la imagen, escribir un título descriptivo y añadir el crédito del fotógrafo.",
+        "Usa los controles de orden para organizar la galería. Elige Publicado cuando la foto esté lista y guarda.",
+        "Actualiza la vista previa y comprueba cómo aparece en la galería del sitio."
+      ],
+      "tips": [
+        "Si un lote se interrumpe, las fotos confirmadas siguen guardadas. Vuelve a seleccionar solamente las que faltan para evitar duplicados."
+      ],
+      "screens": [
+        {
+          "file": "09-galeria.png",
+          "caption": "Galería, controles de carga y filtros de visibilidad."
+        }
+      ]
+    },
+    {
+      "id": "ficha-foto",
+      "title": "Reemplazar, acreditar y archivar una foto",
+      "intro": "El título ayuda a identificar y describir la fotografía. El crédito reconoce al fotógrafo o titular de sus derechos.",
+      "steps": [
+        "En la tarjeta de la foto, abre Editar. Comprueba el nombre y el crédito fotográfico.",
+        "Para sustituirla, pulsa Subir otra fotografía, selecciona el archivo y espera a ver su miniatura.",
+        "Pulsa Guardar cambios para aplicar el reemplazo y sus textos. Después revisa la vista previa actualizada.",
+        "Para retirar una foto de futuras actualizaciones, usa Archivar. El filtro Archivado permite encontrarla y recuperarla como borrador."
+      ],
+      "tips": [
+        "Usa fotografías autorizadas y conserva el crédito acordado. Archivar conserva la ficha; no equivale a una eliminación definitiva."
+      ],
+      "screens": [
+        {
+          "file": "10-ficha-foto.png",
+          "caption": "Editor de una fotografía: imagen, nombre, crédito y visibilidad."
+        }
+      ]
+    },
+    {
+      "id": "videos",
+      "title": "Organizar los vídeos",
+      "intro": "La sección Vídeos acepta archivos propios compatibles y enlaces de YouTube. Cada vídeo necesita textos claros y una portada.",
+      "steps": [
+        "Abre Vídeos para ver las fichas. Usa los filtros para separar publicados, borradores y archivados.",
+        "Pulsa Subir vídeo para abrir una ficha nueva. Elige archivo propio o YouTube como fuente.",
+        "Completa título, detalle y categoría. Comprueba que la portada corresponde a la interpretación.",
+        "Guarda primero como borrador y revisa la reproducción antes de elegir Publicado."
+      ],
+      "tips": [],
+      "screens": [
+        {
+          "file": "11-videos.png",
+          "caption": "Colección de vídeos y controles de edición."
+        }
+      ]
+    },
+    {
+      "id": "subir-video",
+      "title": "Cargar un archivo de vídeo o usar YouTube",
+      "intro": "Los archivos propios pueden ser MP4 o WebM, hasta 250 MB. La extensión por sí sola no garantiza que el archivo se reproduzca correctamente.",
+      "steps": [
+        "En la ficha, selecciona el archivo del dispositivo y espera a que aparezca Vídeo listo.",
+        "El Studio prepara una portada automáticamente. Puedes reemplazarla por otra fotografía.",
+        "Si la transferencia falla, pulsa Volver a intentar. Cancelar subida detiene el envío. Los textos escritos permanecen mientras el editor siga abierto.",
+        "Para YouTube, elige esa fuente y pega el enlace del vídeo correcto. Comprueba que corresponde a la interpretación que describes.",
+        "Guarda y revisa el vídeo. Después elige la visibilidad que corresponda y actualiza la vista previa."
+      ],
+      "tips": [
+        "Prepara una copia comprimida que siga siendo nítida. No cierres el editor durante una transferencia."
+      ],
+      "screens": [
+        {
+          "file": "12-subir-video.png",
+          "caption": "Formulario de vídeo con selección de fuente, archivo y portada."
+        }
+      ]
+    },
+    {
+      "id": "discografia",
+      "title": "Actualizar la discografía",
+      "intro": "Discografía reúne los álbumes y sus enlaces de escucha. Revisa especialmente los títulos oficiales, las portadas y los créditos.",
+      "steps": [
+        "Abre Discografía y selecciona Editar en el álbum correspondiente, o crea una ficha nueva.",
+        "Completa título, artistas y créditos, categoría y enlace oficial para escuchar.",
+        "Sube o reemplaza la portada y espera a que aparezca su miniatura.",
+        "Guarda la ficha. Abre el enlace de escucha para comprobar su destino y revisa las plataformas disponibles.",
+        "Mantén al menos un álbum publicado. El orden de los álbumes influye en cuál se destaca en el sitio."
+      ],
+      "tips": [
+        "Los lectores de Spotify, Apple Music, Deezer o YouTube dependen de la disponibilidad de cada plataforma."
+      ],
+      "screens": [
+        {
+          "file": "14-ficha-album.png",
+          "caption": "Ficha de un álbum: portada, datos, enlace y categoría."
+        }
+      ]
+    },
+    {
+      "id": "agenda",
+      "title": "Consultar el calendario y el historial",
+      "intro": "Agenda es un calendario manual. Los filtros de fechas y los estados de publicación se combinan entre sí.",
+      "steps": [
+        "Abre Agenda y consulta el calendario o la vista Lista.",
+        "Usa Próximas para las fechas futuras, Historial para las pasadas o Todas para ver el conjunto.",
+        "Combina esos filtros con Todo, Publicado, Borradores o Archivado para encontrar una ficha concreta.",
+        "Abre una actuación para revisar o corregir sus datos. Comprueba el año al navegar entre meses."
+      ],
+      "tips": [
+        "Las actuaciones que muestra la web dependen de su última actualización. La agenda no importa fechas automáticamente desde un calendario externo."
+      ],
+      "screens": [
+        {
+          "file": "15-agenda.png",
+          "caption": "Calendario de actuaciones con navegación y filtros."
+        }
+      ]
+    },
+    {
+      "id": "actuacion",
+      "title": "Crear una actuación y añadir entradas",
+      "intro": "Una fecha debe incluir la información confirmada del concierto y el enlace correcto de información o reserva.",
+      "steps": [
+        "Pulsa Nueva actuación o elige un día del calendario.",
+        "Comprueba día, mes y año. Escribe el nombre de la actuación, orquesta o ensemble, teatro o recinto, ciudad y país.",
+        "Añade un enlace HTTPS de información o taquilla. Selecciona entradas disponibles, próximamente, entrada libre o sin enlace, según corresponda.",
+        "Guarda como Borrador para revisar. Cuando la fecha esté confirmada, selecciona Publicado y guarda.",
+        "Actualiza la vista previa y prueba el enlace de reserva desde la ficha visible del sitio."
+      ],
+      "tips": [
+        "No anuncies entradas disponibles si todavía no existe una reserva confirmada."
+      ],
+      "screens": [
+        {
+          "file": "16-actuacion.png",
+          "caption": "Formulario manual de actuación y controles de fecha."
+        }
+      ]
+    },
+    {
+      "id": "seo-acceso",
+      "title": "Desbloquear los campos rojos con la clave SEO",
+      "intro": "La edición de títulos, expresiones protegidas y reglas SEO requiere la contraseña de superusuario SEO, distinta de tu contraseña de entrada.",
+      "steps": [
+        "Pulsa Introducir contraseña SEO en el aviso de la sección.",
+        "Escribe tu clave SEO y pulsa Desbloquear campos rojos. Si la contraseña es incorrecta, el contenido no se desbloquea.",
+        "El acceso se activa durante 15 minutos en esa sesión. El aviso muestra la hora de finalización.",
+        "Edita los campos que necesites y guarda tus cambios. Las palabras protegidas siguen comprobándose al guardar.",
+        "Pulsa Volver a proteger cuando termines. Si el tiempo caduca, los campos rojos se protegen otra vez y los borradores pendientes se conservan."
+      ],
+      "tips": [
+        "La clave no está incluida en este manual. Solicítala a Olivier y consérvala de forma privada. Tras varios intentos incorrectos debes esperar antes de volver a probar."
+      ],
+      "screens": [
+        {
+          "file": "06-clave-seo.png",
+          "caption": "Solicitud de contraseña SEO. El campo está vacío en la captura."
+        }
+      ]
+    },
+    {
+      "id": "seo-reglas",
+      "title": "Gestionar palabras clave y secciones fijadas",
+      "intro": "SEO · Secciones muestra el estado de cada sección y las palabras que deben conservarse o incorporarse.",
+      "steps": [
+        "Abre SEO · Secciones y elige Configurar SEO en la tarjeta que corresponda.",
+        "Activa el acceso con tu contraseña SEO. Las listas se escriben con una expresión por línea.",
+        "Las palabras que deben conservarse tienen que existir ya en el texto guardado. No podrás eliminar su última aparición al editar el contenido.",
+        "Las palabras por incorporar deben añadirse de forma natural al original español. El Studio verifica su presencia antes de actualizar la vista previa.",
+        "Si la sección está Fijada, desmarca Fijar esta sección y guarda sus reglas para poder modificar su contenido. Después de revisar, puedes fijarla de nuevo.",
+        "Guarda las reglas SEO. Si otra sesión las modificó, recarga y revisa antes de volver a guardar."
+      ],
+      "tips": [
+        "Evita repetir palabras de forma artificial. Ajusta primero la lista si necesitas retirar o sustituir una expresión protegida."
+      ],
+      "screens": [
+        {
+          "file": "08-reglas-seo.png",
+          "caption": "Listas de expresiones y control para fijar una sección."
+        }
+      ]
+    },
+    {
+      "id": "otras-secciones",
+      "title": "Trayectoria, repertorio, prensa y otros contenidos",
+      "intro": "Las secciones del sitio comparten la misma forma de edición, aunque cada una reúne contenidos distintos.",
+      "steps": [
+        "En Trayectoria revisa la presentación profesional. En Repertorio clásico y Contemporáneo conserva los nombres oficiales de compositores y obras.",
+        "En Prensa y noticias comprueba titulares, textos y destinos de los enlaces. En Spirituosi revisa la presentación del conjunto y sus materiales.",
+        "Newsletter reúne los textos de invitación a suscribirse. Contacto reúne los datos de representación visibles en el sitio.",
+        "En Idiomas y ajustes puedes revisar etiquetas de navegación, controles y textos compartidos, incluidos los del asistente cuando estén disponibles.",
+        "En Privacidad revisa los textos que explican preferencias, vídeos, servicios externos y consultas. Conserva la coherencia con los servicios que realmente estén activos."
+      ],
+      "tips": [
+        "Los textos compartidos pueden afectar a varias secciones. Revisa sus versiones antes de actualizar el sitio."
+      ],
+      "screens": [
+        {
+          "file": "17-ajustes.png",
+          "caption": "Idiomas y ajustes: edición de textos compartidos."
+        }
+      ]
+    },
+    {
+      "id": "arm",
+      "title": "Relaciones · ARM: cuidar tu red profesional",
+      "intro": "ARM reúne contactos, propuestas y tareas. Utiliza la búsqueda antes de crear una ficha para evitar duplicados.",
+      "steps": [
+        "Abre Relaciones · ARM. Busca por nombre, organización, datos de contacto o notas.",
+        "Combina filtros de tipo, estado, organización y clasificaciones para preparar una selección útil.",
+        "Abre una ficha para consultar su relación profesional y los elementos vinculados.",
+        "Utiliza Nuevo contacto para añadir una persona u organización. Conserva notas claras, útiles y profesionales."
+      ],
+      "tips": [
+        "Las capturas de esta guía evitan mostrar listados de nombres, correos o notas privadas de tus contactos."
+      ],
+      "screens": [
+        {
+          "file": "19-relaciones.png",
+          "caption": "Cabecera del espacio ARM; no se muestran datos personales de contactos."
+        }
+      ]
+    },
+    {
+      "id": "contacto",
+      "title": "Crear y clasificar un contacto",
+      "intro": "Una ficha completa facilita las búsquedas, las propuestas y el seguimiento de una relación profesional.",
+      "steps": [
+        "Pulsa Nuevo contacto. Escribe nombre profesional, organización, función, tipo de relación y estado.",
+        "Añade correo, teléfono, web, dirección y notas cuando dispongas de esa información.",
+        "Completa los grupos, países, idiomas, funciones, géneros musicales, tipos de concierto, espacios y etiquetas que resulten útiles.",
+        "Guarda los cambios y vuelve a abrir la ficha para revisarlos.",
+        "Para dejar de trabajar una relación sin perder su historial, utiliza el estado Inactivo cuando corresponda."
+      ],
+      "tips": [
+        "Si el Studio no permite vaciar un dato de contacto ya existente, no lo sustituyas por un valor ficticio. Solicita ayuda para corregirlo."
+      ],
+      "screens": [
+        {
+          "file": "20-contacto.png",
+          "caption": "Formulario de contacto nuevo, sin datos personales."
+        }
+      ]
+    },
+    {
+      "id": "csv",
+      "title": "Importar y exportar contactos",
+      "intro": "La importación permite revisar un CSV antes de crear contactos. La exportación utiliza la selección que resulte de tus filtros.",
+      "steps": [
+        "En la base de contactos, pulsa Importar CSV. Puedes descargar una plantilla para ver los campos esperados.",
+        "Selecciona un archivo CSV de hasta 500 contactos. Se admiten coma o punto y coma y campos entre comillas.",
+        "Revisa los avisos de filas incorrectas y posibles duplicados. Corrige el archivo antes de confirmar.",
+        "Inicia la importación únicamente cuando el resumen sea correcto. Los contactos existentes no se sobrescriben.",
+        "Para exportar, aplica primero los filtros y después pulsa Exportar selección. Guarda el archivo en una ubicación privada."
+      ],
+      "tips": [
+        "Un CSV de contactos contiene datos privados. No lo adjuntes a mensajes o publicaciones destinados al público."
+      ],
+      "screens": [
+        {
+          "file": "21-importar.png",
+          "caption": "Pantalla de revisión de importación CSV, antes de seleccionar un archivo."
+        }
+      ]
+    },
+    {
+      "id": "propuestas",
+      "title": "Organizar propuestas y oportunidades",
+      "intro": "Una propuesta se vincula a un contacto y permite seguir una oportunidad artística por etapas.",
+      "steps": [
+        "En ARM abre Propuestas y pulsa Nueva propuesta.",
+        "Elige el contacto relacionado y escribe un título claro para identificar la oportunidad.",
+        "Completa la etapa del seguimiento, el importe y la moneda cuando corresponda, y la fecha prevista de confirmación.",
+        "Guarda y revisa la propuesta. Actualiza su etapa a medida que avance la conversación."
+      ],
+      "tips": [
+        "Utiliza las etapas realmente disponibles en tu espacio. Mantén el importe en su moneda original."
+      ],
+      "screens": [
+        {
+          "file": "22-propuesta.png",
+          "caption": "Formulario de propuesta nueva; aún no se ha guardado."
+        }
+      ]
+    },
+    {
+      "id": "tareas",
+      "title": "Preparar tareas y recordatorios",
+      "intro": "Las tareas convierten el seguimiento de una relación en próximos pasos concretos.",
+      "steps": [
+        "En ARM abre Tareas y pulsa Nueva tarea.",
+        "Vincula el contacto y escribe una acción concreta, por ejemplo preparar un dossier o confirmar una reunión.",
+        "Selecciona fecha, prioridad y estado.",
+        "Guarda y utiliza los filtros de estado para consultar lo pendiente. Actualiza la tarea cuando la completes."
+      ],
+      "tips": [
+        "Las fechas ayudan a organizar el trabajo. Comprueba qué notificaciones están configuradas antes de depender de un aviso automático."
+      ],
+      "screens": [
+        {
+          "file": "23-tarea.png",
+          "caption": "Formulario de tarea con fecha, prioridad y estado."
+        }
+      ]
+    },
+    {
+      "id": "correos",
+      "title": "Escribir correos con Olivia One",
+      "intro": "Puedes preparar mensajes y guardar borradores. El envío requiere que el buzón esté conectado y que confirmes los destinatarios y el contenido.",
+      "steps": [
+        "Filtra los contactos que necesitas y utiliza Escribir a esta selección, o inicia un correo desde una ficha.",
+        "Revisa todos los destinatarios: la selección puede abarcar varias páginas de resultados. Los contactos sin correo o duplicados quedan fuera.",
+        "Escribe asunto y mensaje. Usa la barra de formato cuando sea necesario y pulsa Guardar borrador para retomarlo después.",
+        "Si aparece Buzón pendiente de conexión, puedes preparar el texto; el envío seguirá sin estar disponible hasta conectar el buzón.",
+        "Antes de enviar, revisa destinatarios y contenido y confirma la acción. Cada persona recibe un correo individual.",
+        "Si un envío queda por verificar, compruébalo en Olivia One antes de repetirlo para evitar duplicados."
+      ],
+      "tips": [
+        "Este manual no conecta ningún buzón ni envía correos. La captura muestra un mensaje vacío sin destinatarios."
+      ],
+      "screens": [
+        {
+          "file": "24-correo.png",
+          "caption": "Redactor de correo en blanco, sin direcciones privadas."
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "title": "O7 Pulse Social: cuentas y publicaciones",
+      "intro": "Este espacio permite preparar publicaciones y consultar sus estados. La disponibilidad de cada red depende de las cuentas y aplicaciones conectadas.",
+      "steps": [
+        "Abre O7 Pulse Social. Publicaciones muestra el tablero de borradores, programadas y otros estados.",
+        "En Mis cuentas comprueba qué perfiles están conectados. Si una conexión aparece en preparación, solicita su configuración antes de depender de ella.",
+        "Para autorizar una red, revisa los permisos y selecciona únicamente las cuentas de Nathalie que quieres gestionar.",
+        "En Calendario puedes consultar la planificación editorial. Revisa siempre la zona horaria al programar."
+      ],
+      "tips": [
+        "Conectar una cuenta y publicar un contenido son acciones diferentes. Revisa cada autorización y cada publicación."
+      ],
+      "screens": [
+        {
+          "file": "26-cuentas-sociales.png",
+          "caption": "Panel de cuentas y estado de las conexiones sociales."
+        }
+      ]
+    },
+    {
+      "id": "publicacion",
+      "title": "Preparar y revisar una publicación social",
+      "intro": "Un borrador reúne el texto, el archivo y los canales elegidos. Guardar el borrador no equivale a publicarlo.",
+      "steps": [
+        "Abre Crear publicación y completa el título y el texto.",
+        "Selecciona una foto de hasta 25 MB o un vídeo MP4 de hasta 250 MB. Revisa el archivo preparado para la red.",
+        "Elige los canales disponibles y guarda el borrador.",
+        "Cuando esté listo, usa la revisión de Programar o Publicar. Confirma fecha, zona horaria, canales, texto y medios antes de aprobar.",
+        "Después consulta el estado real. Si aparece Por verificar o un resultado parcial, comprueba la red antes de repetir el envío."
+      ],
+      "tips": [
+        "Si no hay cuentas conectadas o el servicio aún no está habilitado, las acciones de publicación pueden permanecer desactivadas."
+      ],
+      "screens": [
+        {
+          "file": "27-publicacion.png",
+          "caption": "Formulario de publicación social sin enviar contenido."
+        }
+      ]
+    },
+    {
+      "id": "informes",
+      "title": "Analytics & Reporting",
+      "intro": "Los informes reúnen las fuentes conectadas y los datos importados. Una fuente sin configurar no significa que el sitio no tenga visitas.",
+      "steps": [
+        "Abre Analytics & Reporting y elige un intervalo de fechas.",
+        "Consulta los indicadores, la evolución y el estado de cada fuente. Distingue visitas al sitio, alcance social, reproducciones e ingresos.",
+        "Lee los avisos de fuente pendiente o sin datos antes de interpretar un resultado.",
+        "Cuando tu cuenta tenga permiso de importación, revisa proveedor, periodo, métricas y moneda antes de cargar un archivo.",
+        "Utiliza las exportaciones disponibles para preparar un informe. Conserva separados los importes que estén en monedas distintas."
+      ],
+      "tips": [
+        "El Studio no reconstruye datos anteriores que un proveedor no haya recopilado. Algunas funciones de importación están reservadas al administrador."
+      ],
+      "screens": [
+        {
+          "file": "28-informes.png",
+          "caption": "Vista de informes y estado de las fuentes de datos."
+        }
+      ]
+    },
+    {
+      "id": "suscripcion",
+      "title": "Mi suscripción",
+      "intro": "Este espacio muestra la información del servicio y el periodo incluido que esté configurado para Nathalie.",
+      "steps": [
+        "Abre Mi suscripción y consulta el periodo de hosting incluido.",
+        "Revisa los servicios disponibles y los estados pendientes de conexión o configuración.",
+        "Antes del vencimiento, coordina con el equipo el proceso de renovación que corresponda.",
+        "Si se muestra un enlace de contratación o facturación de un servicio adicional, revisa sus condiciones antes de confirmar."
+      ],
+      "tips": [
+        "Un periodo incluido no implica que exista una renovación automática. Comprueba el estado que muestra tu espacio."
+      ],
+      "screens": [
+        {
+          "file": "29-suscripcion.png",
+          "caption": "Información de la suscripción y del periodo incluido."
+        }
+      ]
+    },
+    {
+      "id": "guia",
+      "title": "Aprender con los recorridos interactivos",
+      "intro": "La Guía de uso incluye cinco recorridos: fotografías, textos, SEO, agenda y revisión de la vista previa.",
+      "steps": [
+        "Abre Guía de uso y pulsa Empezar recorrido en el tema que te interese.",
+        "El guía abre la sección correspondiente y señala una zona. Lee la explicación y utiliza Siguiente o Anterior.",
+        "Ver la zona vuelve a mostrar el control señalado. Cerrar recorrido o la tecla Escape termina la ayuda cuando no hay un formulario modal abierto.",
+        "Los recorridos no suben archivos, no guardan contenido ni publican por ti. Puedes completarlos sin modificar tus datos.",
+        "Al terminar se conserva la marca de completado en ese navegador y para tu cuenta. Puedes repetirlos o reiniciar el progreso.",
+        "Usa la búsqueda de la guía para localizar instrucciones. Descargar manual PDF con capturas abre este documento; Imprimir o guardar en PDF imprime el texto de ayuda."
+      ],
+      "tips": [
+        "Si utilizas otro navegador o borras su almacenamiento, las marcas de progreso pueden no estar disponibles."
+      ],
+      "screens": [
+        {
+          "file": "31-recorrido.png",
+          "caption": "Panel de un recorrido con navegación por pasos."
+        }
+      ]
+    },
+    {
+      "id": "movil",
+      "title": "Utilizar el Studio desde el teléfono",
+      "intro": "El contenido y los permisos son los mismos en ordenador y móvil. La ubicación de algunos controles cambia para adaptarse a la pantalla.",
+      "steps": [
+        "Abre el menú con el botón superior izquierdo y elige la sección.",
+        "Para subir una fotografía, utiliza el selector de archivos del teléfono. Convierte las imágenes HEIC a JPG si el Studio las rechaza.",
+        "Deja terminar las cargas antes de cambiar de aplicación o cerrar la pestaña.",
+        "En los formularios, desplázate hasta Guardar cambios. Revisa el mensaje de confirmación.",
+        "Comprueba también el sitio actualizado en móvil: encuadre de fotografías, legibilidad y enlaces."
+      ],
+      "tips": [],
+      "screens": [
+        {
+          "file": "32-movil.png",
+          "caption": "Guía de uso en una pantalla móvil."
+        }
+      ]
+    },
+    {
+      "id": "revisar",
+      "title": "Lista final antes de actualizar la vista previa",
+      "intro": "Esta revisión breve ayuda a detectar errores de contenido antes de solicitar la publicación del dominio oficial.",
+      "steps": [
+        "Guarda los textos y confirma que sus traducciones están disponibles.",
+        "Revisa títulos, nombres propios, fechas, salas, ciudades, créditos y enlaces.",
+        "Comprueba que las fotos y los vídeos correctos están en las fichas correctas.",
+        "Confirma qué fichas deben estar en Publicado y cuáles deben seguir en Borrador o Archivado.",
+        "Resuelve los avisos SEO y vuelve a proteger los campos rojos cuando termines.",
+        "Actualiza la vista previa, espera a que finalice y revisa ordenador, móvil y al menos una traducción.",
+        "Después solicita al equipo la publicación en https://www.nathaliepenacomas.net."
+      ],
+      "tips": [
+        "Una actualización fallida conserva la última versión disponible. Lee el aviso antes de volver a intentarlo."
+      ],
+      "screens": []
+    },
+    {
+      "id": "ayuda",
+      "title": "Resolver problemas y pedir ayuda",
+      "intro": "Un mensaje preciso permite encontrar la causa de un problema sin repetir operaciones innecesarias.",
+      "steps": [
+        "Foto rechazada: comprueba formato y tamaño. Una extensión cambiada no convierte un HEIC en JPG. Selecciona un archivo que no esté vacío.",
+        "La foto aparece en el editor pero no en el sitio: guarda la ficha, revisa Publicado, actualiza la preview y espera. El dominio oficial requiere su publicación posterior.",
+        "Campo rojo bloqueado: activa la contraseña SEO. Si la sección está Fijada, revisa su bloqueo en las reglas. Si falta una expresión protegida, consérvala o ajusta su lista.",
+        "Traducción o guardado fallidos: conserva el formulario abierto, lee el aviso y vuelve a intentarlo. No cierres una carga que sigue en curso.",
+        "Correo o publicación con resultado incierto: comprueba el servicio de destino antes de repetir el envío.",
+        "Para pedir ayuda, indica sección, acción, texto exacto del error, navegador y tipo/tamaño de archivo. Puedes adjuntar una captura que no muestre contraseñas ni datos privados de contactos."
+      ],
+      "tips": [
+        "Este manual documenta el Studio de desarrollo. Las conexiones de redes, buzón e informes pueden seguir pendientes según el estado de tu cuenta."
+      ],
+      "screens": []
+    }
+  ]
+}
