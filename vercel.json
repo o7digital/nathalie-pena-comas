@@ -4,15 +4,180 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "nathalie-pena-comas.vercel.app"
+        }
+      ],
+      "destination": "https://www.nathaliepenacomas.net/:path*",
+      "permanent": true
+    },
+    {
       "source": "/",
       "destination": "/es/",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/en/#home",
+      "permanent": true
+    },
+    {
+      "source": "/home/",
+      "destination": "/en/#home",
+      "permanent": true
+    },
+    {
+      "source": "/bio",
+      "destination": "/en/#about",
+      "permanent": true
+    },
+    {
+      "source": "/bio/",
+      "destination": "/en/#about",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/en/#about",
+      "permanent": true
+    },
+    {
+      "source": "/about/",
+      "destination": "/en/#about",
+      "permanent": true
+    },
+    {
+      "source": "/schedule",
+      "destination": "/en/#schedule",
+      "permanent": true
+    },
+    {
+      "source": "/schedule/",
+      "destination": "/en/#schedule",
+      "permanent": true
+    },
+    {
+      "source": "/news",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/news/",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/latest",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/latest/",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/press",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/press/",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/about-3",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/about-3/",
+      "destination": "/en/#news",
+      "permanent": true
+    },
+    {
+      "source": "/media",
+      "destination": "/en/#media",
+      "permanent": true
+    },
+    {
+      "source": "/media/",
+      "destination": "/en/#media",
+      "permanent": true
+    },
+    {
+      "source": "/videos",
+      "destination": "/en/#media",
+      "permanent": true
+    },
+    {
+      "source": "/videos/",
+      "destination": "/en/#media",
+      "permanent": true
+    },
+    {
+      "source": "/recordings",
+      "destination": "/en/#collection",
+      "permanent": true
+    },
+    {
+      "source": "/recordings/",
+      "destination": "/en/#collection",
+      "permanent": true
+    },
+    {
+      "source": "/spirituosi",
+      "destination": "/en/#spirituosi",
+      "permanent": true
+    },
+    {
+      "source": "/spirituosi/",
+      "destination": "/en/#spirituosi",
+      "permanent": true
+    },
+    {
+      "source": "/gallery",
+      "destination": "/en/#gallery",
+      "permanent": true
+    },
+    {
+      "source": "/gallery/",
+      "destination": "/en/#gallery",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/en/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/contact/",
+      "destination": "/en/#contact",
       "permanent": true
     }
   ],
   "headers": [
     {
       "source": "/_studio/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/(studio-snapshot.json|nath-ai-data.json)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/(.*)",

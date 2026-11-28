@@ -9,7 +9,7 @@ interface Props {lang:Locale}
 const {lang}=Astro.props;
 const l=localizer(lang);
 const title=`Nathalie Peña-Comas — CV — ${lang.toUpperCase()}`;
-const source=new URL(`/${lang}/#about`,Astro.site??'https://nathalie-pena-comas.vercel.app');
+const source=new URL(`/${lang}/#about`,Astro.site??'https://www.nathaliepenacomas.net');
 ---
 <!doctype html>
 <html lang={lang}>

@@ -1,0 +1,27 @@
+.studio-guide{max-width:1060px;margin:0 auto;color:var(--ink,#25282d);overflow-wrap:anywhere}
+.studio-guide .page-head{gap:24px;align-items:flex-start}
+.studio-guide .page-head h1{font-size:clamp(2rem,4vw,3.4rem)}
+.studio-guide h2{font-family:Georgia,'Times New Roman',serif;font-size:1.65rem;line-height:1.25;margin:0 0 18px}
+.studio-guide p,.studio-guide li,.studio-guide dd{font-size:15px;line-height:1.8}
+.studio-guide p{margin:12px 0}
+.studio-guide ol,.studio-guide ul{padding-left:24px;margin:12px 0}
+.studio-guide li+li{margin-top:10px}
+.studio-guide a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.guide-callout{padding:28px 32px;background:#edf3f8;border-left:4px solid #286bc1;border-radius:4px;margin-bottom:28px}
+.guide-section{padding:30px 32px;background:#fff;border:1px solid #e3e2df;border-radius:6px;margin:20px 0}
+.studio-guide dl{margin:0}
+.studio-guide dt{font-weight:650;margin-top:20px}
+.studio-guide dt:first-child{margin-top:0}
+.studio-guide dd{margin:5px 0 0}
+@media(max-width:680px){.studio-guide .page-head{display:flex;flex-direction:column}.guide-callout,.guide-section{padding:22px 18px}.studio-guide h2{font-size:1.4rem}.studio-guide .page-head h1{font-size:2rem}}
+@media print{
+ @page{size:A4;margin:16mm}
+ body:has(.studio-guide){background:#fff;color:#111}
+ body:has(.studio-guide) .sidebar,body:has(.studio-guide) .topbar,body:has(.studio-guide) .workspace-footer,body:has(.studio-guide) .nav-backdrop,body:has(.studio-guide) #toast,.studio-guide .button{display:none!important}
+ body:has(.studio-guide) .studio,body:has(.studio-guide) .workspace{display:block;margin:0;padding:0;width:100%;min-height:0}
+ body:has(.studio-guide) #main{padding:0;margin:0;max-width:none}
+ .studio-guide .page-head{display:block;margin:0 0 20px;background:none!important;color:#111!important;border:0!important;box-shadow:none!important}.studio-guide .page-head::before,.studio-guide .page-head::after{display:none!important}.studio-guide .page-head h1,.studio-guide .page-head p,.studio-guide .page-head .eyebrow{color:#111!important}.studio-guide .page-head h1{font-size:28pt}
+ .guide-callout,.guide-section{background:#fff;border:0;border-radius:0;padding:0;margin:20px 0}
+ .studio-guide h2{break-after:avoid;font-size:17pt}.studio-guide p,.studio-guide li,.studio-guide dd{font-size:10pt;line-height:1.55}
+ .studio-guide dt{break-after:avoid}.studio-guide li{break-inside:avoid}
+}

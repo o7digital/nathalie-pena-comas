@@ -1,4 +1,5 @@
 import {validateVideoFile} from './video-data.js';
+import {validatePhotoFile} from './photo-data.js';
 const cancelled=()=>new DOMException('Carga cancelada.','AbortError');
 function transfer(path,body,{mime,signal,onProgress=()=>{}}={}){
  return new Promise((resolve,reject)=>{
@@ -14,7 +15,7 @@ function transfer(path,body,{mime,signal,onProgress=()=>{}}={}){
  });
 }
 export function uploadPhoto(file,options={}){
- if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||!file.size||file.size>25*1024*1024)return Promise.reject(Error('Selecciona una fotografía JPG, PNG, WebP o AVIF de hasta 25 MB.'));
+ try{validatePhotoFile(file);}catch(error){return Promise.reject(error);}
  const form=new FormData();form.set('file',file);return transfer('/api/upload',form,options);
 }
 export function uploadVideo(file,options={}){return transfer('/api/media/upload',file,{...options,mime:validateVideoFile(file)});}

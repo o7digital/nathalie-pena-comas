@@ -55,6 +55,20 @@ vercel --yes
 
 Le travail courant reste sur `dev` et ses previews. Toute publication en production demande une instruction explicite ; voir `AGENTS.md`.
 
+## Domaine officiel et référencement
+
+Le domaine principal configuré dans Vercel est **https://www.nathaliepenacomas.net** ; `nathaliepenacomas.net` y redirige en HTTPS avec un statut 308. Cette origine est la valeur par défaut du build et de `.env.example`. Une éventuelle variable `PUBLIC_SITE_URL` doit rester cohérente avec ce domaine. Les canonicals, les 11 variantes `hreflang` et `x-default`, le sitemap, robots.txt, les liens source des CV et les aperçus sociaux utilisent cette origine.
+
+Les anciennes routes Wix (`/bio`, `/schedule`, `/contact`, `/latest`, `/recordings`, `/about-3`, etc., avec ou sans slash final) redirigent définitivement vers leurs sections équivalentes en anglais, langue des anciennes pages. L'ancien alias public `nathalie-pena-comas.vercel.app` redirige vers le domaine officiel ; cette règle cible exactement cet hôte et laisse les previews accessibles. Ces règles nécessitent un déploiement Vercel : le serveur Astro local ne les applique pas.
+
+Les pages publiques décrivent l'artiste, le site et la page avec les types JSON-LD Person, WebSite et WebPage. Les deux singles conservent leurs MusicRecording. L'image de partage JPEG est fournie en 1200 × 630. Les pages de confidentialité ont une description distincte de l'accueil. Les CV imprimables restent `noindex`, et les ressources JSON de travail reçoivent un en-tête `X-Robots-Tag: noindex, nofollow`.
+
+Contrôle initial du **28 novembre 2026** : les 33 pages localisées (accueil, confidentialité et CV), 37 ressources/cibles internes, le HTTPS et la redirection vers `www` répondent correctement. Les deux défauts relevés en production sont l'ancienne origine Vercel dans les métadonnées/sitemap et les anciennes routes Wix en 404. Les corrections sont préparées sur `dev` ; elles ne prennent effet sur le domaine officiel qu'après publication explicitement autorisée. Les previews Vercel doivent conserver leur en-tête `noindex`.
+
+Vérification : `PLAYWRIGHT_BROWSER=firefox npm test` (y compris `tests/seo.spec.ts`). Pour une preview déployée, définir `TEST_BASE_URL`. Le contrôle des liens de redirection doit aussi porter sur les réponses HTTP 308 de la preview. Les métriques de classement, l'indexation réelle et les Core Web Vitals terrain ne sont pas déduits de ces tests. L'accès GSC Wizard était bloqué par l'absence d'abonnement actif lors du contrôle ; après mise en production, vérifier la propriété Search Console du domaine et y soumettre `https://www.nathaliepenacomas.net/sitemap.xml`.
+
+Références : [Google — versions localisées](https://developers.google.com/search/docs/specialty/international/localized-versions), [Google — migration et correspondance des anciennes URL](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes).
+
 ## Nathalie Studio et Directus
 
 Le CMS de développement fonctionne sur Railway, avec PostgreSQL et un volume persistant pour les médias. La preview Vercel de `dev` lit les fiches publiées lors du build et conserve les images sur Vercel. La production reste indépendante du CMS. Accès, édition, bouton de mise à jour de la preview, sauvegardes et migration future vers VPS3 : [guide CMS](cms/README.md).

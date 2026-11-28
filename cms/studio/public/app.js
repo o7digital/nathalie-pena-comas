@@ -7,6 +7,8 @@ import {createSeoUI} from './seo.js';
 import {proposedContent,sectionRecords,keywordPresent} from './seo-data.js';
 import {editingKinds,guidanceBadge,editingLegend} from './editor-guidance.js';
 import {uploadPhoto} from './media-upload.js';
+import {validatePhotoFile} from './photo-data.js';
+import {userGuideMarkup} from './guide.js';
 import {createVideoUploadUI} from './video-upload.js';
 import {videoSourceType} from './video-data.js';
 export {};
@@ -21,10 +23,10 @@ let nav=[['overview','Resumen','home'],['arm','Relaciones · ARM','people']];
 const collectionFor={gallery:'gallery',videos:'videos',concerts:'concerts',albums:'albums',texts:'site_texts',sections:'site_images'};
 const labels={gallery:'Fotografías',videos:'Vídeos',concerts:'Actuaciones',albums:'Discografía',site_texts:'Textos e idiomas',site_images:'Mi sitio'};
 const state={data:null,session:null,config:{},filter:'all',agendaPeriod:'upcoming',agendaView:'calendar',agendaMonth:'',search:'',locale:'es',editor:null,editorImage:'',site:{sections:[]},seoRules:[],drafts:{},recordDrafts:{},photoDrafts:{},visualPrefs:{device:'desktop'},reviewLocale:'en',translating:false};
-let visualUI=null,editorSaving=false,editorPhotoBusy=false,editorPhotoController=null;
+let visualUI=null,editorSaving=false,editorPhotoBusy=false,editorPhotoController=null,galleryPhotoBusy=false;
 const textToolsOpen={};
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const route=()=>{const key=location.hash.slice(1),alias={music:'albums',schedule:'concerts',media:'videos',texts:'settings',sections:'home'};return ['arm','overview','analytics','subscription','social','seo'].includes(key)||state.site.sections.some(row=>row.id===(alias[key]||key))?(alias[key]||key):'overview';};
+const route=()=>{const key=location.hash.slice(1),alias={music:'albums',schedule:'concerts',media:'videos',texts:'settings',sections:'home'};return ['arm','overview','analytics','subscription','social','seo','guide'].includes(key)||state.site.sections.some(row=>row.id===(alias[key]||key))?(alias[key]||key):'overview';};
 const imageId=row=>typeof row?.image==='string'?row.image:row?.image?.id;
 const image=(row,width=640)=>imageId(row)?`/api/image/${encodeURIComponent(imageId(row))}?w=${width}`:'/artist.webp';
 const badge=status=>`<span class="badge ${escapeHtml(status)}">${({published:'Publicado',draft:'Borrador',archived:'Archivado'})[status]||'Borrador'}</span>`;
@@ -53,6 +55,7 @@ function render(){
  renderNavigation();const current=route();
  closeNav();
  if(current==='overview')return dashboard();
+ if(current==='guide'){$('#main').innerHTML=userGuideMarkup();return;}
  if(current==='arm')return renderArm();
  if(current==='social')return socialUI.show();
  if(current==='analytics')return reportingUI.show();
@@ -254,7 +257,7 @@ async function submitSection(form,force=false){
  }
 }
 async function saveSection(event){event.preventDefault();await submitSection(event.target);}
-window.addEventListener('beforeunload',event=>{if(Object.keys(state.drafts).length||Object.keys(state.recordDrafts).length||Object.keys(state.photoDrafts).length||state.translating||editorSaving||editorPhotoBusy||seoUI.isDirty()||videoUploadUI.hasPending()){event.preventDefault();}});
+window.addEventListener('beforeunload',event=>{if(Object.keys(state.drafts).length||Object.keys(state.recordDrafts).length||Object.keys(state.photoDrafts).length||state.translating||editorSaving||editorPhotoBusy||galleryPhotoBusy||seoUI.isDirty()||videoUploadUI.hasPending()){event.preventDefault();}});
 
 function findRow(collection,id){return state.data[collection]?.find(row=>String(row.id)===String(id));}
 function field(label,name,value,type='text',extra=''){const kind=guidanceFor({collection:state.editor.collection,id:state.editor.id,field:name});return `<label class="guided-field" data-editing-kind="${kind}">${label} ${guidanceBadge(kind)}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>`;}
@@ -298,10 +301,15 @@ async function saveEditor(event){
 }
 async function uploadFile(file){return uploadPhoto(file,{onProgress:progress=>toast(`Subiendo fotografía… ${progress}%`,false,true)});}
 async function uploadPhotos(files){
+ if(galleryPhotoBusy){toast('Ya hay fotografías en proceso. Espera a que termine la carga.',true);return;}
  if(!files.length)return;if(files.length>30){toast('Selecciona hasta 30 fotografías por lote.',true);return;}
+ // Validate the whole selection before sending any file, so a bad file cannot split a batch.
+ try{for(const file of files)validatePhotoFile(file);}catch(error){toast(`${error.message} No se ha subido ninguna foto de esta selección.`,true);return;}
+ galleryPhotoBusy=true;
  let done=0;
  try{for(const file of files){toast(`Añadiendo tus fotografías… ${done+1} de ${files.length}`,false,true);const image=await uploadFile(file);await api('/api/content/gallery',{method:'POST',body:{title:file.name.replace(/\.[^.]+$/,'').replace(/[_-]/g,' '),image:image.id,status:'draft',credit:''}});done++;}await reload();toast(`${done} ${done===1?'fotografía añadida':'fotografías añadidas'}. Revísalas antes de compartir.`);}
- catch(error){await reload().catch(()=>{});toast(`${done?done+' fotografías guardadas. ':''}${error.message}`,true);}
+ catch(error){await reload().catch(()=>{});toast(`${done?done+' fotografías guardadas como borrador. ':''}${error.message} Vuelve a seleccionar solo las fotos que faltan.`,true);}
+ finally{galleryPhotoBusy=false;}
 }
 async function move(id,direction){
  const collection=collectionFor[route()],rows=state.data[collection],index=rows.findIndex(row=>String(row.id)===id),target=index+direction;
@@ -322,6 +330,7 @@ document.addEventListener('click',async event=>{
   if(button.dataset.move)return await move(button.dataset.move,Number(button.dataset.direction));
   if(button.dataset.archive){const collection=collectionFor[route()],row=findRow(collection,button.dataset.archive);await api(`/api/content/${collection}/${encodeURIComponent(row.id)}`,{method:'PATCH',body:{status:row.status==='archived'?'draft':'archived'}});await reload();toast(row.status==='archived'?'Contenido recuperado como borrador.':'Contenido archivado. Puedes recuperarlo cuando quieras.');return;}
   const action=button.dataset.action;
+  if(action==='print-guide')return window.print();
   if(action==='new')return route()==='gallery'?$('#gallery-upload').click():openEditor();
   if(action==='upload')return $('#gallery-upload').click();
   if(action==='editor-upload')return $('#editor-upload').click();
@@ -372,7 +381,7 @@ async function startSession(){
  state.session=await api('/api/session');$('#login-view').hidden=true;$('#studio-view').hidden=false;
  $('#account-name').textContent=state.session.name||state.session.email?.split('@')[0]||'Mi cuenta';
  $('#today').textContent=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Mexico_City'}).format(new Date());
- state.site=await api('/api/site-map');nav=[['overview','Resumen','home'],...state.site.sections.map(section=>[section.id,section.title,section.icon]),['seo','SEO · Secciones','search'],['arm','Relaciones · ARM','people'],['social','O7 Pulse Social','globe'],['analytics','Analytics & Reporting','layout'],['subscription','Mi suscripción','briefcase']];
+ state.site=await api('/api/site-map');nav=[['overview','Resumen','home'],...state.site.sections.map(section=>[section.id,section.title,section.icon]),['seo','SEO · Secciones','search'],['arm','Relaciones · ARM','people'],['social','O7 Pulse Social','globe'],['analytics','Analytics & Reporting','layout'],['subscription','Mi suscripción','briefcase'],['guide','Guía de uso','text']];
  $('#sidebar-preview').href=state.config.preview;
  if(state.config.includedUntil){const date=new Date(state.config.includedUntil);if(Number.isFinite(date.getTime()))$('#workspace-plan').textContent='Hosting incluido hasta el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Mexico_City'}).format(date)+' · Renovación por configurar';}
  await reload();

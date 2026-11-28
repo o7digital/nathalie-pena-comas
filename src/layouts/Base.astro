@@ -17,14 +17,19 @@ const heroWidths = [640, 960, 1440, 1920, 2560];
 const heroPhoto = privacy ? hero : await sectionImage('hero', hero);
 const heroImages = privacy || 'cms' in heroPhoto ? [] : await Promise.all(heroWidths.map(width => getImage({src:hero,width,format:'webp',quality:90})));
 const heroSrcset = heroImages.map((image,i) => `${image.src} ${heroWidths[i]}w`).join(', ');
-const origin = Astro.site ?? new URL('https://nathalie-pena-comas.vercel.app');
+const origin = Astro.site ?? new URL('https://www.nathaliepenacomas.net');
 const path = privacy ? 'privacy/' : '';
 const canonical = new URL(`/${lang}/${path}`, origin);
 const title = privacy ? `${t.privacy} — ${artist}` : `${artist} — ${l('Soprano y actriz', 'Soprano & actress')}`;
-const description = t.storyP1;
+const description = privacy ? l('Este sitio presenta la música de Nathalie Peña-Comas y dirige a los visitantes hacia plataformas externas.', 'This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.') : t.storyP1;
+const artistId = new URL('/#artist', origin).href;
+const websiteId = new URL('/#website', origin).href;
+const socialImage = new URL('/social-v3.jpg', origin).href;
 const graph = { '@context': 'https://schema.org', '@graph': [
- { '@type': 'Person', '@id': new URL('/#artist', origin).href, name: artist, url: new URL('/es/', origin).href, sameAs: ['https://www.nathaliepenacomas.net/', 'https://music.apple.com/us/artist/nathalie-pe%C3%B1a-comas/1223241299'], genre: ['Latin', 'Classical'], description },
- ...recordings.map(song => ({ '@type': 'MusicRecording', name: song.name, byArtist: { '@id': new URL('/#artist', origin).href }, duration: song.duration, datePublished: song.date, url: song.url })),
+ { '@type': 'WebSite', '@id': websiteId, url: new URL('/es/', origin).href, name: artist, inLanguage: locales.map(locale => locale.code), publisher: { '@id': artistId } },
+ { '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href, name: title, description, inLanguage: lang, isPartOf: { '@id': websiteId }, about: { '@id': artistId }, primaryImageOfPage: { '@type': 'ImageObject', url: socialImage, width: 1200, height: 630 } },
+ { '@type': 'Person', '@id': artistId, name: artist, url: new URL('/es/', origin).href, image: socialImage, jobTitle: l('Soprano y actriz', 'Soprano & actress'), sameAs: ['https://music.apple.com/us/artist/nathalie-pe%C3%B1a-comas/1223241299'], description: t.storyP1 },
+ ...(!privacy ? recordings.map(song => ({ '@type': 'MusicRecording', name: song.name, byArtist: { '@id': artistId }, duration: song.duration, datePublished: song.date, url: song.url })) : []),
 ] };
 ---
 <!doctype html>
@@ -41,10 +46,12 @@ const graph = { '@context': 'https://schema.org', '@graph': [
  {locales.map(locale => <link rel="alternate" hreflang={locale.code} href={new URL(`/${locale.code}/${path}`, origin)} />)}<link rel="alternate" hreflang="x-default" href={new URL(`/es/${path}`, origin)} />
  <meta property="og:type" content="website" /><meta property="og:site_name" content={artist} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
  <meta property="og:locale" content={locales.find(locale => locale.code === lang)?.og} />{locales.filter(locale => locale.code !== lang).map(locale => <meta property="og:locale:alternate" content={locale.og} />)}
- <meta property="og:image" content={new URL('/social-v3.jpg', origin)} /><meta property="og:image:alt" content={title} /><meta name="twitter:card" content="summary_large_image" />
+ <meta property="og:image" content={socialImage} /><meta property="og:image:alt" content={title} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:type" content="image/jpeg" />
+ <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={title} /><meta name="twitter:description" content={description} /><meta name="twitter:image" content={socialImage} /><meta name="twitter:image:alt" content={title} />
+ <meta name="robots" content="index, follow, max-image-preview:large" />
  {!privacy && ('cms' in heroPhoto ? <link rel="preload" as="image" href={heroPhoto.src} fetchpriority="high" /> : <link rel="preload" as="image" imagesrcset={heroSrcset} imagesizes="(max-width: 780px) 1440px, 75vw" fetchpriority="high" />)}
  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
- {!privacy && <script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\u003c')} />}
+ <script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\u003c')} />
 </head>
 <body id="top" data-lang={lang} data-ga={import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? ''} data-pixel={import.meta.env.PUBLIC_META_PIXEL_ID ?? ''}>
  <a class="skip-link" href="#main">{t.skip}</a><slot /><Olivia lang={lang} />

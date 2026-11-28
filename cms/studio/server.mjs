@@ -17,6 +17,7 @@ import {assertSeoMutation,assertSeoPublication,sectionFingerprint,publicSeoRule,
 import {validateSeoInput,proposedContent,seoChecks} from './public/seo-data.js';
 import {createSiteMedia,SiteMediaError} from './site-media.mjs';
 import {videoFileId,videoSourceType} from './public/video-data.js';
+import {validatePhotoFile,matchesPhotoSignature} from './public/photo-data.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fields = {
@@ -476,11 +477,14 @@ export function createStudioServer(options = {}) {
     return send(res,result,id?200:201);
    });
    if(path==='/api/upload' && req.method==='POST') {
+    await requireWrite(s.access,'directus_files','create');
     const bytes=await body(req,26*1024*1024);
     const form=await new Response(bytes,{headers:{'Content-Type':req.headers['content-type'] || ''}}).formData().catch(()=>{throw new ApiError(400,'Selecciona una fotografía.');});
     const file=form.get('file');
-    if(!file || !['image/jpeg','image/png','image/webp','image/avif'].includes(file.type) || file.size>25*1024*1024) throw new ApiError(400,'Utiliza una foto JPG, PNG, WebP o AVIF de hasta 25 MB.');
-    const upload=new FormData(); upload.set('file',file,file.name); upload.set('title',file.name.replace(/\.[^.]+$/,''));
+    try{validatePhotoFile(file);}catch(error){throw new ApiError(400,error.message);}
+    if(!matchesPhotoSignature(new Uint8Array(await file.slice(0,64).arrayBuffer()),file.type))throw new ApiError(400,'El contenido no coincide con el formato de la fotografía. Exporta el original como JPG, PNG, WebP o AVIF.');
+    // Directus reads metadata when it encounters the file part: send the title first.
+    const upload=new FormData(); upload.set('title',file.name.replace(/\.[^.]+$/,'')); upload.set('file',file,file.name);
     return send(res,await upstream(config.cms,'/files',s.access,'POST',upload),201);
    }
    const image=path.match(/^\/api\/image\/([a-f\d-]{36})$/i);
@@ -544,7 +548,7 @@ export function createStudioServer(options = {}) {
   }
   if(path==='/social-callback.html')res.setHeader('Referrer-Policy','no-referrer');
   if(req.method!=='GET' && req.method!=='HEAD') throw new ApiError(405,'Método no permitido.');
-  const staticFiles={'/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
+  const staticFiles={'/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
   const font=path.match(/^\/fonts\/([\w.-]+\.(?:ttf|txt))$/);
   const armAsset=['/arm.js','/arm-data.js','/arm.css','/contact-classification.js','/arm-classification.js','/olivia-mail.js'].includes(path)?path.slice(1):null;
   const relative=armAsset || (path==='/calendar.js'?'calendar.js':staticFiles[path]) || (font?'fonts/'+font[1]:null);
@@ -556,7 +560,7 @@ export function createStudioServer(options = {}) {
    else throw error;
   }
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain'};
-  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||['index.html','app.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
+  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||['index.html','app.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
  }
  const server=http.createServer((req,res)=>serve(req,res).catch(error=>{
   if(res.headersSent){res.end();return;}

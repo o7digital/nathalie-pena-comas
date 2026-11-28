@@ -2408,6 +2408,13 @@
           "auxiliary": false
         },
         {
+          "key": "copy:This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.",
+          "source": "Este sitio presenta la música de Nathalie Peña-Comas y dirige a los visitantes hacia plataformas externas.",
+          "english": "This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.",
+          "label": "Descripción",
+          "auxiliary": false
+        },
+        {
           "key": "translation:storyP1",
           "source": "Nathalie Peña-Comas es una soprano y actriz dominicana formada en Viena. Su trayectoria conecta la ópera, los escenarios internacionales y el repertorio latino.",
           "english": "Nathalie Peña-Comas is a Dominican soprano and actress trained in Vienna. Her career connects opera, international stages and Latin repertoire.",

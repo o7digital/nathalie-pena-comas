@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { cp, rm } from 'node:fs/promises';
 export default defineConfig({
- site: process.env.PUBLIC_SITE_URL || 'https://nathalie-pena-comas.vercel.app', output: 'static', trailingSlash: 'always',
+ site: process.env.PUBLIC_SITE_URL || 'https://www.nathaliepenacomas.net', output: 'static', trailingSlash: 'always',
  integrations: [{ name: 'cms-images', hooks: {
   'astro:build:done': async ({ dir }) => {
    const destination = new URL('_cms/', dir);
