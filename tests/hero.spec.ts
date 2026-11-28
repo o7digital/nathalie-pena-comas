@@ -34,7 +34,7 @@ function state(page: Page, value: number) {
  return page.evaluate(value => (window as unknown as { heroVideoTest: { state(value:number):void } }).heroVideoTest.state(value), value);
 }
 
-test('silent Sombras video starts at fifteen seconds and plays for fifteen seconds before the slideshow', async ({ page }) => {
+test('silent Sombras video starts at fifteen seconds and plays for thirty-five seconds before the slideshow', async ({ page }) => {
  await mockYouTube(page);
  await freezeClock(page);
  await page.goto('/es/');
@@ -44,7 +44,7 @@ test('silent Sombras video starts at fifteen seconds and plays for fifteen secon
  await expect(frame).toHaveAttribute('title', 'Nathalie Peña-Comas — Sombras Nada Más');
  await expect(frame).toHaveAttribute('data-muted', 'true');
  await expect(page.locator('.hero-biography')).toContainText('Alta Gracia');
- await page.clock.fastForward(14900);
+ await page.clock.fastForward(34900);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await expect(frame).toHaveCount(1);
  await page.clock.fastForward(100);
@@ -83,7 +83,7 @@ test('sound can be enabled and muted with the keyboard, and replay starts muted 
  await page.locator('[data-hero-sound]').press('Space');
  await expect(frame).toHaveAttribute('data-muted','true');
  await sound.click();
- await page.clock.fastForward(14000);
+ await page.clock.fastForward(34000);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await state(page, 0);
  await expect(page.locator('[data-hero-sound]')).toBeHidden();
@@ -102,7 +102,7 @@ test('intro can be paused, skipped with keyboard focus retained, and replayed', 
  await page.goto('/fr/');
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.locator('[data-hero-pause]').click();
- await page.clock.fastForward(20000);
+ await page.clock.fastForward(40000);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.locator('[data-hero-pause]').click();
  await page.clock.fastForward(1000);
@@ -124,18 +124,18 @@ test('the intro pauses during the complete video dialog and full playback still 
  await page.locator('.hero [data-video]').click();
  await expect(page.locator('#video-fallback')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=HbRmwVkSP8Q');
  await expect(page.locator('#video-container iframe')).toHaveCount(0);
- await page.clock.fastForward(20000);
+ await page.clock.fastForward(40000);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.locator('#load-video').click();
  await expect(page.locator('#video-container iframe')).toHaveAttribute('src', /HbRmwVkSP8Q\?autoplay=1&rel=0$/);
  await page.keyboard.press('Escape');
- await page.clock.fastForward(9900);
+ await page.clock.fastForward(29900);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.clock.fastForward(100);
  await expect(page.locator('[data-hero-slide]').nth(0)).toHaveClass(/is-active/);
 });
 
-test('buffering and a hidden tab do not consume the fifteen seconds of actual playback', async ({ page }) => {
+test('buffering and a hidden tab do not consume the thirty-five seconds of actual playback', async ({ page }) => {
  await mockYouTube(page);
  await freezeClock(page);
  await page.goto('/en/');
@@ -148,13 +148,13 @@ test('buffering and a hidden tab do not consume the fifteen seconds of actual pl
   Object.defineProperty(document, 'hidden', {configurable:true,value:true});
   document.dispatchEvent(new Event('visibilitychange'));
  });
- await page.clock.fastForward(20000);
+ await page.clock.fastForward(40000);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.evaluate(() => {
   Object.defineProperty(document, 'hidden', {configurable:true,value:false});
   document.dispatchEvent(new Event('visibilitychange'));
  });
- await page.clock.fastForward(9900);
+ await page.clock.fastForward(29900);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.clock.fastForward(100);
  await expect(page.locator('[data-hero-slide]').nth(0)).toHaveClass(/is-active/);
