@@ -24,6 +24,8 @@ Les images des fiches publiées sont transformées par Directus et copiées au b
 
 Si le CMS, une image ou une fiche nécessaire est indisponible/invalide, le build échoue et le précédent déploiement reste disponible. Sans `DIRECTUS_URL`, le site utilise ses contenus locaux. Après la demande explicite de publication sur `main` du 8 novembre 2026, les variables `DIRECTUS_URL`, `DIRECTUS_READ_TOKEN` et `PUBLIC_STUDIO_URL` sont configurées pour Vercel **Production**, en plus de **Preview, branche dev**. Le jeton de production réutilise l'identité de lecture du CMS Railway existant ; aucun accès d'écriture n'est transmis au site. Le Studio continue de publier ses aperçus sur `dev` ; une nouvelle publication en production exige toujours une instruction explicite.
 
+Le hook du Studio reconstruit la branche `dev`, dont le dernier commit doit être **Verified** sur GitHub : Vercel refuse les commits non vérifiés avant le build (`BLOCKED`, parfois affiché `UNKNOWN` par la CLI). Un déploiement CLI réussi ne répare pas ce hook. Conserver des commits signés et vérifier le hook après livraison ; l'API GitHub `createCommitOnBranch` permet une signature automatique et un contrôle atomique du parent avec `expectedHeadOid`. Dans l'Agenda, enregistrer les fiches puis utiliser **Actualizar vista previa**, accessible en haut de la section. Le site public conserve sa publication séparée.
+
 Le bootstrap est réexécutable : il crée les éléments manquants sans écraser les modifications éditoriales. Il répare aussi les uploads initiaux incomplets. Exécution depuis ce dépôt lié au bon projet Railway :
 
 ```sh

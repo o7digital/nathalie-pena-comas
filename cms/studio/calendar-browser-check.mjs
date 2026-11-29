@@ -1,5 +1,5 @@
 // Isolated calendar fixtures: manual writes below never reach customer content or a ticket provider.
-import {chromium} from '@playwright/test';
+import {firefox} from '@playwright/test';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
 import {createStudioServer} from './server.mjs';
@@ -7,15 +7,19 @@ import siteMap from './site-map.json' with {type:'json'};
 import official from '../schedule-official-2026-11-08.json' with {type:'json'};
 const server=createStudioServer({cms:'http://unused.test',secret:'isolated-calendar-browser-secret-32-characters'});
 server.listen(0,'127.0.0.1');await once(server,'listening');
-const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'});
+const origin='http://127.0.0.1:'+server.address().port,browser=await firefox.launch();
 const today='2026-11-14',rows=official.events.map((row,sort)=>({...row,sort,status:'published'})),writes=[];
-let failNext=false;
+let failNext=false,failPublish=false,publishes=0;
 try{
  const page=await browser.newPage({viewport:{width:1500,height:1000}}),errors=[];
  await page.clock.setFixedTime(new Date('2026-11-14T18:00:00Z'));
  page.on('pageerror',error=>errors.push(error.message));
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
+  if(path==='/api/publish'&&request.method()==='POST'){
+   publishes++;
+   return route.fulfill(failPublish?{status:502,json:{error:'La vista previa no pudo actualizarse. Inténtalo de nuevo.'}}:{json:{ok:true,url:'https://preview.example.test/es/'}});
+  }
   if(request.method()!=='GET'){
    assert.match(path,/^\/api\/content\/concerts(?:\/manual-fixture)?$/);
    if(failNext){failNext=false;return route.fulfill({status:503,json:{error:'No se pudo guardar. Conserva tus datos.'}});}
@@ -30,6 +34,9 @@ try{
   return route.fulfill({status:fixtures[path]?200:404,json:fixtures[path]||{error:'Unexpected fixture route'}});
  });
  await page.goto(origin+'/#concerts');await page.locator('.agenda-month-grid').waitFor();
+ const publish=page.locator('.page-head [data-action=publish]');assert.equal(await publish.count(),1);assert.equal(await publish.isVisible(),true);
+ failPublish=true;await publish.click();await page.locator('#toast.error').filter({hasText:'no pudo actualizarse'}).waitFor();assert.equal(await publish.isEnabled(),true);
+ failPublish=false;await publish.click();await page.locator('#toast:not(.error)').filter({hasText:'Actualización iniciada'}).waitFor();assert.equal(publishes,2);assert.equal(writes.length,0);
  assert.equal(await page.locator('[data-calendar-date]').count(),42);
  assert.equal(await page.locator('#agenda-month').inputValue(),'11');assert.equal(await page.locator('#agenda-year').inputValue(),'2026');
  assert.equal(await page.locator('[data-calendar-date="2026-11-15"] [data-edit]').count(),1);
@@ -62,6 +69,7 @@ try{
  assert.equal(await page.locator('#editor [name=title]').inputValue(),'Mi recital manual');assert.equal(await page.locator('#event-day').inputValue(),'29');assert.equal(writes.length,0);
  await page.locator('#editor-form [type=submit]').click();await page.locator('[data-edit=manual-fixture]').waitFor();
  assert.equal(writes.length,1);assert.equal(writes[0].data.date,'2028-02-29');assert.equal(writes[0].data.status,'draft');assert.equal(writes[0].data.venue,'Mi teatro');
+ assert.match(await page.locator('#toast').textContent(),/Actuación guardada.*Actualizar vista previa/);assert.equal(publishes,2);
  assert(!Object.keys(writes[0].data).some(key=>key.startsWith('date-')));
  await page.locator('[data-edit=manual-fixture]').click();await page.locator('#event-year').fill('2029');await page.locator('#event-month').selectOption('1');await page.locator('#event-day').fill('15');
  await page.locator('#editor [name=title]').fill('Mi recital editado');await page.locator('#editor-form [type=submit]').click();await page.locator('[data-calendar-date="2029-01-15"] [data-edit=manual-fixture]').waitFor();
