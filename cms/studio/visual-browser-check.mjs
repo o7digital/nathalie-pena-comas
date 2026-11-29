@@ -39,7 +39,7 @@ try{
   }
   if(path.startsWith('/api/image/')){const bytes=await readFile(resolve('dist','.'+photoSrc));return route.fulfill({contentType:'image/webp',body:bytes});}
   if(path==='/api/upload'){uploadCount++;return route.fulfill({json:{data:{id:'00000000-0000-4000-a000-000000000002'}}});}
-  if(path.startsWith('/api/sections/')&&request.method()==='POST'){
+  if((path==='/api/texts'||path.startsWith('/api/sections/'))&&request.method()==='POST'){
    const payload=request.postDataJSON();writes.push(payload);
    if(failNext){failNext=false;return route.fulfill({status:503,json:{error:'La traducción no está disponible. Tu cambio se conserva.'}});}
    for(const row of payload.texts)Object.assign(texts.find(text=>text.key===row.key),{value:row.value});return route.fulfill({json:{ok:true,changed:payload.texts.length,translatedLanguages:10}});
@@ -47,7 +47,7 @@ try{
   if(path.startsWith('/api/content/site_images/')&&request.method()==='PATCH'){const data=request.postDataJSON();writes.push(data);Object.assign(records.site_images[0],data);return route.fulfill({json:{ok:true}});}
   if(path==='/api/content/albums/album-2'&&request.method()==='PATCH'){const data=request.postDataJSON();writes.push(data);Object.assign(records.albums[0],data);return route.fulfill({json:{ok:true}});}
   if(path==='/api/content')contentLocales.push(url.searchParams.get('locale'));
-  const data={'/api/config':{preview:siteOrigin+'/es/',translationReady:true},'/api/session':{name:'Editor de prueba',seoAccess:{configured:true,eligible:true,unlocked:true,until:Date.now()+900000}},'/api/site-map':siteMap,'/api/content':{content:{...records,site_texts:url.searchParams.get('locale')==='en'?[{key:field.key,locale:'en',value:'Latin roots in English.'}]:records.site_texts}}};
+  const data={'/api/config':{preview:siteOrigin+'/es/',translationReady:true},'/api/session':{name:'Editor de prueba',seoAccess:{configured:true,eligible:true,unlocked:false,until:null}},'/api/site-map':siteMap,'/api/content':{content:{...records,site_texts:url.searchParams.get('locale')==='en'?[{key:field.key,locale:'en',value:'Latin roots in English.'}]:records.site_texts}}};
   return route.fulfill({status:Object.hasOwn(data,path)?200:404,json:data[path]||{error:'Unexpected test path'}});
  });
  await page.goto(origin+'/#about');
@@ -83,6 +83,26 @@ try{
  await page.locator('#navigation a[href="#albums"]').click();const album=frame.getByRole('textbox',{name:'Alta Gracia · Título',exact:true});await album.fill('Alta Gracia · Edición del Studio');
  await page.getByRole('button',{name:'Editar Alta Gracia',exact:true}).click();assert.equal(await page.locator('#editor [name=title]').inputValue(),'Alta Gracia · Edición del Studio');await page.locator('#cancel-editor').click();
  await page.locator('[data-visual-save]').click();await page.locator('.visual-status').filter({hasText:'Haz clic'}).waitFor();assert(writes.some(write=>write.title==='Alta Gracia · Edición del Studio'));
+ // Text remains editable throughout the page, including sections outside the selected menu item.
+ await page.locator('#navigation a[href="#about"]').click();
+ const byKey=key=>'[data-studio-text='+JSON.stringify(JSON.stringify({key}))+']';
+ const homeCopy=siteMap.sections.find(row=>row.id==='home').fields.find(row=>row.source.startsWith('Ópera, escenario'));
+ assert(homeCopy);
+ await frame.locator('#home '+byKey(homeCopy.key)).fill('Un escenario abierto a todas las culturas.');
+ await frame.locator('#repertorio '+byKey('copy:G. Bizet')).fill('Georges Bizet');
+ await frame.locator('#repertorio '+byKey('copy:Micaëla')).fill('Micaëla · Edición del Studio');
+ await frame.locator('#repertorio '+byKey('copy:Carmen')).fill('Carmen · Edición del Studio');
+ const countries=frame.locator('#about '+byKey('biography:countries'));
+ await countries.fill('Austria, República Dominicana y México');
+ assert.equal(await countries.getAttribute('data-studio-kind'),'text');await countries.evaluate(node=>node.blur());
+ assert.equal(await countries.evaluate(node=>getComputedStyle(node).backgroundColor),'rgb(220, 252, 231)');
+ assert.equal(await countries.evaluate(node=>getComputedStyle(node).outlineStyle),'solid');
+ await page.locator('[data-visual-save]').click();await page.locator('.visual-status').filter({hasText:'Haz clic'}).waitFor();
+ for(const key of [homeCopy.key,'copy:G. Bizet','copy:Micaëla','copy:Carmen','biography:countries'])assert(writes.at(-1).texts.some(row=>row.key===key),'Missing cross-section save: '+key);
+ assert.equal(await countries.textContent(),'Austria, República Dominicana y México');
+ await page.locator('#navigation a[href="#repertorio"]').click();
+ await frame.locator('#repertorio '+byKey('copy:Micaëla')).filter({hasText:'Micaëla · Edición del Studio'}).waitFor();
+ await page.locator('.visual-editor').scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/studio-editable-repertoire.png',fullPage:true});
  // Resource failures can be retried without affecting existing drafts.
  failPreview=true;await page.locator('#navigation a[href="#privacy"]').click();await page.locator('[data-visual-retry]').waitFor();await page.locator('[data-visual-retry]').click();await page.locator('.visual-loading').waitFor({state:'hidden'});assert.equal(await page.locator('.visual-editor iframe').getAttribute('src'),'/api/preview?page=%2Fes%2Fprivacy%2F');
  await page.locator('#navigation a[href="#about"]').click();await page.locator('.visual-loading').waitFor({state:'hidden'});

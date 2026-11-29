@@ -6,9 +6,9 @@ export const guideTours=[
   ['gallery','.section-tools','Revisa los borradores','Las fotos nuevas se guardan como Borrador. Usa los filtros para encontrarlas; abre Editar en la tarjeta para revisar título, crédito y fotografía.'],
   ['gallery','#items','Comprueba antes de compartir','En una ficha, Subir otra fotografía prepara el reemplazo; Guardar cambios lo aplica. Elige Publicado solo cuando esté lista. El recorrido nunca publica tus fotografías.']
  ]},
- {id:'texts',title:'Editar y traducir textos',description:'Distingue los campos verdes, los títulos rojos y las traducciones.',steps:[
+ {id:'texts',title:'Editar y traducir textos',description:'Edita títulos, párrafos, nombres y listas en verde, y guarda sus traducciones.',steps:[
   ['about','.page-head','La artista, en tus palabras','Vamos a la sección La artista. Sus textos originales están en español. Tus borradores pendientes se conservan durante el recorrido.'],
-  ['about','.editing-legend','Reconoce los colores','Verde: texto editable. Azul: fotografías y vídeos. Rojo: títulos y expresiones SEO; requieren tu contraseña de superusuario SEO.'],
+  ['about','.editing-legend','Reconoce los colores','Verde: texto editable. Azul: fotografías y vídeos. Los títulos y las listas también son verdes. El rojo se reserva a las reglas y los bloqueos SEO.'],
   ['about','.studio-text-fields','Encuentra los campos de texto','Abre Campos de texto, idiomas y traducciones para ver los formularios. También puedes editar en la vista visual. No necesitas cambiar nada para terminar este recorrido.'],
   ['about','[data-section-form]','Guardar y traducir','Después de una edición real, Guardar y traducir prepara los diez idiomas adicionales. Revisa las traducciones y después actualiza la vista previa. Este recorrido no pulsa Guardar.']
  ]},
@@ -16,7 +16,7 @@ export const guideTours=[
   ['seo','#seo-elevation','Tu acceso SEO','Pulsa Introducir contraseña SEO si quieres editar. Es una contraseña distinta de la entrada al Studio. El recorrido no conoce, guarda ni completa tu contraseña.'],
   ['seo','.seo-section-grid','Elige la sección','Cada tarjeta muestra sus palabras y su estado. Configurar SEO abre las reglas de esa sección. El acceso dura 15 minutos y puedes volver a protegerlo antes.'],
   ['about','.seo-panel','Revisa las reglas','Con acceso autorizado puedes editar las listas de palabras. Si la sección está Fijada, desmarca Fijar esta sección y guarda sus reglas para habilitar sus contenidos. Mantén las palabras protegidas o ajusta primero su lista.'],
-  ['about','#seo-elevation','Vuelve a proteger','Tras guardar tus cambios, utiliza Volver a proteger. Cuando el acceso caduque, los campos rojos vuelven a quedar protegidos; los borradores permanecen.']
+  ['seo','#seo-elevation','Vuelve a proteger','Tras guardar tus cambios, utiliza Volver a proteger. Cuando el acceso caduque, los campos rojos vuelven a quedar protegidos; los borradores permanecen.']
  ]},
  {id:'agenda',title:'Preparar una actuación',description:'Encuentra las fechas, el formulario y los estados de publicación.',steps:[
   ['concerts','.page-head','Tu agenda','Las actuaciones se crean manualmente. Revisa siempre día, mes, año, sala y ciudad.'],

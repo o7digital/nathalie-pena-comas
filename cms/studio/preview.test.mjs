@@ -34,6 +34,12 @@ test('preview retains design resources, strips executable content, navigation si
  assert.equal(previewPath('/fr/privacy/'),'/_studio/pages/fr__privacy.json');
  assert.throws(()=>previewDocument({page:'/en/',html},'/es/','https://preview.test'));
 });
+test('adjacent text expressions and punctuation remain separately editable without matching inside words',()=>{
+ const html=annotatePreview('<section id="about"><p>Biografía. Estudió canto con Ana y piano con Manuel.</p><h3>Alma <em>lírica</em>.</h3><p>Canadá</p></section>',{sections:[{id:'about',anchor:'about'}],texts:[{section:'about',value:'Biografía.',target:{key:'intro'}},{section:'about',value:'Estudió canto con',target:{key:'voice'}},{section:'about',value:'y piano con',target:{key:'piano'}},{section:'about',value:'Ana',target:{key:'teacher'}},{section:'about',value:'Alma',target:{key:'heading'}}]});
+ const edits=nodes(html).filter(node=>attribute(node,'data-studio-text')).map(node=>JSON.parse(attribute(node,'data-studio-text')).key);
+ assert.deepEqual(edits,['intro','voice','teacher','piano','heading']);
+ assert.match(html,/<em>lírica<\/em>/);assert.match(html,/<p>Canadá<\/p>/);
+});
 
 test('deferred preview images retain responsive sources and dimensions without downloading the whole page',()=>{
  const html='<picture><source srcset="/_cms/photo.webp 2x"><img width="800" height="600" src="/_cms/small.webp" srcset="/_cms/large.webp 2x" data-studio-src="javascript:bad()" onload="bad()"></picture>';

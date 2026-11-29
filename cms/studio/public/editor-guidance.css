@@ -3,6 +3,8 @@
 [data-editing-kind="media"]{--editing-ink:#174e9a;--editing-line:#8ab4e5;--editing-bg:#f0f6ff;--editing-color:#286bc1}
 .editing-legend{margin:0 0 24px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:13px}
 .editing-legend>strong{display:block;margin-bottom:12px;color:var(--ink)}
+.editing-legend>summary{cursor:pointer;color:#21623b;font-size:14px;font-weight:700;line-height:1.7}
+.editing-legend[open]>summary{margin-bottom:14px}
 .editing-legend>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .editing-guide{min-width:0;padding:14px;border:1px solid var(--editing-line);border-left:4px solid var(--editing-color);border-radius:7px;background:var(--editing-bg);color:var(--editing-ink)}
 .editing-guide p{font-size:12px;line-height:1.7;margin:8px 0 0}

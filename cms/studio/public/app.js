@@ -4,7 +4,7 @@ import {createReportingUI} from './reporting.js';
 import {agendaToolbar,calendarMarkup,dateFields,syncDateFields,moveMonth,dateFromParts} from './calendar.js';
 import {visualEditorMarkup,mountVisualEditor,targetKey} from './visual-editor.js';
 import {createSeoUI} from './seo.js';
-import {proposedContent,sectionRecords,keywordPresent} from './seo-data.js';
+import {proposedContent,sectionRecords} from './seo-data.js';
 import {editingKinds,guidanceBadge,editingLegend} from './editor-guidance.js';
 import {uploadPhoto} from './media-upload.js';
 import {validatePhotoFile} from './photo-data.js';
@@ -53,7 +53,7 @@ function renderNavigation(){
 function actions(add=true){return `<div class="head-actions"><a class="button quiet" href="${escapeHtml(state.config.preview)}" target="_blank" rel="noopener">Ver sitio ↗</a>${add?`<button class="button primary" ${['gallery','videos'].includes(route())?'data-editing-kind="media"':''} data-action="new">＋ ${route()==='gallery'?'Subir fotos':route()==='videos'?'Subir vídeo':route()==='concerts'?'Nueva actuación':'Nuevo álbum'}</button>`:`<button class="button gold" data-action="publish">Actualizar vista previa ↗</button>`}</div>`;}
 function heading(title,subtitle,add=true){
  const index=state.site.sections.findIndex(section=>section.id===route());
- return `<header class="page-head editorial-head"><div class="page-head-copy"><span class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> MI UNIVERSO ARTÍSTICO</span><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div>${actions(add)}${index>=0?`<span class="section-edition" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>`:''}</header>`+seoAccessUI.banner();
+ return `<header class="page-head editorial-head"><div class="page-head-copy"><span class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> MI UNIVERSO ARTÍSTICO</span><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div>${actions(add)}${index>=0?`<span class="section-edition" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>`:''}</header>`+(route()==='seo'?seoAccessUI.banner():'');
 }
 function render(){
  if(!state.data)return;
@@ -72,7 +72,7 @@ function render(){
  if(!definition.collection)return renderSiteSection(definition);
  const descriptions={gallery:'Momentos que cuentan tu historia. Elige cómo quieres compartirlos.',videos:'Tu voz, en imágenes. Organiza tus interpretaciones y vídeos oficiales.',concerts:'Tu calendario personal. Elige un día y escribe los detalles de cada actuación.',albums:'Las obras que forman tu universo musical.',texts:'Tu voz también está en las palabras. Cuida cada idioma de tu sitio.',sections:'La imagen de cada espacio de tu sitio, en un solo lugar.'};
  const currentCollection=collectionFor[current];
- const editorialTools=seoUI.markup(definition)+visualEditorMarkup()+textTools(definition);
+ const editorialTools=visualEditorMarkup()+seoUI.markup(definition)+textTools(definition);
  renderSiteMarkup(heading(definition.title,descriptions[current],true)+editingLegend()+(['gallery','videos'].includes(current)?`<div class="media-shortcuts" data-editing-kind="media">${guidanceBadge('media')}<button type="button" class="button" data-action="${current==='gallery'?'upload':'new'}">${current==='gallery'?'Subir fotos desde mi dispositivo':'Subir un archivo de vídeo'}</button><a class="button quiet" href="#${current==='gallery'?'videos':'gallery'}">${current==='gallery'?'Añadir vídeos':'Añadir fotografías'}</a></div>`:'')+(current==='concerts'?'':editorialTools)+
  `<div class="section-tools">${current==='texts'?`<label class="locale-label">Idioma de edición <select class="locale-picker" id="locale">${Object.entries(language).map(([key,label])=>`<option value="${key}" ${state.locale===key?'selected':''}>${label}</option>`).join('')}</select></label>`:`<div class="tabs" role="group" aria-label="Filtrar contenido">${[['all','Todo'],['published','Publicado'],['draft','Borradores'],['archived','Archivado']].map(([key,label])=>`<button class="tab ${state.filter===key?'active':''}" data-filter="${key}">${label}</button>`).join('')}</div>`}${current==='concerts'?`<label class="locale-label">Fechas<select id="agenda-period"><option value="upcoming" ${state.agendaPeriod==='upcoming'?'selected':''}>Próximas</option><option value="history" ${state.agendaPeriod==='history'?'selected':''}>Historial</option><option value="all" ${state.agendaPeriod==='all'?'selected':''}>Todas</option></select></label>`:''}<label class="search">${icon('search')}<input id="search" type="search" aria-label="Buscar contenido" placeholder="Buscar en ${labels[currentCollection].toLowerCase()}…" value="${escapeHtml(state.search)}"></label></div><div id="items"></div>${current==='gallery'?`<button class="upload-zone" data-editing-kind="media" id="dropzone" data-action="upload">${icon('upload')}<span><strong>Un nuevo momento para tu galería</strong><small>Arrastra tus fotos aquí o haz clic para seleccionarlas.</small></span></button>`:''}`+(current==='concerts'?editorialTools:''));
  renderItems();renderTranslationReview();mountSectionVisual(definition);
@@ -125,7 +125,7 @@ function sectionEditor(section,collapsed=false){
  const picture=section.image?state.data.site_images.find(row=>row.key===section.image):null;
  const input=field=>{const kind=guidanceFor({key:field.key});const value=state.drafts[field.key]??spanishValue(field),email=field.source.includes('@')&&!field.source.includes(' '),short=email||['Título','Antetítulo','Texto del enlace'].includes(field.label)&&value.length<160;return `<label class="copy-field" data-editing-kind="${kind}"><span>${email?'Correo electrónico':escapeHtml(field.label)} ${guidanceBadge(kind)}</span>${short?`<input type="${email?'email':'text'}" data-text-key="${escapeHtml(field.key)}" value="${escapeHtml(value)}" required>`:`<textarea data-text-key="${escapeHtml(field.key)}" rows="${value.length>250?5:value.length>85?3:2}">${escapeHtml(value)}</textarea>`}<small class="editing-field-help">${editingKinds[kind].help}</small></label>`;};
  const main=section.fields.filter(field=>!field.auxiliary),extra=section.fields.filter(field=>field.auxiliary);
- const body=`<div class="section-editor-layout ${picture?'with-photo':''}"><form class="section-copy" data-section-form="${section.id}"><div class="language-banner"><span class="source-language">ES</span><div><strong>Escribe en español.</strong><p>Al guardar, se actualizan automáticamente los otros 10 idiomas.</p></div><span class="badge ${state.config.translationReady?'published':'draft'}">${state.config.translationReady?'Traducción automática':'Traducción no configurada'}</span></div><div class="section-editor-toolbar"><p class="editable-hint">Rojo: SEO · Contraseña requerida. Verde: puedes editar. Azul: subir fotos y vídeos.</p><button type="button" class="button translate-button" data-action="translate-again" title="Guarda el español que ves y actualiza sus diez traducciones" ${state.config.translationReady?'':'disabled'}>Traducir a 10 idiomas ↗</button></div><div class="copy-fields">${main.map(input).join('')}</div>${extra.length?`<details class="auxiliary-fields"><summary>Etiquetas y controles · ${extra.length}</summary><div class="copy-fields">${extra.map(input).join('')}</div></details>`:''}<p class="form-error section-save-error" role="alert"></p><footer class="section-save"><p>Después de guardar, actualiza la vista previa para ver los cambios en el sitio.</p><button class="button primary" type="submit" ${section.fields.some(row=>Object.hasOwn(state.drafts,row.key))?'':'disabled'}>Guardar y traducir ↗</button></footer></form>${picture?`<aside class="section-photo-panel" data-editing-kind="media"><div class="section-photo-frame"><span class="photo-caption-tag">NATHALIE PEÑA-COMAS</span><img src="${image(picture,960)}" alt="${escapeHtml(section.title)} — imagen actual"></div><div class="section-photo-copy">${guidanceBadge('media')}<span class="eyebrow">IMAGEN DE LA SECCIÓN</span><h2>${escapeHtml(section.title)}</h2><button class="button" data-edit="${escapeHtml(picture.id)}" data-collection="site_images">Cambiar imagen ↗</button></div></aside>`:''}</div>`;
+ const body=`<div class="section-editor-layout ${picture?'with-photo':''}"><form class="section-copy" data-section-form="${section.id}"><div class="language-banner"><span class="source-language">ES</span><div><strong>Escribe en español.</strong><p>Al guardar, se actualizan automáticamente los otros 10 idiomas.</p></div><span class="badge ${state.config.translationReady?'published':'draft'}">${state.config.translationReady?'Traducción automática':'Traducción no configurada'}</span></div><div class="section-editor-toolbar"><p class="editable-hint">Verde: todos los textos, títulos y listas se editan haciendo clic. Azul: fotos y vídeos. El rojo se reserva a los ajustes SEO y a las secciones fijadas.</p><button type="button" class="button translate-button" data-action="translate-again" title="Guarda el español que ves y actualiza sus diez traducciones" ${state.config.translationReady?'':'disabled'}>Traducir a 10 idiomas ↗</button></div><div class="copy-fields">${main.map(input).join('')}</div>${extra.length?`<details class="auxiliary-fields"><summary>Etiquetas y controles · ${extra.length}</summary><div class="copy-fields">${extra.map(input).join('')}</div></details>`:''}<p class="form-error section-save-error" role="alert"></p><footer class="section-save"><p>Después de guardar, actualiza la vista previa para ver los cambios en el sitio.</p><button class="button primary" type="submit" ${section.fields.some(row=>Object.hasOwn(state.drafts,row.key))?'':'disabled'}>Guardar y traducir ↗</button></footer></form>${picture?`<aside class="section-photo-panel" data-editing-kind="media"><div class="section-photo-frame"><span class="photo-caption-tag">NATHALIE PEÑA-COMAS</span><img src="${image(picture,960)}" alt="${escapeHtml(section.title)} — imagen actual"></div><div class="section-photo-copy">${guidanceBadge('media')}<span class="eyebrow">IMAGEN DE LA SECCIÓN</span><h2>${escapeHtml(section.title)}</h2><button class="button" data-edit="${escapeHtml(picture.id)}" data-collection="site_images">Cambiar imagen ↗</button></div></aside>`:''}</div>`;
  return collapsed?`<details class="section-copy-panel panel" open><summary><span>${icon('text')} Textos de ${escapeHtml(section.title)}</span><small>${section.fields.length} textos editables · Español → 10 idiomas</small></summary>${body}</details>`:`<section class="panel section-copy-panel">${body}</section>`;
 }
 function translationReview(){
@@ -142,7 +142,7 @@ function renderSiteMarkup(markup){
 }
 function renderSiteSection(section){
  const preview=previewUrl('es',section);
- renderSiteMarkup(heading(section.title,'Haz clic en los textos y las fotografías para editarlos sobre el diseño real.',false)+editingLegend()+`<div class="section-location"><span>${icon('layout')} Mi sitio <span>/</span> ${escapeHtml(section.title)}</span><a class="text-link" href="${escapeHtml(preview)}" target="_blank" rel="noopener">Ver esta sección ↗</a></div>`+seoUI.markup(section)+visualEditorMarkup()+textTools(section));
+ renderSiteMarkup(heading(section.title,'Haz clic en los textos y las fotografías para editarlos sobre el diseño real.',false)+editingLegend()+`<div class="section-location"><span>${icon('layout')} Mi sitio <span>/</span> ${escapeHtml(section.title)}</span><a class="text-link" href="${escapeHtml(preview)}" target="_blank" rel="noopener">Ver esta sección ↗</a></div>`+visualEditorMarkup()+seoUI.markup(section)+textTools(section));
  renderTranslationReview();mountSectionVisual(section);
 }
 function textTools(section){return `<details class="studio-text-fields" data-text-tools="${section.id}" ${textToolsOpen[section.id]?'open':''}><summary>Campos de texto, idiomas y traducciones</summary>${languagePages(section)}${sectionEditor(section,Boolean(section.collection))}${translationReview()}</details>`;}
@@ -163,6 +163,13 @@ function visualPhotos(section){
  }
  return photos;
 }
+function pageVisualRows(section){
+ const sections=state.site.sections.filter(row=>row.page===section.page||['settings','contact'].includes(row.id));
+ return [...new Map([section,...sections].flatMap(row=>visualRows(row).map(field=>({...field,section:row.title}))).map(row=>[targetKey(row.target),row])).values()];
+}
+function pageVisualDirty(section){
+ return pageVisualRows(section).filter(row=>row.target.key?Object.hasOwn(state.drafts,row.target.key):Object.hasOwn(state.recordDrafts,targetKey(row.target))).length+visualPhotos(section).filter(row=>Object.hasOwn(state.photoDrafts,`${row.collection}:${row.id}`)).length;
+}
 function visualValue(target){
  if(target.key){const field=state.site.sections.flatMap(section=>section.fields).find(field=>field.key===target.key);return state.drafts[target.key]??spanishValue(field);}
  return state.recordDrafts[targetKey(target)]??findRow(target.collection,target.id)?.[target.field]??'';
@@ -178,18 +185,11 @@ function seoDraftContent(){
 function seoLocks(target){return state.site.sections.filter(section=>state.seoRules.some(rule=>rule.id===section.id&&rule.locked)&&(
  target.key?section.fields.some(field=>field.key===target.key):target.collection==='site_images'?section.image&&findRow('site_images',target.id)?.key===section.image:section.collection===target.collection||(section.id==='home'&&target.collection==='albums'&&sectionRecords(section,state.data||{}).some(row=>row.id===target.id))
 ));}
-// Use saved content for keyword warnings so removing a phrase never turns its field green.
-function guidanceFor(target){
- const related=state.site.sections.filter(section=>target.key?section.fields.some(field=>field.key===target.key):section.collection===target.collection||(section.id==='home'&&target.collection==='albums'&&sectionRecords(section,state.data||{}).some(row=>row.id===target.id)));
- const fields=related.flatMap(section=>section.fields.filter(field=>field.key===target.key));
- if(seoLocks(target).length||fields.some(field=>!field.auxiliary&&['Título','Antetítulo'].includes(field.label)))return 'seo';
- const value=target.key?(state.data.site_texts.find(row=>row.key===target.key&&row.locale==='es')?.value??fields[0]?.source):findRow(target.collection,target.id)?.[target.field];
- return related.some(section=>state.seoRules.find(rule=>rule.id===section.id)?.protected_keywords.some(keyword=>keywordPresent(value,keyword)))?'seo':'text';
-}
+function guidanceFor(target){return seoLocks(target).length?'seo':'text';}
 function applySeoLocks(){
  const section=state.site.sections.find(section=>section.id===route());if(!section)return;
- for(const input of document.querySelectorAll('[data-text-key]')){input.readOnly=guidanceFor({key:input.dataset.textKey})==='seo'&&!seoAccessUI.unlocked();if(seoLocks({key:input.dataset.textKey}).length){input.disabled=true;input.title='SEO · Sección fijada.';}}
- for(const input of document.querySelectorAll('#editor-fields [data-editing-kind="seo"] input,#editor-fields [data-editing-kind="seo"] textarea'))input.readOnly=!seoAccessUI.unlocked();
+ for(const input of document.querySelectorAll('[data-text-key]')){input.readOnly=false;if(seoLocks({key:input.dataset.textKey}).length){input.disabled=true;input.title='SEO · Sección fijada.';}}
+ for(const input of document.querySelectorAll('#editor-fields [data-editing-kind="seo"] input,#editor-fields [data-editing-kind="seo"] textarea'))input.readOnly=false;
  const frozen=state.seoRules.some(rule=>rule.id===section.id&&rule.locked);
  if(frozen)for(const hint of document.querySelectorAll('.section-copy .editable-hint'))hint.textContent='Sección fijada en SEO. Desbloquéala para editar.';
  for(const button of document.querySelectorAll('[data-section-form] [type=submit], [data-action="translate-again"]'))if(frozen||(button.dataset.action==='translate-again'&&section.fields.some(field=>seoLocks({key:field.key}).length))){button.disabled=true;button.title='Desbloquea la sección correspondiente en SEO antes de modificarla.';}
@@ -213,7 +213,7 @@ function changeVisualText(target,value){
 }
 function mountSectionVisual(section){
  const root=$('.visual-editor');if(!root)return;
- const options={section,rows:visualRows(section),photos:visualPhotos(section),valueOf:visualValue,photoOf:visualPhoto,prefs:state.visualPrefs,dirtyCount:()=>visualDirty(section),busy:()=>state.translating,guidanceFor,canEdit:target=>!state.seoRules.some(rule=>rule.id===section.id&&rule.locked)&&!seoLocks(target).length&&(target.collection==='site_images'||guidanceFor(target)!=='seo'||seoAccessUI.unlocked()),
+ const options={section,rows:pageVisualRows(section),photos:visualPhotos(section),valueOf:visualValue,photoOf:visualPhoto,prefs:state.visualPrefs,dirtyCount:()=>pageVisualDirty(section),busy:()=>state.translating,guidanceFor,canEdit:target=>!seoLocks(target).length,
   onText:changeVisualText,onSave:()=>saveVisual(section),onPhoto:async(row,file)=>{
    if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type))throw Error('Selecciona una foto JPG, PNG, WebP o AVIF.');
    if(file.size>25*1024*1024)throw Error('El máximo es 25 MB por fotografía.');
@@ -224,9 +224,9 @@ function mountSectionVisual(section){
 }
 async function saveVisual(section){
  if(state.translating)return;
- const texts=section.fields.filter(field=>Object.hasOwn(state.drafts,field.key)).map(field=>({key:field.key,value:state.drafts[field.key]}));
+ const texts=pageVisualRows(section).filter(row=>row.target.key&&Object.hasOwn(state.drafts,row.target.key)).map(row=>({key:row.target.key,value:state.drafts[row.target.key]}));
  const records=new Map();
- for(const row of visualRows(section).filter(row=>!row.target.key&&Object.hasOwn(state.recordDrafts,targetKey(row.target)))){
+ for(const row of pageVisualRows(section).filter(row=>!row.target.key&&Object.hasOwn(state.recordDrafts,targetKey(row.target)))){
   const {collection,id,field}=row.target,key=`${collection}:${id}`;
   if(!records.has(key))records.set(key,{collection,id,data:{}});records.get(key).data[field]=state.recordDrafts[targetKey(row.target)];
  }
@@ -238,7 +238,7 @@ async function saveVisual(section){
  state.translating=true;
  try{
   if(texts.length){
-   await api(`/api/sections/${section.id}`,{method:'POST',body:{texts}});
+   await api('/api/texts',{method:'POST',body:{texts}});
    for(const row of texts)if(state.drafts[row.key]===row.value)delete state.drafts[row.key];
   }
   for(const [key,{collection,id,data}]of records){
@@ -302,7 +302,7 @@ function openEditor(id=null,explicitCollection=null,selectedDate=null){
  if(id)for(const field of ['title','detail','credit','ensemble','venue','city']){const key=targetKey({collection,id,field});if(Object.hasOwn(state.recordDrafts,key))row[field]=state.recordDrafts[key];}
  state.editor={collection,id};state.editorImage=(id?state.photoDrafts[`${collection}:${id}`]:null)||imageId(row)||'';
  $('#editor-eyebrow').textContent=labels[collection];$('#editor-title').textContent=collection==='concerts'?(id?'Editar actuación':'Nueva actuación'):(id?'Cada detalle cuenta.':'Algo nuevo empieza aquí.');$('#editor-error').textContent='';
- let html='<p class="editor-help">Rojo: SEO · Contraseña requerida. Verde: puedes editar. Azul: subir fotos y vídeos.</p>';
+ let html='<p class="editor-help">Verde: todos los textos, títulos y listas se editan haciendo clic. Azul: fotos y vídeos. El rojo se reserva a los ajustes SEO y a las secciones fijadas.</p>';
  if(collection==='videos')html+=videoUploadUI.open(row);else videoUploadUI.reset();
  if(['gallery','albums','videos','site_images'].includes(collection))html+=editorPhoto();
  if(collection==='site_texts')html+=`<span class="badge accent">${language[row.locale]}</span><p class="editor-help">${escapeHtml(textName(row))}</p><label class="guided-field" data-editing-kind="${guidanceFor({key:row.key})}">Tu texto ${guidanceBadge(guidanceFor({key:row.key}))}<textarea name="value" rows="10">${escapeHtml(row.value)}</textarea></label>`;
@@ -423,7 +423,7 @@ async function init(){try{state.config=await api('/api/config');$('#login-mode-l
 const armUI=createArmUI({api,session:()=>state.session,config:()=>state.config,isCurrent:()=>Boolean(state.session)&&route()==='arm',toast,onConnect:async()=>{state.session=await api('/api/session');}});
 const socialUI=createSocialUI({api,content:()=>state.data,isCurrent:()=>Boolean(state.session)&&route()==='social',toast});
 const reportingUI=createReportingUI({api,session:()=>state.session||{},config:()=>state.config,isCurrent:key=>Boolean(state.session)&&route()===key,toast});
-const seoUI=createSeoUI({api,canEdit:()=>seoAccessUI.unlocked(),sections:()=>state.site.sections,rules:()=>state.seoRules,content:seoDraftContent,hasContentDrafts:section=>visualDirty(section)>0,onSaved:rule=>{state.seoRules=[...state.seoRules.filter(row=>row.id!==rule.id),rule];render();},toast});
+const seoUI=createSeoUI({accessMarkup:()=>seoAccessUI.banner(),api,canEdit:()=>seoAccessUI.unlocked(),sections:()=>state.site.sections,rules:()=>state.seoRules,content:seoDraftContent,hasContentDrafts:section=>visualDirty(section)>0,onSaved:rule=>{state.seoRules=[...state.seoRules.filter(row=>row.id!==rule.id),rule];render();},toast});
 const seoAccessUI=createSeoAccessUI({api,status:()=>state.session?.seoAccess,onChange:value=>{if(state.session){state.session.seoAccess=value;render();applySeoLocks();const editorBanner=$('#editor-seo-elevation');if(editorBanner)editorBanner.outerHTML=seoAccessUI.banner('editor-seo-elevation');}},toast});
 const guideTour=createGuideTour({navigate:id=>{if(route()===id)render();else location.hash=id;},account:()=>state.session?.email||state.session?.name,onProgress:()=>{if(route()==='guide')render();}});
 const videoUploadUI=createVideoUploadUI({getImage:()=>state.editorImage,onPoster:id=>{state.editorImage=id;$('#editor-photo').outerHTML=editorPhoto();},isSaving:()=>editorSaving||editorPhotoBusy});

@@ -14,7 +14,7 @@ import {createOliviaMail} from './olivia-mail.mjs';
 import {ArmError} from './public/arm-data.js';
 import {previewPath,previewDocument,assetPath,proxyCss,PreviewError} from './preview.mjs';
 import {assertSeoMutation,assertSeoPublication,sectionFingerprint,publicSeoRule,seoRuleFor,SeoError} from './seo.mjs';
-import {validateSeoInput,proposedContent,seoChecks,keywordPresent,sectionRecords} from './public/seo-data.js';
+import {validateSeoInput,proposedContent,seoChecks} from './public/seo-data.js';
 import {createSiteMedia,SiteMediaError} from './site-media.mjs';
 import {videoFileId,videoSourceType} from './public/video-data.js';
 import {validatePhotoFile,matchesPhotoSignature} from './public/photo-data.js';
@@ -194,24 +194,10 @@ export function createStudioServer(options = {}) {
   }
   return content;
  }
- async function guardSeoChange(token,change,texts,s){
-  const titleKeys=new Set(siteMap.sections.flatMap(section=>section.fields.filter(field=>!field.auxiliary&&['Título','Antetítulo'].includes(field.label)).map(field=>field.key)));
+ async function guardSeoChange(token,change,texts){
   const rules=(await seoRulesFor(token)).filter(rule=>rule.locked||rule.protected_keywords.length);
-  if((change.texts||[]).some(row=>titleKeys.has(row.key)))await requireSeoAccess(s);
   if(!rules.length)return;
   const before=await seoContentFor(token,texts),after=proposedContent(before,change);
-  const hasProtectedEdit=rules.some(rule=>{
-   const section=siteMap.sections.find(section=>section.id===rule.id);
-   return (change.texts||[]).some(row=>{
-    const field=section.fields.find(field=>field.key===row.key),recordKey=row.key.match(/^content:([^:]+):([^:]+):([^:]+)$/);
-    const collection=section.collection||(section.id==='home'?'albums':null);
-    const record=recordKey&&recordKey[1]===collection?sectionRecords(section,before).find(record=>record.id===recordKey[2]):null;
-    if(!field&&!record)return false;
-    const value=before.site_texts.find(text=>text.key===row.key&&text.locale==='es')?.value;
-    return rule.protected_keywords.some(word=>keywordPresent(value,word)||keywordPresent(field?.source??record?.[recordKey?.[3]],word));
-   })||change.record&&sectionRecords(section,before).some(row=>row.id===change.record.id&&Object.keys(change.record.data).some(field=>typeof row[field]==='string'&&rule.protected_keywords.some(word=>keywordPresent(row[field],word))));
-  });
-  if(hasProtectedEdit)await requireSeoAccess(s);
   assertSeoMutation(rules,siteMap.sections,before,after,{touchedKeys:(change.texts||[]).map(row=>row.key)});
  }
  async function requireWrite(token,collection,action,needed=[]) {
@@ -432,11 +418,11 @@ export function createStudioServer(options = {}) {
     });
    }
    const section=path.match(/^\/api\/sections\/([a-z]+)$/);
-   if(section && req.method==='POST')return contentWrite(async()=>{
-    const definition=siteMap.sections.find(row=>row.id===section[1]);
+   if((section||path==='/api/texts') && req.method==='POST')return contentWrite(async()=>{
+    const definition=section?siteMap.sections.find(row=>row.id===section[1]):{fields:siteMap.sections.flatMap(row=>row.fields)};
     if(!definition)throw new ApiError(404,'Sección no encontrada.');
     const input=await jsonBody(req),allowed=new Set(definition.fields.map(field=>field.key));
-    if((input.force!==undefined&&typeof input.force!=='boolean') || !Array.isArray(input.texts) || input.texts.length>100 || input.texts.some(row=>!row || !allowed.has(row.key) || typeof row.value!=='string' || row.value.length>12000) || new Set(input.texts.map(row=>row.key)).size!==input.texts.length)throw new ApiError(400,'Revisa los textos de esta sección.');
+    if((input.force!==undefined&&typeof input.force!=='boolean') || !Array.isArray(input.texts) || input.texts.length>allowed.size || input.texts.some(row=>!row || !allowed.has(row.key) || typeof row.value!=='string' || row.value.length>12000) || new Set(input.texts.map(row=>row.key)).size!==input.texts.length)throw new ApiError(400,'Revisa los textos de esta sección.');
     const current=await textsFor(s.access);
     const sources=input.texts.flatMap(row=>{
      const existing=current.find(item=>item.key===row.key&&item.locale==='es');

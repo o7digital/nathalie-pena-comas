@@ -83,17 +83,17 @@ test('required keywords block preview publication until present in saved content
  assert.equal((await s.rule('about',{locked:true,required_keywords:[required],revision:2})).status,409);
 });
 
-test('red titles and SEO settings require a separate password while ordinary text stays editable',async t=>{
+test('all editorial text and titles are editable while SEO settings still require their separate password',async t=>{
  const s=await setup(t,{elevated:false});const status=await(await s.request('/api/seo-access')).json();assert.equal(status.unlocked,false);assert.equal(status.eligible,true);
  assert.equal((await s.rule('about')).status,423);
- assert.equal((await s.request('/api/sections/about','POST',{texts:[{key:headline.key,value:'Título nuevo'}]})).status,423);assert.equal(s.translations(),0);
+ assert.equal((await s.request('/api/sections/about','POST',{texts:[{key:headline.key,value:'Título nuevo'}]})).status,200);assert.equal(s.translations(),1);
  const green=about.fields.find(field=>!field.auxiliary&&!['Título','Antetítulo'].includes(field.label));assert(green);
  assert.equal((await s.request('/api/sections/about','POST',{texts:[{key:green.key,value:'Una descripción nueva.'}]})).status,200);
  const wrong=await s.request('/api/seo-access/unlock','POST',{password:'incorrect-password'});assert.equal(wrong.status,403);assert.equal((await s.rule('about')).status,423);
  const unlock=await s.request('/api/seo-access/unlock','POST',{password:seoPassword});assert.equal(unlock.status,200);assert.match(unlock.headers.get('set-cookie'),/HttpOnly/);const body=await unlock.text();assert.doesNotMatch(body,/scrypt|private-test|passwordHash|seoGrant/);
  assert.equal((await s.request('/api/sections/about','POST',{texts:[{key:headline.key,value:'Raíces latinas. Nuevo título.'}]})).status,200);
  const text=s.content.site_texts.find(row=>row.key===headline.key&&row.locale==='es');assert.equal((await s.request('/api/seo-access/lock','POST',{})).status,200);
- assert.equal((await s.request('/api/content/site_texts/'+text.id,'PATCH',{value:'Otro título'})).status,423);
+ assert.equal((await s.request('/api/content/site_texts/'+text.id,'PATCH',{value:'Otro título'})).status,200);
 });
 test('relocking and logout revoke an old elevated cookie; privileges never carry to another session',async t=>{
  const s=await setup(t);const previous=s.cookie();await s.request('/api/seo-access/lock','POST',{});
@@ -101,6 +101,19 @@ test('relocking and logout revoke an old elevated cookie; privileges never carry
  await s.request('/api/seo-access/unlock','POST',{password:seoPassword});const elevated=s.cookie();await s.request('/api/logout','POST',{});
  assert.equal((await(await s.request('/api/seo-access','GET',undefined,{Cookie:elevated})).json()).unlocked,false);
  const other=await setup(t,{elevated:false});assert.equal((await other.rule('about')).status,423);
+});
+test('one page save persists repertoire and biography text together without SEO elevation',async t=>{
+ const s=await setup(t,{elevated:false});
+ const texts=[{key:'copy:Micaëla',value:'Micaëla · Nueva interpretación'},{key:'biography:festivals',value:'Festival de Viena y Festival de Santo Domingo'}];
+ assert.equal((await s.request('/api/texts','POST',{texts})).status,200);
+ for(const text of texts){assert.equal(s.content.site_texts.find(row=>row.key===text.key&&row.locale==='es').value,text.value);assert.equal(s.content.site_texts.filter(row=>row.key===text.key).length,11);}
+ const before=s.writes.length;
+ assert.equal((await s.request('/api/texts','POST',{texts:[{key:'unknown:field',value:'No'}]})).status,400);
+ assert.equal((await s.request('/api/texts','POST',{texts},{Origin:'https://foreign.test'})).status,403);
+ assert.equal(s.writes.length,before);
+ const repertoire=siteMap.sections.find(section=>section.id==='repertorio');
+ assert(repertoire.fields.length>100);
+ assert.equal((await s.request('/api/sections/repertorio','POST',{force:true,texts:repertoire.fields.map(field=>({key:field.key,value:field.source}))})).status,200);
 });
 test('the server expires SEO privileges after fifteen minutes and throttles repeated bad passwords',async t=>{
  let now=Date.now();const s=await setup(t,{elevated:false,seoClock:()=>now});
@@ -118,12 +131,14 @@ test('SEO unlocking checks the current artist ID and refuses unrelated editors a
  assert.equal((await other.request('/api/seo-access/unlock','POST',{password:seoPassword})).status,403);
  assert.equal((await other.rule('about')).status,423);assert.equal(other.writes.length,0);
 });
-test('protected record copy also requires SEO access through the individual text endpoint',async t=>{
+test('protected record copy remains editable without elevation while removing protected words is rejected',async t=>{
  const s=await setup(t);assert.equal((await s.rule('albums',{protected_keywords:['Alta Gracia']})).status,200);
  s.content.site_texts.push({id:'album-title-es',key:'content:albums:album-a:title',locale:'es',value:'Alta Gracia',status:'published'});
  await s.request('/api/seo-access/lock','POST',{});
- assert.equal((await s.request('/api/content/site_texts/album-title-es','PATCH',{value:'Alta Gracia · Nueva edición'})).status,423);
- assert.equal(s.content.site_texts.find(row=>row.id==='album-title-es').value,'Alta Gracia');
+ assert.equal((await s.request('/api/content/site_texts/album-title-es','PATCH',{value:'Alta Gracia · Nueva edición'})).status,200);
+ assert.equal(s.content.site_texts.find(row=>row.id==='album-title-es').value,'Alta Gracia · Nueva edición');
+ assert.equal((await s.request('/api/content/site_texts/album-title-es','PATCH',{value:'Otro disco'})).status,200);
+ assert.equal((await s.request('/api/content/albums/album-a','PATCH',{title:'Otro disco'})).status,409);
  await s.request('/api/seo-access/unlock','POST',{password:seoPassword});
  assert.equal((await s.request('/api/content/site_texts/album-title-es','PATCH',{value:'Alta Gracia · Nueva edición'})).status,200);
 });

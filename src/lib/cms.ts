@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { assertTranslationsReady } from '../../cms/studio/translations.mjs';
 import {videoSourceType,VIDEO_LIMIT} from '../../cms/studio/public/video-data.js';
+import {biographyCopy} from '../data/biography-copy.mjs';
 
 export type CmsImage = { src: string; width: number; height: number; cms: true };
 export type ContentImage = ImageMetadata | CmsImage;
@@ -106,6 +107,10 @@ if(textOverrides?.some(row=>row.source_hash)) {
 }
 export function textOverride(key: string, locale: string): string | undefined {
  return textOverrides?.find(row => row.key === key && row.locale === locale)?.value;
+}
+
+export function biographyText(key:string,locale:string):string {
+ return textOverride('biography:'+key,locale)??biographyCopy(locale)[key];
 }
 
 export function localizedRecord(collection: string,id: string,field: string,locale: string,fallback: string): string {

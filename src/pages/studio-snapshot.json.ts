@@ -1,4 +1,4 @@
-import {readContent,contentImage,localizedRecord} from '../lib/cms';
+import {readContent,contentImage,localizedRecord,biographyText} from '../lib/cms';
 import {locales,localizer} from '../data/locales';
 import {translations,type Locale} from '../data/translations';
 import siteMap from '../../cms/studio/site-map.json';
@@ -10,9 +10,10 @@ export async function GET(){
  for(const collection of ['gallery','albums','videos','concerts','site_images'])content[collection]=await readContent(collection);
  for(const {code} of locales){
   const l=localizer(code),t=translations[code];
-  texts[code]=siteMap.sections.flatMap(section=>section.fields.map(field=>({section:section.id,value:field.key.startsWith('translation:')?t[field.key.slice(12) as keyof typeof t]:l(field.source,field.english),target:{key:field.key}})));
+  texts[code]=siteMap.sections.flatMap(section=>section.fields.map(field=>({section:section.id,value:field.key.startsWith('translation:')?t[field.key.slice(12) as keyof typeof t]:field.key.startsWith('biography:')?biographyText(field.key.slice(10),code):l(field.source,field.english),target:{key:field.key}})));
   for(const collection of ['gallery','albums','videos','concerts'])for(const row of content[collection]||[]){
    for(const field of ['title','detail','credit','ensemble','venue','city'])if(row[field as keyof typeof row])texts[code].push({section:collection,value:localizedRecord(collection,row.id,field,code as Locale,String(row[field as keyof typeof row])),target:{collection,id:row.id,field}});
+   if(['albums','videos'].includes(collection))for(const section of ['repertorio',...(collection==='albums'?['contemporary']:[])])for(const field of ['title','detail'])if(row[field as keyof typeof row])texts[code].push({section,value:localizedRecord(collection,row.id,field,code as Locale,String(row[field as keyof typeof row])),target:{collection,id:row.id,field}});
    if(collection==='albums')texts[code].push({section:'home',value:row.title,target:{collection,id:row.id,field:'title'}});
   }
  }

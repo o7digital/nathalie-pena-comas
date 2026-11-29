@@ -27,8 +27,8 @@ try{
    if(failRules){failRules=false;return route.fulfill({status:503,json:{error:'No se pudieron guardar las reglas. Conserva tus palabras.'}});}
    const current=rules.find(rule=>rule.id===id),rule={id,...input,revision:(current?.revision||0)+1};if(current)Object.assign(current,rule);else rules.push(rule);return route.fulfill({json:{rule}});
   }
-  if(path.startsWith('/api/sections/')&&request.method()==='POST'){
-   const input=request.postDataJSON(),next=proposedContent(content,{texts:input.texts.map(row=>({...row,status:'published'}))}),section=siteMap.sections.find(section=>section.id===path.split('/').at(-1)),rule=rules.find(rule=>rule.id===section.id);contentWrites.push(input);
+  if((path==='/api/texts'||path.startsWith('/api/sections/'))&&request.method()==='POST'){
+   const input=request.postDataJSON(),next=proposedContent(content,{texts:input.texts.map(row=>({...row,status:'published'}))}),section=siteMap.sections.find(section=>section.id===(path==='/api/texts'?'about':path.split('/').at(-1))),rule=rules.find(rule=>rule.id===section.id);contentWrites.push(input);
    if(rule?.protected_keywords.length&&seoChecks(rule,section,next).protected.some(row=>!row.present))return route.fulfill({status:409,json:{error:'Conserva las palabras protegidas de La artista: Raíces latinas.'}});
    content.site_texts=next.site_texts;return route.fulfill({json:{ok:true,changed:input.texts.length,translatedLanguages:10}});
   }
@@ -47,18 +47,18 @@ try{
  const rootSelector='[data-studio-editable][data-studio-text='+JSON.stringify(JSON.stringify({key:roots.key}))+']';
  const frame=page.frameLocator('.visual-editor iframe'),text=frame.locator(rootSelector);await text.waitFor();assert.equal(await text.textContent(),'Raíces latinas.');
  assert.equal(await page.locator('.editing-legend .editing-guide').count(),3);
- assert.equal(await text.getAttribute('data-studio-kind'),'seo');
+ assert.equal(await text.getAttribute('data-studio-kind'),'text');
  assert.equal(await panel.evaluate(node=>getComputedStyle(node).borderLeftColor),'rgb(194, 59, 69)');
  await page.locator('.studio-text-fields>summary').click();
  const protectedKey=siteMap.sections.find(row=>row.id==='about').fields.find(row=>row.source==='Soprano y actriz').key;
  const protectedField=page.locator('[data-text-key='+JSON.stringify(protectedKey)+']');
- assert.equal(await protectedField.evaluate(node=>node.closest('label').dataset.editingKind),'seo');
+ assert.equal(await protectedField.evaluate(node=>node.closest('label').dataset.editingKind),'text');
  await protectedField.fill('Nueva descripción');
- assert.equal(await protectedField.evaluate(node=>node.closest('label').dataset.editingKind),'seo');
+ assert.equal(await protectedField.evaluate(node=>node.closest('label').dataset.editingKind),'text');
  await protectedField.fill('Soprano y actriz');
  const green=page.locator('.copy-field[data-editing-kind=text] textarea').first();
  assert.equal(await green.evaluate(node=>getComputedStyle(node).color),'rgb(33, 98, 59)');
- assert.equal(await protectedField.evaluate(node=>getComputedStyle(node).color),'rgb(155, 37, 45)');
+ assert.equal(await protectedField.evaluate(node=>getComputedStyle(node).color),'rgb(33, 98, 59)');
  await page.locator('.studio-text-fields>summary').click();
  // New SEO targets remain a task, never an automatic rewrite of the artist's copy.
  assert.equal(contentWrites.length,0);await text.fill('Raíces latinas. Una soprano del Caribe.');await page.locator('.seo-keyword.missing-required').waitFor({state:'hidden'});

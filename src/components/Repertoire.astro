@@ -48,16 +48,16 @@ const performances = cmsPerformances === null ? localPerformances : cmsPerforman
    <div id="repertoire-opera" class="repertoire-panel" data-repertoire-panel="opera" aria-labelledby="opera-heading">
     <header class="repertoire-panel-heading"><h3 id="opera-heading">{l('Ópera', 'Opera')}</h3><span>{l('Personaje · Obra', 'Role · Work')}</span></header>
     <div class="repertoire-composers">{repertoire.opera.map((group, index) => <article class="repertoire-composer" data-repertoire-composer>
-     <header><span class="repertoire-composer-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h4>{group.composer}</h4></header>
-     <ul>{group.roles.map(entry => <li class="repertoire-entry" data-opera-role><span class="repertoire-role">{entry.role}{entry.preparation && <sup aria-label={l('Papel en preparación', 'Role in preparation')}>*</sup>}</span><span class="repertoire-work">{entry.work}</span></li>)}</ul>
+     <header><span class="repertoire-composer-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h4>{l(group.composer)}</h4></header>
+     <ul>{group.roles.map(entry => <li class="repertoire-entry" data-opera-role><span class="repertoire-role">{l(entry.role)}{entry.preparation && <sup aria-label={l('Papel en preparación', 'Role in preparation')}>*</sup>}</span><span class="repertoire-work">{l(entry.work)}</span></li>)}</ul>
     </article>)}</div>
     <p class="repertoire-preparation"><span aria-hidden="true">*</span> {l('Papeles en preparación', 'Roles in preparation')}</p>
    </div>
    <div id="repertoire-concert" class="repertoire-panel" data-repertoire-panel="concert" aria-labelledby="concert-heading">
     <header class="repertoire-panel-heading"><h3 id="concert-heading">{l('Concierto', 'Concert')}</h3><span>{l('Oratorio · Partes de soprano · Canciones · Lieder', 'Oratorio · Soprano parts · Art songs · Lieder')}</span></header>
     <div class="repertoire-composers">{repertoire.concert.map((group, index) => <article class="repertoire-composer" data-repertoire-composer>
-     <header><span class="repertoire-composer-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h4>{group.composer}</h4></header>
-     <ul>{group.works.map(work => <li class="repertoire-entry" data-concert-work><span class="repertoire-work">{work}</span></li>)}</ul>
+     <header><span class="repertoire-composer-index" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h4>{l(group.composer)}</h4></header>
+     <ul>{group.works.map(work => <li class="repertoire-entry" data-concert-work><span class="repertoire-work">{l(work)}</span></li>)}</ul>
     </article>)}</div>
    </div>
   </div>

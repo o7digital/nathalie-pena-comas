@@ -1,5 +1,8 @@
 import { readFile,writeFile } from 'node:fs/promises';
 import ts from 'typescript';
+import repertoire from '../../src/data/repertoire.json' with {type:'json'};
+import officialLinks from '../../src/data/official-links.json' with {type:'json'};
+import {biographyCopy,biographyLabels} from '../../src/data/biography-copy.mjs';
 const specs=[
  ['home','Inicio','home','home','Hero','hero'],['concerts','Agenda','calendar','schedule','Schedule,ConcertRow',null,'concerts'],['about','La artista','photo','about','Story,Biography,BiographyProse','story'],
  ['voice','Trayectoria','briefcase','voice','International'],['albums','Discografía','album','music','Releases,ListeningDialog',null,'albums'],
@@ -49,6 +52,11 @@ for(const [id,title,icon,anchor,components,image,collection,page='home']of specs
   for(const [index,key]of oliviaKeys.entries())fields.set('olivia:'+key,{key:'olivia:'+key,source:oliviaCopy.es[index],english:oliviaCopy.en[index],label:'Nath AI · '+({subtitle:'Presentación',greeting:'Mensaje de bienvenida',placeholder:'Invitación a escribir',send:'Enviar',consent:'Consentimiento',privacy:'Privacidad',thinking:'Respuesta en curso',error:'Mensaje de indisponibilidad',close:'Cerrar',contact:'Contacto',clear:'Nueva conversación',open:'Abrir asistente',privacyDetails:'Información de privacidad',manual:'Atención por el equipo',online:'Disponible',offline:'Indisponible',connecting:'Conexión en curso'})[key],auxiliary:false,localizations:Object.fromEntries(Object.entries(oliviaCopy).map(([locale,values])=>[locale,values[index]]))});
  }
  if(id==='contemporary')for(const row of recordings)fields.set('copy:'+row.name,{key:'copy:'+row.name,source:row.name,english:row.name,label:'Título de la grabación',auxiliary:false});
+ if(id==='repertorio')for(const group of [...repertoire.opera,...repertoire.concert]){
+  for(const [label,values]of [['Compositor',[group.composer]],['Papel',group.roles?.map(row=>row.role)||[]],['Obra',group.roles?.map(row=>row.work)||group.works]])for(const source of values)fields.set('copy:'+source,{key:'copy:'+source,source,english:source,label,auxiliary:false});
+ }
+ if(id==='about')for(const [name,label]of Object.entries(biographyLabels))fields.set('biography:'+name,{key:'biography:'+name,source:biographyCopy('es')[name],english:biographyCopy('en')[name],label,auxiliary:false});
+ if(id==='news')for(const row of officialLinks.news)fields.set('copy:'+row.title,{key:'copy:'+row.title,source:row.title,english:row.title,label:'Título del archivo de prensa',auxiliary:false});
  sections.push({id,title,icon,anchor,page,image:image||null,collection:collection||null,fields:[...fields.values()]});
 }
 const output=JSON.stringify({sourceLocale:'es',sections},null,2)+'\n';

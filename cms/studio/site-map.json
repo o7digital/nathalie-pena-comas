@@ -736,7 +736,7 @@
           "key": "copy:Her concert venues include",
           "source": "Ha cantado en salas como",
           "english": "Her concert venues include",
-          "label": "Descripción",
+          "label": "Texto",
           "auxiliary": false
         },
         {
@@ -750,7 +750,7 @@
           "key": "copy:She has worked with conductors",
           "source": "Ha trabajado con los maestros",
           "english": "She has worked with conductors",
-          "label": "Descripción",
+          "label": "Texto",
           "auxiliary": false
         },
         {
@@ -807,6 +807,97 @@
           "source": "Desde 2019, Nathalie es embajadora cultural de la República Dominicana.",
           "english": "Since 2019, Nathalie has served as Cultural Ambassador for the Dominican Republic.",
           "label": "Descripción",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:countries",
+          "source": "Austria, Bielorrusia, Colombia, Croacia, República Dominicana, Egipto, Inglaterra, Francia, Finlandia, Alemania, Hungría, Italia, México, Panamá, Perú, Polonia, Portugal, Rumanía, Rusia, España, Suecia, Taiwán, Turquía, Estados Unidos y Ciudad del Vaticano",
+          "english": "Austria, Belarus, Colombia, Croatia, Dominican Republic, Egypt, England, France, Finland, Germany, Hungary, Italy, Mexico, Panama, Peru, Poland, Portugal, Romania, Russia, Spain, Sweden, Taiwan, Türkiye, United States, and Vatican City",
+          "label": "Países",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:roles",
+          "source": "Zerlina (Don Giovanni), Donna Anna (Don Giovanni), Pamina (Die Zauberflöte), Lucia (Mateo), Queen of trolls (The two Fiddlers), Gabi (Agleia Federweiss), Musetta (La Bohème), Contessa (Le nozze di Figaro), Micaëla (Carmen) y Violetta (La Traviata)",
+          "english": "Zerlina (Don Giovanni), Donna Anna (Don Giovanni), Pamina (Die Zauberflöte), Lucia (Mateo), Queen of trolls (The two Fiddlers), Gabi (Agleia Federweiss), Musetta (La Bohème), Contessa (Le nozze di Figaro), Micaëla (Carmen), and Violetta (La Traviata)",
+          "label": "Papeles y obras",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:festivals",
+          "source": "Emilia Romagna Festival, Montecatini Opera Festival, Taranto Opera Festival, Wiener Festwochen (Vienna Festival), Vienna Opera Summer Festival, Sommerfestival Kittsee (Burgenland), Kültür Yolu Festivali e IMAGO Sloveniae International Festival",
+          "english": "Emilia Romagna Festival, Montecatini Opera Festival, Taranto Opera Festival, Wiener Festwochen (Vienna Festival), Vienna Opera Summer Festival, Sommerfestival Kittsee (Burgenland), Kültür Yolu Festivali, and IMAGO Sloveniae International Festival",
+          "label": "Festivales",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:venues",
+          "source": "Golden Hall · Musikverein, Vienna, Konzerthaus Vienna, Accademia Nazionale di Santa Cecilia, Rome, Basilica Papale Santa Maria Maggiore, Vatican City, Auditorio Nacional de Música de Madrid, Centro Cultural Miguel Delibes de Valladolid, Tchaikovsky State Conservatory, Moscow, CSO ADA Ankara, National Concert Hall Taipei, Gran Teatro Nacional, Peru, Palacio de Bellas Artes, Dominican Republic y Teatro Nacional Eduardo Brito, Dominican Republic",
+          "english": "Golden Hall · Musikverein, Vienna, Konzerthaus Vienna, Accademia Nazionale di Santa Cecilia, Rome, Basilica Papale Santa Maria Maggiore, Vatican City, Auditorio Nacional de Música de Madrid, Centro Cultural Miguel Delibes de Valladolid, Tchaikovsky State Conservatory, Moscow, CSO ADA Ankara, National Concert Hall Taipei, Gran Teatro Nacional, Peru, Palacio de Bellas Artes, Dominican Republic, and Teatro Nacional Eduardo Brito, Dominican Republic",
+          "label": "Salas y teatros",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:orchestras",
+          "source": "Russian State Philharmonic Orchestra, Vienna Chamber Orchestra, Vienna Concert–Verein Orchestra, Strauss Festival Orchestra, Taiwan Philharmonic Orchestra, Radio Symphony Orchestra of Belarus, State Philharmonic Orchestra of Târgu Mures, Györ Philharmonic Orchestra, National Symphony Orchestra of Peru y National Symphony Orchestra of the Dominican Republic",
+          "english": "Russian State Philharmonic Orchestra, Vienna Chamber Orchestra, Vienna Concert–Verein Orchestra, Strauss Festival Orchestra, Taiwan Philharmonic Orchestra, Radio Symphony Orchestra of Belarus, State Philharmonic Orchestra of Târgu Mures, Györ Philharmonic Orchestra, National Symphony Orchestra of Peru, and National Symphony Orchestra of the Dominican Republic",
+          "label": "Orquestas",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:conductors",
+          "source": "Eugene Kohn, Valery Polyansky, Martin Sieghart, José Antonio Molina, Francisco Navarro Lara, Yao-Yu Wu, Ernst Kovacic, Joji Hattori, Ola Rudner, Ferenc Gábor y Harald Krumpöck",
+          "english": "Eugene Kohn, Valery Polyansky, Martin Sieghart, José Antonio Molina, Francisco Navarro Lara, Yao-Yu Wu, Ernst Kovacic, Joji Hattori, Ola Rudner, Ferenc Gábor, and Harald Krumpöck",
+          "label": "Directores",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:collaborators",
+          "source": "Andrea Bocelli, KS Ramón Vargas, Gregory Kunde, Joyce DiDonato, Aquiles Machado, Stephen Costello, Morris Robinson, Tuomas Katajala, Johnny Ventura, Danny Rivera y Plácido Domingo Jr.",
+          "english": "Andrea Bocelli, KS Ramón Vargas, Gregory Kunde, Joyce DiDonato, Aquiles Machado, Stephen Costello, Morris Robinson, Tuomas Katajala, Johnny Ventura, Danny Rivera, and Plácido Domingo Jr.",
+          "label": "Artistas",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:voiceTeachers",
+          "source": "Helena Lazarska y Annamaria Rott",
+          "english": "Helena Lazarska and Annamaria Rott",
+          "label": "Maestros de canto",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:pianoTeacher",
+          "source": "Manfred Wagner-Artzt",
+          "english": "Manfred Wagner-Artzt",
+          "label": "Maestro de piano",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:masterclasses",
+          "source": "Gregory Kunde, Mariella Devia, Michael Recchiuti y Kamal Khan",
+          "english": "Gregory Kunde, Mariella Devia, Michael Recchiuti, and Kamal Khan",
+          "label": "Clases magistrales",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:spirituosiTourCountries",
+          "source": "Austria, República Dominicana, Inglaterra, Italia y España",
+          "english": "Austria, Dominican Republic, England, Italy, and Spain",
+          "label": "Giras de Spirituosi",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:broadcasts",
+          "source": "Rai 3 · Italia, Belarusian Broadcasting Company, Slovenian National Radio y Dominican State Radio and Television Corporation",
+          "english": "Rai 3 · Italia, Belarusian Broadcasting Company, Slovenian National Radio, and Dominican State Radio and Television Corporation",
+          "label": "Retransmisiones",
+          "auxiliary": false
+        },
+        {
+          "key": "biography:soberanoYears",
+          "source": "2014, 2015, 2016, 2018, 2019, 2020, 2021, 2022 y 2026",
+          "english": "2014, 2015, 2016, 2018, 2019, 2020, 2021, 2022, and 2026",
+          "label": "Años de los Premios Soberano",
           "auxiliary": false
         }
       ]
@@ -1303,6 +1394,727 @@
           "english": "Contemporary",
           "label": "Texto",
           "auxiliary": false
+        },
+        {
+          "key": "copy:G. Bizet",
+          "source": "G. Bizet",
+          "english": "G. Bizet",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Micaëla",
+          "source": "Micaëla",
+          "english": "Micaëla",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Carmen",
+          "source": "Carmen",
+          "english": "Carmen",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:P. M. Davis",
+          "source": "P. M. Davis",
+          "english": "P. M. Davis",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Queen of trolls",
+          "source": "Queen of trolls",
+          "english": "Queen of trolls",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:The two fiddlers",
+          "source": "The two fiddlers",
+          "english": "The two fiddlers",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. Donizetti",
+          "source": "G. Donizetti",
+          "english": "G. Donizetti",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Anna Bolena",
+          "source": "Anna Bolena",
+          "english": "Anna Bolena",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Maria Stuarda",
+          "source": "Maria Stuarda",
+          "english": "Maria Stuarda",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:E. Humperdinck",
+          "source": "E. Humperdinck",
+          "english": "E. Humperdinck",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Gretel",
+          "source": "Gretel",
+          "english": "Gretel",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Hänsel und Gretel",
+          "source": "Hänsel und Gretel",
+          "english": "Hänsel und Gretel",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. Kühr",
+          "source": "G. Kühr",
+          "english": "G. Kühr",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Gabi",
+          "source": "Gabi",
+          "english": "Gabi",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Agleia Federweiss",
+          "source": "Agleia Federweiss",
+          "english": "Agleia Federweiss",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:W. A. Mozart",
+          "source": "W. A. Mozart",
+          "english": "W. A. Mozart",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Zerlina",
+          "source": "Zerlina",
+          "english": "Zerlina",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Donna Anna",
+          "source": "Donna Anna",
+          "english": "Donna Anna",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Pamina",
+          "source": "Pamina",
+          "english": "Pamina",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Contessa",
+          "source": "Contessa",
+          "english": "Contessa",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Don Giovanni",
+          "source": "Don Giovanni",
+          "english": "Don Giovanni",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Die Zauberflöte",
+          "source": "Die Zauberflöte",
+          "english": "Die Zauberflöte",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Le nozze di Figaro",
+          "source": "Le nozze di Figaro",
+          "english": "Le nozze di Figaro",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:M. Palmeri",
+          "source": "M. Palmeri",
+          "english": "M. Palmeri",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Lucia",
+          "source": "Lucia",
+          "english": "Lucia",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Mateo",
+          "source": "Mateo",
+          "english": "Mateo",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. Puccini",
+          "source": "G. Puccini",
+          "english": "G. Puccini",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Mimì",
+          "source": "Mimì",
+          "english": "Mimì",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Musette",
+          "source": "Musette",
+          "english": "Musette",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Magda",
+          "source": "Magda",
+          "english": "Magda",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Liù",
+          "source": "Liù",
+          "english": "Liù",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:La Bohème",
+          "source": "La Bohème",
+          "english": "La Bohème",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:La Rondine",
+          "source": "La Rondine",
+          "english": "La Rondine",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Turandot",
+          "source": "Turandot",
+          "english": "Turandot",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. Verdi",
+          "source": "G. Verdi",
+          "english": "G. Verdi",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Aida",
+          "source": "Aida",
+          "english": "Aida",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Violetta Valéry",
+          "source": "Violetta Valéry",
+          "english": "Violetta Valéry",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Desdemona",
+          "source": "Desdemona",
+          "english": "Desdemona",
+          "label": "Papel",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:La Traviata",
+          "source": "La Traviata",
+          "english": "La Traviata",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Otello",
+          "source": "Otello",
+          "english": "Otello",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:J. S. Bach",
+          "source": "J. S. Bach",
+          "english": "J. S. Bach",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Magnificat BWV 243",
+          "source": "Magnificat BWV 243",
+          "english": "Magnificat BWV 243",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Johannes Passion BWV 245",
+          "source": "Johannes Passion BWV 245",
+          "english": "Johannes Passion BWV 245",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:L. V. Beethoven",
+          "source": "L. V. Beethoven",
+          "english": "L. V. Beethoven",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Messe in C-DUR op. 86",
+          "source": "Messe in C-DUR op. 86",
+          "english": "Messe in C-DUR op. 86",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Chorfantasie op. 80",
+          "source": "Chorfantasie op. 80",
+          "english": "Chorfantasie op. 80",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:IX Symphonie op. 125 d-moll",
+          "source": "IX Symphonie op. 125 d-moll",
+          "english": "IX Symphonie op. 125 d-moll",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:J. Brahms",
+          "source": "J. Brahms",
+          "english": "J. Brahms",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Ein deutsches Requiem op. 458",
+          "source": "Ein deutsches Requiem op. 458",
+          "english": "Ein deutsches Requiem op. 458",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. Fauré",
+          "source": "G. Fauré",
+          "english": "G. Fauré",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Requiem op. 48",
+          "source": "Requiem op. 48",
+          "english": "Requiem op. 48",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:M. Haydn",
+          "source": "M. Haydn",
+          "english": "M. Haydn",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa in honorem Sanctae Ursulae (Chiemsee-Messe), MH 546",
+          "source": "Missa in honorem Sanctae Ursulae (Chiemsee-Messe), MH 546",
+          "english": "Missa in honorem Sanctae Ursulae (Chiemsee-Messe), MH 546",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:F. J. Haydn",
+          "source": "F. J. Haydn",
+          "english": "F. J. Haydn",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa brevis in F Hob. XXII:1",
+          "source": "Missa brevis in F Hob. XXII:1",
+          "english": "Missa brevis in F Hob. XXII:1",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa brevis in B Hob. XXII:7",
+          "source": "Missa brevis in B Hob. XXII:7",
+          "english": "Missa brevis in B Hob. XXII:7",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. Mahler",
+          "source": "G. Mahler",
+          "english": "G. Mahler",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Symphonie no. 2 in c-moll",
+          "source": "Symphonie no. 2 in c-moll",
+          "english": "Symphonie no. 2 in c-moll",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:F. Mompou",
+          "source": "F. Mompou",
+          "english": "F. Mompou",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Combat del somni",
+          "source": "Combat del somni",
+          "english": "Combat del somni",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:X. Montsalvatge",
+          "source": "X. Montsalvatge",
+          "english": "X. Montsalvatge",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Cinco canciones negras",
+          "source": "Cinco canciones negras",
+          "english": "Cinco canciones negras",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Exsultate, jubilate KV 165",
+          "source": "Exsultate, jubilate KV 165",
+          "english": "Exsultate, jubilate KV 165",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Konzertarie “Voi avete un cor fedele” KV 217",
+          "source": "Konzertarie “Voi avete un cor fedele” KV 217",
+          "english": "Konzertarie “Voi avete un cor fedele” KV 217",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa brevis in F KV 192",
+          "source": "Missa brevis in F KV 192",
+          "english": "Missa brevis in F KV 192",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa in C “Spatzenmesse” KV 220",
+          "source": "Missa in C “Spatzenmesse” KV 220",
+          "english": "Missa in C “Spatzenmesse” KV 220",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa brevis in B KV 275",
+          "source": "Missa brevis in B KV 275",
+          "english": "Missa brevis in B KV 275",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa in C “Krönungsmesse” KV 317",
+          "source": "Missa in C “Krönungsmesse” KV 317",
+          "english": "Missa in C “Krönungsmesse” KV 317",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Vesperae Solennes de Confessore, KV 339",
+          "source": "Vesperae Solennes de Confessore, KV 339",
+          "english": "Vesperae Solennes de Confessore, KV 339",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Requiem KV 626",
+          "source": "Requiem KV 626",
+          "english": "Requiem KV 626",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:T. Nicolau",
+          "source": "T. Nicolau",
+          "english": "T. Nicolau",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Cancionero de ausencias",
+          "source": "Cancionero de ausencias",
+          "english": "Cancionero de ausencias",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:F. Obradors",
+          "source": "F. Obradors",
+          "english": "F. Obradors",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Various songs (Lieder)",
+          "source": "Various songs (Lieder)",
+          "english": "Various songs (Lieder)",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:C. Orff",
+          "source": "C. Orff",
+          "english": "C. Orff",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Carmina Burana",
+          "source": "Carmina Burana",
+          "english": "Carmina Burana",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. B. Pergolesi",
+          "source": "G. B. Pergolesi",
+          "english": "G. B. Pergolesi",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Stabat Mater in f-moll",
+          "source": "Stabat Mater in f-moll",
+          "english": "Stabat Mater in f-moll",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:J. B. Plaza",
+          "source": "J. B. Plaza",
+          "english": "J. B. Plaza",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Siete canciones venezolanas",
+          "source": "Siete canciones venezolanas",
+          "english": "Siete canciones venezolanas",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:J. Rodrigo",
+          "source": "J. Rodrigo",
+          "english": "J. Rodrigo",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Doce canciones españolas",
+          "source": "Doce canciones españolas",
+          "english": "Doce canciones españolas",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:G. Rossini",
+          "source": "G. Rossini",
+          "english": "G. Rossini",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Stabat Mater",
+          "source": "Stabat Mater",
+          "english": "Stabat Mater",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:F. Schubert",
+          "source": "F. Schubert",
+          "english": "F. Schubert",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Messe in G-Dur, D 167",
+          "source": "Messe in G-Dur, D 167",
+          "english": "Messe in G-Dur, D 167",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Messe in Es-Dur, D 950",
+          "source": "Messe in Es-Dur, D 950",
+          "english": "Messe in Es-Dur, D 950",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Ausgewählte Lieder",
+          "source": "Ausgewählte Lieder",
+          "english": "Ausgewählte Lieder",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:R. Schumann",
+          "source": "R. Schumann",
+          "english": "R. Schumann",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Missa in c-moll op. 147",
+          "source": "Missa in c-moll op. 147",
+          "english": "Missa in c-moll op. 147",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:H. Schütz",
+          "source": "H. Schütz",
+          "english": "H. Schütz",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Musikalische Exequien SWV 279–281 (op. 7)",
+          "source": "Musikalische Exequien SWV 279–281 (op. 7)",
+          "english": "Musikalische Exequien SWV 279–281 (op. 7)",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:F. Sor",
+          "source": "F. Sor",
+          "english": "F. Sor",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:R. Strauss",
+          "source": "R. Strauss",
+          "english": "R. Strauss",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Vier letzte Lieder",
+          "source": "Vier letzte Lieder",
+          "english": "Vier letzte Lieder",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:J. Turina",
+          "source": "J. Turina",
+          "english": "J. Turina",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Poema en Forma de Canciones op. 19",
+          "source": "Poema en Forma de Canciones op. 19",
+          "english": "Poema en Forma de Canciones op. 19",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Saeta en Forma de Salve op. 60",
+          "source": "Saeta en Forma de Salve op. 60",
+          "english": "Saeta en Forma de Salve op. 60",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Messa da Requiem",
+          "source": "Messa da Requiem",
+          "english": "Messa da Requiem",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:H. Villa-Lobos",
+          "source": "H. Villa-Lobos",
+          "english": "H. Villa-Lobos",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Bachianas Brasileiras No. 5/Aria Cantilena",
+          "source": "Bachianas Brasileiras No. 5/Aria Cantilena",
+          "english": "Bachianas Brasileiras No. 5/Aria Cantilena",
+          "label": "Obra",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:A. Vivaldi",
+          "source": "A. Vivaldi",
+          "english": "A. Vivaldi",
+          "label": "Compositor",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Gloria in D RV 589",
+          "source": "Gloria in D RV 589",
+          "english": "Gloria in D RV 589",
+          "label": "Obra",
+          "auxiliary": false
         }
       ]
     },
@@ -1616,6 +2428,167 @@
           "english": "News archive",
           "label": "Texto",
           "auxiliary": true
+        },
+        {
+          "key": "copy:Armen Guzelimian · Camarillo",
+          "source": "Armen Guzelimian · Camarillo",
+          "english": "Armen Guzelimian · Camarillo",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Emotions · Wiener Musikverein",
+          "source": "Emotions · Wiener Musikverein",
+          "english": "Emotions · Wiener Musikverein",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Gran Teatro Nacional · Lima",
+          "source": "Gran Teatro Nacional · Lima",
+          "english": "Gran Teatro Nacional · Lima",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Cancionero de ausencias · Helsinki",
+          "source": "Cancionero de ausencias · Helsinki",
+          "english": "Cancionero de ausencias · Helsinki",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Puccini100 · Montecatini Opera Festival",
+          "source": "Puccini100 · Montecatini Opera Festival",
+          "english": "Puccini100 · Montecatini Opera Festival",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Don Giovanni · Wiener Opernsommer",
+          "source": "Don Giovanni · Wiener Opernsommer",
+          "english": "Don Giovanni · Wiener Opernsommer",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Beethoven · Wiener Konzerthaus",
+          "source": "Beethoven · Wiener Konzerthaus",
+          "english": "Beethoven · Wiener Konzerthaus",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Ghost Waltz · Latino Theater Company",
+          "source": "Ghost Waltz · Latino Theater Company",
+          "english": "Ghost Waltz · Latino Theater Company",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Vienna Chamber Orchestra · Konzerthaus",
+          "source": "Vienna Chamber Orchestra · Konzerthaus",
+          "english": "Vienna Chamber Orchestra · Konzerthaus",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Teatro Nacional Eduardo Brito",
+          "source": "Teatro Nacional Eduardo Brito",
+          "english": "Teatro Nacional Eduardo Brito",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Tilt Music Production",
+          "source": "Tilt Music Production",
+          "english": "Tilt Music Production",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Viennese Opera Ball · New York",
+          "source": "Viennese Opera Ball · New York",
+          "english": "Viennese Opera Ball · New York",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:La Traviata · Taranto Opera Festival",
+          "source": "La Traviata · Taranto Opera Festival",
+          "english": "La Traviata · Taranto Opera Festival",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Premios Soberano 2023",
+          "source": "Premios Soberano 2023",
+          "english": "Premios Soberano 2023",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Verdi Requiem",
+          "source": "Verdi Requiem",
+          "english": "Verdi Requiem",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Fundación Sinfonía",
+          "source": "Fundación Sinfonía",
+          "english": "Fundación Sinfonía",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Kneževa palača · Zadar",
+          "source": "Kneževa palača · Zadar",
+          "english": "Kneževa palača · Zadar",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Concorso Ebe Stignani",
+          "source": "Concorso Ebe Stignani",
+          "english": "Concorso Ebe Stignani",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Montecatini Opera Festival",
+          "source": "Montecatini Opera Festival",
+          "english": "Montecatini Opera Festival",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Catedral Metropolitana de México",
+          "source": "Catedral Metropolitana de México",
+          "english": "Catedral Metropolitana de México",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:IMAGO Sloveniae",
+          "source": "IMAGO Sloveniae",
+          "english": "IMAGO Sloveniae",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Strauss Festival Orchester · Udine",
+          "source": "Strauss Festival Orchester · Udine",
+          "english": "Strauss Festival Orchester · Udine",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Sommerfestival Kittsee",
+          "source": "Sommerfestival Kittsee",
+          "english": "Sommerfestival Kittsee",
+          "label": "Título del archivo de prensa",
+          "auxiliary": false
         }
       ]
     },
@@ -1629,9 +2602,23 @@
       "collection": null,
       "fields": [
         {
+          "key": "copy:Nathalie Peña-Comas",
+          "source": "Nathalie Peña-Comas",
+          "english": "Nathalie Peña-Comas",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
           "key": "copy:Soprano",
           "source": "Soprano",
           "english": "Soprano",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Evelyn Peña-Comas",
+          "source": "Evelyn Peña-Comas",
+          "english": "Evelyn Peña-Comas",
           "label": "Texto",
           "auxiliary": false
         },
@@ -1643,6 +2630,13 @@
           "auxiliary": false
         },
         {
+          "key": "copy:Nicole Peña-Comas",
+          "source": "Nicole Peña-Comas",
+          "english": "Nicole Peña-Comas",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
           "key": "copy:Cello",
           "source": "Violonchelo",
           "english": "Cello",
@@ -1650,9 +2644,30 @@
           "auxiliary": false
         },
         {
+          "key": "copy:Damien Lancelle",
+          "source": "Damien Lancelle",
+          "english": "Damien Lancelle",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
           "key": "copy:Guitar",
           "source": "Guitarra",
           "english": "Guitar",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Gonzalo Manrique",
+          "source": "Gonzalo Manrique",
+          "english": "Gonzalo Manrique",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Rubén Sánchez",
+          "source": "Rubén Sánchez",
+          "english": "Rubén Sánchez",
           "label": "Texto",
           "auxiliary": false
         },
@@ -1699,9 +2714,23 @@
           "auxiliary": false
         },
         {
+          "key": "copy:MuTH — Vienna Boys Choir Hall",
+          "source": "MuTH — Vienna Boys Choir Hall",
+          "english": "MuTH — Vienna Boys Choir Hall",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
           "key": "copy:Vienna",
           "source": "Viena",
           "english": "Vienna",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Teatrino Hall — Liceu",
+          "source": "Teatrino Hall — Liceu",
+          "english": "Teatrino Hall — Liceu",
           "label": "Texto",
           "auxiliary": false
         },
@@ -1727,9 +2756,23 @@
           "auxiliary": false
         },
         {
+          "key": "copy:Teatro Nacional Eduardo Brito",
+          "source": "Teatro Nacional Eduardo Brito",
+          "english": "Teatro Nacional Eduardo Brito",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
           "key": "copy:Santo Domingo",
           "source": "Santo Domingo",
           "english": "Santo Domingo",
+          "label": "Texto",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Palacio de Bellas Artes",
+          "source": "Palacio de Bellas Artes",
+          "english": "Palacio de Bellas Artes",
           "label": "Texto",
           "auxiliary": false
         },
@@ -1825,6 +2868,13 @@
           "auxiliary": false
         },
         {
+          "key": "copy:2018",
+          "source": "2018",
+          "english": "2018",
+          "label": "Texto",
+          "auxiliary": true
+        },
+        {
           "key": "copy:Souvenir Latino · Three gold medals",
           "source": "Souvenir Latino · Tres medallas de oro",
           "english": "Souvenir Latino · Three gold medals",
@@ -1843,6 +2893,13 @@
           "source": "Escuchar Souvenir Latino",
           "english": "Listen to Souvenir Latino",
           "label": "Texto del enlace",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:2015",
+          "source": "2015",
+          "english": "2015",
+          "label": "Texto",
           "auxiliary": false
         },
         {
