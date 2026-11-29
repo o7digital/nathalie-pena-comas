@@ -28,6 +28,7 @@ try{
   return route.fulfill({status:fixtures[path]?200:404,json:fixtures[path]||{error:'Unexpected fixture route'}});
  });
  await page.goto(origin+'/#concerts');await page.locator('.agenda-month-grid').waitFor();
+ assert((await page.locator('.language-page').first().getAttribute('href')).startsWith('https://www.nathaliepenacomas.net/'));
  await page.locator('#agenda-month').selectOption('12');await page.locator('[data-edit=recital-fixture]').click();
  await page.locator('#editor [name=title]').fill('Mi recital actualizado');await page.locator('#editor-form [type=submit]').click();
  const banner=page.locator('#publication-status');await banner.locator('p').filter({hasText:'Espera unos minutos y luego verifica'}).waitFor();

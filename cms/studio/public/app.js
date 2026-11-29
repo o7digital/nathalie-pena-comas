@@ -117,7 +117,7 @@ function dashboard(){
 function spanishValue(field){return state.data.site_texts.find(row=>row.key===field.key&&row.locale==='es')?.value??field.source;}
 function previewUrl(locale,section){
  if(!Object.hasOwn(language,locale))return '';
- const url=new URL(state.config.preview,location.origin);
+ const url=new URL(state.config.publication?.enabled?state.config.publication.url:state.config.preview,location.origin);
  url.pathname=`/${locale}/${section?.page==='privacy'?'privacy/':''}`;url.search='';url.hash=section?.anchor||'';
  return url.href;
 }
