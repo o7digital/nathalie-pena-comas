@@ -332,7 +332,7 @@ export function createStudioServer(options = {}) {
     const raw=await response.text();if(raw.length>5_000_000)throw new ApiError(502,'La página supera el tamaño de vista previa.');
     let html;
     const assetOrigin=config.origin||`http://${req.headers.host}`;
-    try{html=previewDocument(JSON.parse(raw),url.searchParams.get('page'),config.preview,{assetOrigin});}catch(error){throw new ApiError(error instanceof PreviewError?error.status:502,'No se pudo preparar la página visual.');}
+    try{html=previewDocument(JSON.parse(raw),url.searchParams.get('page'),config.preview,{assetOrigin,deferImages:true});}catch(error){throw new ApiError(error instanceof PreviewError?error.status:502,'No se pudo preparar la página visual.');}
     const siteOrigin=new URL(config.preview).origin;
     res.setHeader('X-Frame-Options','SAMEORIGIN');
     res.setHeader('Content-Security-Policy',`default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline' ${siteOrigin}; img-src 'self' blob: data: ${siteOrigin}; font-src 'self' data: ${siteOrigin}; frame-ancestors 'self'; form-action 'none'; base-uri ${siteOrigin}; sandbox allow-same-origin`);
@@ -449,11 +449,14 @@ export function createStudioServer(options = {}) {
     return send(res,{ok:true,changed:sources.length,translatedLanguages:sources.length?10:0});
    });
    if(path==='/api/content' && req.method==='GET') {
+    const locale=url.searchParams.get('locale');
+    if(locale&&!['es',...targetLocales].includes(locale))throw new ApiError(400,'Idioma no válido.');
     const content={};
     // Avoid sending six concurrent expensive requests to the CMS.
     for(const collection of Object.keys(fields)) {
      const image=fields[collection].includes('image')?',image.id,image.title,image.width,image.height':'',video=collection==='videos'?',video_file.id,video_file.type,video_file.filesize':'';
-     content[collection]=(await upstream(config.cms,`/items/${collection}?limit=-1&sort=sort,id&fields=*${image}${video}`,s.access)).data;
+     const filter=collection==='site_texts'&&locale?`&filter[locale][_eq]=${encodeURIComponent(locale)}`:'';
+     content[collection]=(await upstream(config.cms,`/items/${collection}?limit=-1&sort=sort,id&fields=*${image}${video}${filter}`,s.access)).data;
     }
     return send(res,{content,seoRules:(await seoRulesFor(s.access)).map(publicSeoRule)});
    }

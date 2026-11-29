@@ -58,7 +58,7 @@ export function annotatePreview(html,{texts=[],images=[],sections=[],initialSect
  return serialize(document);
 }
 
-export function previewDocument(bundle,page,site,{assetOrigin}={}){
+export function previewDocument(bundle,page,site,{assetOrigin,deferImages=false}={}){
  previewPath(page);
  if(bundle?.page!==page||typeof bundle.html!=='string'||bundle.html.length>5_000_000)throw new PreviewError(502,'La vista de esta página no está disponible.');
  const document=parse(bundle.html),remove=new Set(['script','iframe','object','embed','base','noscript','template']);
@@ -70,6 +70,10 @@ export function previewDocument(bundle,page,site,{assetOrigin}={}){
     if(['src','poster'].includes(attribute.name)||(attribute.name==='href'&&child.tagName==='link'&&['stylesheet','icon'].includes(attr(child,'rel'))))attribute.value=proxyAsset(attribute.value,new URL(page,site),assetOrigin);
     if(attribute.name==='srcset')attribute.value=attribute.value.replace(/(\S+)(\s+\d+[wx])?(\s*,\s*|$)/g,(match,path,size='',separator='')=>proxyAsset(path,new URL(page,site),assetOrigin)+size+separator);
     if(attribute.name==='style')attribute.value=proxyCss(attribute.value,page,site,assetOrigin);
+   }
+   if(deferImages&&(child.tagName==='img'||child.tagName==='source'&&child.parentNode?.tagName==='picture')){
+    child.attrs=child.attrs.filter(a=>!['data-studio-src','data-studio-srcset'].includes(a.name));
+    for(const attribute of child.attrs)if(attribute.name==='src'||attribute.name==='srcset')attribute.name='data-studio-'+attribute.name;
    }
    walk(child);
   }

@@ -103,6 +103,18 @@ test('login stores encrypted HttpOnly cookies and only whitelisted content can b
  assert(calls.some(call=>call.method==='PATCH'&&call.body.includes('A real edit')));
 });
 
+test('content can load a single language while the default contract retains every language',async t=>{
+ const {request,login,calls}=await setup(t);const {cookie}=await login();
+ const headers={Cookie:cookie};
+ assert.equal((await request('/api/content?locale=es',{headers})).status,200);
+ assert(calls.some(call=>call.path.startsWith('/items/site_texts?')&&new URL(call.path,'https://cms.test').searchParams.get('filter[locale][_eq]')==='es'));
+ assert(!calls.some(call=>!call.path.startsWith('/items/site_texts?')&&call.path.includes('filter[locale]')));
+ calls.length=0;assert.equal((await request('/api/content',{headers})).status,200);
+ assert(calls.some(call=>call.path.startsWith('/items/site_texts?')&&!call.path.includes('filter[locale]')));
+ calls.length=0;assert.equal((await request('/api/content?locale=invalid',{headers})).status,400);
+ assert(!calls.some(call=>call.path.startsWith('/items/')));
+});
+
 test('cross-origin mutations are rejected before the CMS is changed',async t=>{
  const {request,login,calls}=await setup(t);const {cookie}=await login();
  const response=await request('/api/content/gallery/photo-1',{method:'PATCH',headers:{Cookie:cookie,Origin:'https://unrelated.example','Content-Type':'application/json'},body:JSON.stringify({title:'Must not save'})});

@@ -35,6 +35,17 @@ test('preview retains design resources, strips executable content, navigation si
  assert.throws(()=>previewDocument({page:'/en/',html},'/es/','https://preview.test'));
 });
 
+test('deferred preview images retain responsive sources and dimensions without downloading the whole page',()=>{
+ const html='<picture><source srcset="/_cms/photo.webp 2x"><img width="800" height="600" src="/_cms/small.webp" srcset="/_cms/large.webp 2x" data-studio-src="javascript:bad()" onload="bad()"></picture>';
+ const all=nodes(previewDocument({page:'/es/',html},'/es/','https://preview.test',{assetOrigin:'https://studio.test',deferImages:true}));
+ const image=all.find(node=>node.tagName==='img'),source=all.find(node=>node.tagName==='source');
+ assert.equal(attribute(image,'src'),undefined);assert.equal(attribute(image,'srcset'),undefined);assert.equal(attribute(source,'srcset'),undefined);
+ assert.match(attribute(image,'data-studio-src'),/^https:\/\/studio.test\/api\/preview-asset\?path=/);
+ assert.match(attribute(source,'data-studio-srcset'),/2x$/);assert.match(attribute(image,'data-studio-srcset'),/2x$/);
+ assert.equal(attribute(image,'width'),'800');assert.equal(attribute(image,'height'),'600');
+ assert.equal(attribute(image,'onload'),undefined);assert(!all.some(node=>node.attrs?.some(a=>a.value.includes('javascript:'))));
+});
+
 test('visual preview requires a session and never forwards CMS credentials to the site',async t=>{
  let requests=0;
  const upstream=http.createServer((req,res)=>{

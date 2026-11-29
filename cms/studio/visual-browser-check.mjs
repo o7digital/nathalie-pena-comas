@@ -22,15 +22,16 @@ const records={gallery:[],albums:[{id:'album-2',title:'Alta Gracia',detail:'Brat
 const markers=siteMap.sections.flatMap(section=>section.fields.map(field=>({section:section.id,value:field.source,target:{key:field.key}})));
 markers.push({section:'albums',value:'Alta Gracia',target:{collection:'albums',id:'album-2',field:'title'}});
 const html=annotatePreview(original,{texts:markers,sections:siteMap.sections,images:[{section:'about',src:photoSrc,collection:'site_images',id:'story'}]});
-const writes=[],errors=[];let failNext=false,failPreview=false,uploadCount=0;
+const writes=[],errors=[];let failNext=false,failPreview=false,uploadCount=0,previewCount=0;const contentLocales=[];
 const browser=await (process.env.PLAYWRIGHT_BROWSER==='firefox'?firefox.launch():chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL||'chrome'}));
 try{
  const page=await browser.newPage({viewport:{width:1550,height:1100}});page.on('pageerror',error=>errors.push(error.message));
  await page.route('**/api/**',async route=>{
   const request=route.request(),url=new URL(request.url()),path=url.pathname;
   if(path==='/api/preview'){
+   previewCount++;
    if(failPreview){failPreview=false;return route.fulfill({status:503,json:{error:'La vista no está disponible.'}});}
-   const current=url.searchParams.get('page');return route.fulfill({contentType:'text/html',body:previewDocument({page:current,html:current.includes('privacy')?annotatePreview(privacy,{texts:markers,initialSection:'privacy'}):html},current,siteOrigin,{assetOrigin:origin}),headers:{'Content-Security-Policy':`default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline' ${siteOrigin}; img-src 'self' data: ${siteOrigin}; font-src 'self' ${siteOrigin}; base-uri ${siteOrigin}; sandbox allow-same-origin`}});
+   const current=url.searchParams.get('page');return route.fulfill({contentType:'text/html',body:previewDocument({page:current,html:current.includes('privacy')?annotatePreview(privacy,{texts:markers,initialSection:'privacy'}):html},current,siteOrigin,{assetOrigin:origin,deferImages:true}),headers:{'Content-Security-Policy':`default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline' ${siteOrigin}; img-src 'self' data: ${siteOrigin}; font-src 'self' ${siteOrigin}; base-uri ${siteOrigin}; sandbox allow-same-origin`}});
   }
   if(path==='/api/preview-asset'){
    const asset=url.searchParams.get('path'),bytes=await readFile(resolve('dist','.'+asset)),type=({'.css':'text/css','.webp':'image/webp','.ttf':'font/ttf','.png':'image/png','.svg':'image/svg+xml'})[extname(asset)]||'application/octet-stream';
@@ -45,7 +46,8 @@ try{
   }
   if(path.startsWith('/api/content/site_images/')&&request.method()==='PATCH'){const data=request.postDataJSON();writes.push(data);Object.assign(records.site_images[0],data);return route.fulfill({json:{ok:true}});}
   if(path==='/api/content/albums/album-2'&&request.method()==='PATCH'){const data=request.postDataJSON();writes.push(data);Object.assign(records.albums[0],data);return route.fulfill({json:{ok:true}});}
-  const data={'/api/config':{preview:siteOrigin+'/es/',translationReady:true},'/api/session':{name:'Editor de prueba'},'/api/site-map':siteMap,'/api/content':{content:records}};
+  if(path==='/api/content')contentLocales.push(url.searchParams.get('locale'));
+  const data={'/api/config':{preview:siteOrigin+'/es/',translationReady:true},'/api/session':{name:'Editor de prueba',seoAccess:{configured:true,eligible:true,unlocked:true,until:Date.now()+900000}},'/api/site-map':siteMap,'/api/content':{content:{...records,site_texts:url.searchParams.get('locale')==='en'?[{key:field.key,locale:'en',value:'Latin roots in English.'}]:records.site_texts}}};
   return route.fulfill({status:Object.hasOwn(data,path)?200:404,json:data[path]||{error:'Unexpected test path'}});
  });
  await page.goto(origin+'/#about');
@@ -68,6 +70,7 @@ try{
  await page.locator('.visual-error').filter({hasText:'Tu cambio se conserva'}).waitFor();assert.equal(await frame.getByRole('textbox',{name:field.label,exact:true}).filter({hasText:'Un borrador que debe conservarse.'}).textContent(),'Un borrador que debe conservarse.');assert.equal(await page.locator('[data-visual-save]').isEnabled(),true);
  await page.locator('#navigation a[href="#home"]').click();await page.locator('.visual-loading').waitFor({state:'hidden'});
  await page.locator('#navigation a[href="#about"]').click();await frame.getByRole('textbox',{name:field.label,exact:true}).filter({hasText:'Un borrador que debe conservarse.'}).waitFor();
+ assert.equal(previewCount,1,'Section changes and saves must reuse the loaded page');
  await frame.getByRole('button',{name:'Cambiar fotografía: La artista',exact:true}).click();
  await page.locator('.visual-upload').setInputFiles({name:'portrait.webp',mimeType:'image/webp',buffer:await readFile(resolve('dist','.'+photoSrc))});
  await page.waitForFunction(()=>document.querySelector('.visual-inspector img')?.src.includes('00000000-0000-4000-a000-000000000002'));
@@ -85,5 +88,8 @@ try{
  await page.locator('#navigation a[href="#about"]').click();await page.locator('.visual-loading').waitFor({state:'hidden'});
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator('[data-visual-device=mobile]').click();await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:'test-results/studio-wysiwyg-mobile.png',fullPage:true});
+ assert(contentLocales.every(locale=>locale==='es'),'Closed translations must not load every language');
+ await page.locator('.studio-text-fields > summary').click();await page.locator('.translation-review > summary').click();await page.locator('#translation-preview').filter({hasText:'Latin roots in English.'}).waitFor();
+ assert.equal(contentLocales.filter(locale=>locale==='en').length,1);
  assert.deepEqual(errors,[]);console.log('Visual Studio passed: real page, direct editing, inspector synchronization, persisted saves, failed translation recovery, retained navigation drafts, live photo replacement, read-only preview, three device sizes, retry, privacy and mobile.');
 }finally{await browser.close();studio.closeAllConnections();studio.close();site.closeAllConnections();site.close();}
