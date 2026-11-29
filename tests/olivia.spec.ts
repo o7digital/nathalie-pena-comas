@@ -48,11 +48,11 @@ test('Nath AI keeps context and visitor identity after changing site language',a
   if(r.url().endsWith('/chat')){bodies.push(d);return route.fulfill({headers,json:{version:'3.6.0',clientCode:'nathalie',language:d.language,reply:'Response '+d.language,model:'test'}});}
   return route.fulfill({headers,json:{conversation:{status:'ai'},messages:[]}});
  });
- await page.goto('/fr/');await page.locator('[data-olivia-open]').click();await page.locator('[data-olivia-consent]').check();await page.locator('#olivia-message').fill('Son parcours ?');await page.locator('[type=submit]').click();await expect(page.locator('[data-role=assistant]').last()).toHaveText('Response fr');
+ await page.goto('/fr/');await page.locator('[data-olivia-open]').click();await page.locator('[data-olivia-consent]').check();await page.locator('#olivia-message').fill('Son parcours ?');await page.locator('[data-olivia-form] [type=submit]').click();await expect(page.locator('[data-role=assistant]').last()).toHaveText('Response fr');
  await page.locator('[data-olivia-close]').click();await page.locator('.language-switch summary').click();await page.locator('.language-options a[lang=ja]').click();
  await page.locator('[data-olivia-open]').click();await expect(page.locator('[data-olivia-consent]')).toBeChecked();
  await expect(page.locator('[data-role=assistant]').first()).toContainText('こんにちは');await expect(page.locator('[data-role=assistant]').last()).toHaveText('Response fr');
- await page.locator('#olivia-message').fill('音楽作品は？');await page.locator('[type=submit]').click();await expect(page.locator('[data-role=assistant]').last()).toHaveText('Response ja');
+ await page.locator('#olivia-message').fill('音楽作品は？');await page.locator('[data-olivia-form] [type=submit]').click();await expect(page.locator('[data-role=assistant]').last()).toHaveText('Response ja');
  expect(bodies[1].visitorId).toBe(bodies[0].visitorId);expect(bodies[1].history).toEqual([{role:'user',content:'Son parcours ?'},{role:'assistant',content:'Response fr'}]);
  await page.locator('[data-olivia-reset]').click();await expect(page.locator('[data-role=user]')).toHaveCount(0);await expect(page.locator('[data-olivia-consent]')).not.toBeChecked();
 });
@@ -77,8 +77,8 @@ test('a Spanish interface accepts French and Arabic replies without replacing it
 });
 
 test('Nath AI displays a localized error when the service fails',async({page})=>{
- await page.route(host+'/**',route=>route.abort());await page.goto('/fr/');await page.locator('[data-olivia-open]').click();await page.locator('[data-olivia-consent]').check();await page.locator('#olivia-message').fill('Bonjour');await page.locator('[type=submit]').click();
- await expect(page.locator('[data-olivia-status]')).toContainText('momentanément indisponible');await expect(page.locator('#olivia-message')).toHaveValue('Bonjour');await expect(page.locator('[type=submit]')).toBeEnabled();
+ await page.route(host+'/**',route=>route.abort());await page.goto('/fr/');await page.locator('[data-olivia-open]').click();await page.locator('[data-olivia-consent]').check();await page.locator('#olivia-message').fill('Bonjour');await page.locator('[data-olivia-form] [type=submit]').click();
+ await expect(page.locator('[data-olivia-status]')).toContainText('momentanément indisponible');await expect(page.locator('#olivia-message')).toHaveValue('Bonjour');await expect(page.locator('[data-olivia-form] [type=submit]')).toBeEnabled();
 });
 test('manual takeover pauses AI replies and receives operator messages',async({page})=>{
  let aiCalls=0;
@@ -91,7 +91,7 @@ test('manual takeover pauses AI replies and receives operator messages',async({p
   if(r.method()==='GET')return route.fulfill({headers,json:{status:'manual',messages:[{id:'operator-1',role:'operator',content:'Bonjour, comment puis-je vous aider ?'}]}});
   return route.fulfill({headers,json:{conversation:{status:'manual'}}});
  });
- await page.goto('/fr/');await page.locator('[data-olivia-open]').click();await page.locator('[data-olivia-consent]').check();await page.locator('#olivia-message').fill('Je souhaite parler à votre équipe.');await page.locator('[type=submit]').click();
+ await page.goto('/fr/');await page.locator('[data-olivia-open]').click();await page.locator('[data-olivia-consent]').check();await page.locator('#olivia-message').fill('Je souhaite parler à votre équipe.');await page.locator('[data-olivia-form] [type=submit]').click();
  await expect(page.locator('[data-olivia-status]')).toContainText('L’équipe a pris le relais');expect(aiCalls).toBe(0);
  await page.clock.fastForward(8500);await expect(page.locator('[data-role=operator]')).toHaveText('Bonjour, comment puis-je vous aider ?');
 });

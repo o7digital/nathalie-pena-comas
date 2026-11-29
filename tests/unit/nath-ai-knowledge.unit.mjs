@@ -37,6 +37,13 @@ test('an unchanged build skips embeddings, while an old preview cannot roll the 
 test('a rebuild of unchanged content advances the publication watermark',async()=>{
  let calls=0;await ensureKnowledge(async()=>++calls===1?status('new','2026-11-13T00:00:00Z'):status('new',local.publishedAt),local);assert.equal(calls,2);
 });
+test('a preview reads the shared knowledge without publishing its unreleased build',async()=>{
+ const previous=process.env.VERCEL_ENV;process.env.VERCEL_ENV='preview';const calls=[];
+ try{
+  const result=await ensureKnowledge(async(path,options)=>{calls.push({path,options});return status('published','2026-11-13T00:00:00Z');},local);
+  assert.equal(result.revision,'published');assert.deepEqual(calls,[{path:'/knowledge/status',options:undefined}]);
+ }finally{if(previous===undefined)delete process.env.VERCEL_ENV;else process.env.VERCEL_ENV=previous;}
+});
 test('synchronization failure cannot advertise current knowledge',async()=>{
  await assert.rejects(ensureKnowledge(async path=>path.endsWith('/status')?status('old','2026-11-13T00:00:00Z'):{status:500,data:{}},local));
  await assert.rejects(ensureKnowledge(async()=>({status:200,data:{version:'3.5.0'}}),local));

@@ -1,6 +1,7 @@
 ---
 import { localizer } from '../data/locales';
 import { oliviaCopy } from '../data/olivia';
+import {contactCopy} from '../data/contact';
 import Header from './Header.astro';
 import Base from '../layouts/Base.astro';
 import Footer from './Footer.astro';
@@ -10,6 +11,7 @@ interface Props { lang: Locale }
 const { lang } = Astro.props;const l = localizer(lang);
 const t = translations[lang];
 const olivia = oliviaCopy(lang);
+const contact=contactCopy(lang);
 
 ---
 <Base lang={lang} privacy>
@@ -19,6 +21,7 @@ const olivia = oliviaCopy(lang);
   <h1>{t.privacy}</h1>
   <p>{l("Este sitio presenta la música de Nathalie Peña-Comas y dirige a los visitantes hacia plataformas externas.", "This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.")}</p>
   <h2>{l("Nath AI")}</h2><p>{olivia.privacyDetails}</p>
+  <h2>{t.navContact}</h2><p>{contact.privacyDetails}</p>
   <h2>{l("Medición y publicidad", "Measurement and advertising")}</h2>
   <p>{l("Google Tag Manager gestiona las etiquetas de medición de este sitio. Su contenedor se carga solo si aceptas la medición de audiencia. La publicidad requiere su consentimiento separado.", "Google Tag Manager manages this site's measurement tags. Its container loads only if you accept audience measurement. Advertising requires separate consent.")}</p>
   <p>{l("La medición de audiencia y la publicidad están desactivadas por defecto. Cuando se configuren, Google Analytics 4 y Meta Pixel solo se cargarán después de tu consentimiento para la categoría correspondiente. Podrán registrar visitas y clics hacia plataformas musicales, con el destino, idioma y sección del enlace. Puedes rechazar ambas categorías sin limitar la navegación.", "Audience measurement and advertising are disabled by default. If configured, Google Analytics 4 and Meta Pixel load only after you consent to the relevant category. They may record visits and music platform clicks, including destination, language and link section. You can reject both categories without limiting navigation.")}</p>

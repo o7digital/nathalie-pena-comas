@@ -3,6 +3,7 @@ import ts from 'typescript';
 import repertoire from '../../src/data/repertoire.json' with {type:'json'};
 import officialLinks from '../../src/data/official-links.json' with {type:'json'};
 import {biographyCopy,biographyLabels} from '../../src/data/biography-copy.mjs';
+import contactCopy from '../../src/data/contact-copy.json' with {type:'json'};
 const specs=[
  ['home','Inicio','home','home','Hero','hero'],['concerts','Agenda','calendar','schedule','Schedule,ConcertRow',null,'concerts'],['about','La artista','photo','about','Story,Biography,BiographyProse','story'],
  ['voice','Trayectoria','briefcase','voice','International'],['albums','Discografía','album','music','Releases,ListeningDialog',null,'albums'],
@@ -45,6 +46,10 @@ for(const [id,title,icon,anchor,components,image,collection,page='home']of specs
    const label=tag?.match(/^h[1-6]$/)||(tag==='em'&&/<h[1-6]/.test(before))?'Título':tag==='a'?'Texto del enlace':/class="(?:kicker|eyebrow)"[^<>]*>[^<>]*$/.test(before)?'Antetítulo':match.source.length>110?'Párrafo':match.key==='translation:storyP2'?'Biografía breve':tag==='p'||match.source.length>60?'Descripción':'Texto';
    fields.set(match.key,{key:match.key,source:match.source,english:match.english,label:`${label}${label==='Párrafo'?' '+(++count):''}`,auxiliary});
   }
+ }
+ if(id==='contact'||id==='privacy')for(const [key,source]of Object.entries(contactCopy.es)){
+  if((id==='privacy')!==(key==='privacyDetails'))continue;
+  fields.set('contact:'+key,{key:'contact:'+key,source,english:contactCopy.en[key],label:'Formulario · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(contactCopy).map(([locale,values])=>[locale,values[key]]))});
  }
  if(id==='settings') {
   for(const row of navigation)if(!fields.has('copy:'+row.en))fields.set('copy:'+row.en,{key:'copy:'+row.en,source:row.es,english:row.en,label:'Navegación · '+row.es,auxiliary:false});

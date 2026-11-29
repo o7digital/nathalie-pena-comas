@@ -3209,52 +3209,10 @@
           "auxiliary": true
         },
         {
-          "key": "copy:Contact & representation",
-          "source": "Contacto y representación",
-          "english": "Contact & representation",
+          "key": "translation:navContact",
+          "source": "Contacto",
+          "english": "Contact",
           "label": "Antetítulo",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:Künstlersekretariat Buchmann",
-          "source": "Künstlersekretariat Buchmann",
-          "english": "Künstlersekretariat Buchmann",
-          "label": "Descripción",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:Concert management · Worldwide",
-          "source": "Representación de conciertos · Mundial",
-          "english": "Concert management · Worldwide",
-          "label": "Texto",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:office@buchmann.at",
-          "source": "office@buchmann.at",
-          "english": "office@buchmann.at",
-          "label": "Texto del enlace",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:Opera Connection",
-          "source": "Opera Connection",
-          "english": "Opera Connection",
-          "label": "Descripción",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:Opera management",
-          "source": "Representación operística",
-          "english": "Opera management",
-          "label": "Texto",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:info@opera-connection.com",
-          "source": "info@opera-connection.com",
-          "english": "info@opera-connection.com",
-          "label": "Texto del enlace",
           "auxiliary": false
         },
         {
@@ -3291,6 +3249,366 @@
           "english": "Privacy preferences",
           "label": "Texto",
           "auxiliary": true
+        },
+        {
+          "key": "contact:title",
+          "source": "Hablemos de tu próximo proyecto",
+          "english": "Let’s talk about your next project",
+          "label": "Formulario · title",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Hablemos de tu próximo proyecto",
+            "en": "Let’s talk about your next project",
+            "de": "Sprechen wir über Ihr nächstes Projekt",
+            "fr": "Parlons de votre prochain projet",
+            "it": "Parliamo del tuo prossimo progetto",
+            "sv": "Låt oss prata om ditt nästa projekt",
+            "hu": "Beszéljünk a következő projektjéről",
+            "hr": "Razgovarajmo o vašem sljedećem projektu",
+            "ru": "Обсудим ваш следующий проект",
+            "zh-TW": "一起聊聊您的下一個計畫",
+            "ja": "次のプロジェクトについてお話ししましょう"
+          }
+        },
+        {
+          "key": "contact:intro",
+          "source": "Prensa, conciertos y colaboraciones: escribe al equipo de Nathalie con este formulario.",
+          "english": "Press, concerts and collaborations: write to Nathalie’s team using this form.",
+          "label": "Formulario · intro",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Prensa, conciertos y colaboraciones: escribe al equipo de Nathalie con este formulario.",
+            "en": "Press, concerts and collaborations: write to Nathalie’s team using this form.",
+            "de": "Presse, Konzerte und Kooperationen: Schreiben Sie Nathalies Team über dieses Formular.",
+            "fr": "Presse, concerts et collaborations : écrivez à l’équipe de Nathalie avec ce formulaire.",
+            "it": "Stampa, concerti e collaborazioni: scrivi al team di Nathalie con questo modulo.",
+            "sv": "Press, konserter och samarbeten: skriv till Nathalies team med det här formuläret.",
+            "hu": "Sajtó, koncertek és együttműködések: írjon Nathalie csapatának ezen az űrlapon.",
+            "hr": "Mediji, koncerti i suradnje: pišite Nathalienom timu putem ovog obrasca.",
+            "ru": "Пресса, концерты и сотрудничество: напишите команде Натали через эту форму.",
+            "zh-TW": "媒體、音樂會與合作邀約：請透過此表單聯絡 Nathalie 的團隊。",
+            "ja": "取材、コンサート、コラボレーションのお問い合わせは、このフォームから Nathalie のチームへお送りください。"
+          }
+        },
+        {
+          "key": "contact:name",
+          "source": "Nombre y apellidos",
+          "english": "Full name",
+          "label": "Formulario · name",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Nombre y apellidos",
+            "en": "Full name",
+            "de": "Vor- und Nachname",
+            "fr": "Nom et prénom",
+            "it": "Nome e cognome",
+            "sv": "För- och efternamn",
+            "hu": "Teljes név",
+            "hr": "Ime i prezime",
+            "ru": "Имя и фамилия",
+            "zh-TW": "姓名",
+            "ja": "お名前"
+          }
+        },
+        {
+          "key": "contact:email",
+          "source": "Correo electrónico",
+          "english": "Email address",
+          "label": "Formulario · email",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Correo electrónico",
+            "en": "Email address",
+            "de": "E-Mail-Adresse",
+            "fr": "Adresse e-mail",
+            "it": "Indirizzo e-mail",
+            "sv": "E-postadress",
+            "hu": "E-mail-cím",
+            "hr": "Adresa e-pošte",
+            "ru": "Электронная почта",
+            "zh-TW": "電子郵件",
+            "ja": "メールアドレス"
+          }
+        },
+        {
+          "key": "contact:subject",
+          "source": "Asunto",
+          "english": "Subject",
+          "label": "Formulario · subject",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Asunto",
+            "en": "Subject",
+            "de": "Betreff",
+            "fr": "Objet",
+            "it": "Oggetto",
+            "sv": "Ämne",
+            "hu": "Tárgy",
+            "hr": "Predmet",
+            "ru": "Тема",
+            "zh-TW": "主旨",
+            "ja": "件名"
+          }
+        },
+        {
+          "key": "contact:message",
+          "source": "Mensaje",
+          "english": "Message",
+          "label": "Formulario · message",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Mensaje",
+            "en": "Message",
+            "de": "Nachricht",
+            "fr": "Message",
+            "it": "Messaggio",
+            "sv": "Meddelande",
+            "hu": "Üzenet",
+            "hr": "Poruka",
+            "ru": "Сообщение",
+            "zh-TW": "訊息",
+            "ja": "メッセージ"
+          }
+        },
+        {
+          "key": "contact:consent",
+          "source": "Acepto que mis datos se utilicen para responder a esta solicitud.",
+          "english": "I agree to my details being used to respond to this enquiry.",
+          "label": "Formulario · consent",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Acepto que mis datos se utilicen para responder a esta solicitud.",
+            "en": "I agree to my details being used to respond to this enquiry.",
+            "de": "Ich bin mit der Verwendung meiner Daten zur Beantwortung dieser Anfrage einverstanden.",
+            "fr": "J’accepte que mes données soient utilisées pour répondre à cette demande.",
+            "it": "Acconsento all’uso dei miei dati per rispondere a questa richiesta.",
+            "sv": "Jag samtycker till att mina uppgifter används för att besvara denna förfrågan.",
+            "hu": "Hozzájárulok adataim felhasználásához a megkeresés megválaszolása céljából.",
+            "hr": "Pristajem na korištenje svojih podataka za odgovor na ovaj upit.",
+            "ru": "Я согласен на использование моих данных для ответа на этот запрос.",
+            "zh-TW": "我同意使用我的資料來回覆此項詢問。",
+            "ja": "このお問い合わせへの回答のために、入力した情報を使用することに同意します。"
+          }
+        },
+        {
+          "key": "contact:privacy",
+          "source": "Aviso de privacidad",
+          "english": "Privacy notice",
+          "label": "Formulario · privacy",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Aviso de privacidad",
+            "en": "Privacy notice",
+            "de": "Datenschutzhinweise",
+            "fr": "Informations sur la confidentialité",
+            "it": "Informativa sulla privacy",
+            "sv": "Integritetsinformation",
+            "hu": "Adatvédelmi tájékoztató",
+            "hr": "Obavijest o privatnosti",
+            "ru": "Уведомление о конфиденциальности",
+            "zh-TW": "隱私權聲明",
+            "ja": "プライバシーに関するお知らせ"
+          }
+        },
+        {
+          "key": "contact:send",
+          "source": "Enviar mensaje",
+          "english": "Send message",
+          "label": "Formulario · send",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Enviar mensaje",
+            "en": "Send message",
+            "de": "Nachricht senden",
+            "fr": "Envoyer le message",
+            "it": "Invia messaggio",
+            "sv": "Skicka meddelande",
+            "hu": "Üzenet küldése",
+            "hr": "Pošalji poruku",
+            "ru": "Отправить сообщение",
+            "zh-TW": "傳送訊息",
+            "ja": "メッセージを送信"
+          }
+        },
+        {
+          "key": "contact:sending",
+          "source": "Enviando…",
+          "english": "Sending…",
+          "label": "Formulario · sending",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Enviando…",
+            "en": "Sending…",
+            "de": "Wird gesendet…",
+            "fr": "Envoi en cours…",
+            "it": "Invio in corso…",
+            "sv": "Skickar…",
+            "hu": "Küldés…",
+            "hr": "Slanje…",
+            "ru": "Отправка…",
+            "zh-TW": "傳送中…",
+            "ja": "送信中…"
+          }
+        },
+        {
+          "key": "contact:success",
+          "source": "Tu mensaje se ha enviado al equipo de Nathalie. Gracias por escribirnos.",
+          "english": "Your message has been sent to Nathalie’s team. Thank you for getting in touch.",
+          "label": "Formulario · success",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Tu mensaje se ha enviado al equipo de Nathalie. Gracias por escribirnos.",
+            "en": "Your message has been sent to Nathalie’s team. Thank you for getting in touch.",
+            "de": "Ihre Nachricht wurde an Nathalies Team gesendet. Vielen Dank für Ihre Anfrage.",
+            "fr": "Votre message a été envoyé à l’équipe de Nathalie. Merci de nous avoir écrit.",
+            "it": "Il tuo messaggio è stato inviato al team di Nathalie. Grazie per averci scritto.",
+            "sv": "Ditt meddelande har skickats till Nathalies team. Tack för att du hörde av dig.",
+            "hu": "Üzenetét elküldtük Nathalie csapatának. Köszönjük a megkeresését.",
+            "hr": "Vaša je poruka poslana Nathalienom timu. Hvala što ste nam se javili.",
+            "ru": "Ваше сообщение отправлено команде Натали. Спасибо за обращение.",
+            "zh-TW": "您的訊息已傳送給 Nathalie 的團隊。感謝您的聯絡。",
+            "ja": "Nathalie のチームにメッセージを送信しました。お問い合わせありがとうございます。"
+          }
+        },
+        {
+          "key": "contact:error",
+          "source": "No se pudo confirmar el envío. Tus datos siguen aquí; vuelve a intentarlo.",
+          "english": "We could not confirm delivery. Your details are still here; please try again.",
+          "label": "Formulario · error",
+          "auxiliary": false,
+          "localizations": {
+            "es": "No se pudo confirmar el envío. Tus datos siguen aquí; vuelve a intentarlo.",
+            "en": "We could not confirm delivery. Your details are still here; please try again.",
+            "de": "Der Versand konnte nicht bestätigt werden. Ihre Angaben bleiben erhalten. Bitte versuchen Sie es erneut.",
+            "fr": "L’envoi n’a pas pu être confirmé. Vos informations sont conservées ici ; veuillez réessayer.",
+            "it": "Non è stato possibile confermare l’invio. I tuoi dati sono ancora qui; riprova.",
+            "sv": "Det gick inte att bekräfta att meddelandet skickades. Dina uppgifter finns kvar här; försök igen.",
+            "hu": "A küldést nem sikerült megerősíteni. Adatai megmaradtak; próbálja újra.",
+            "hr": "Slanje nije potvrđeno. Vaši su podaci ostali ovdje; pokušajte ponovno.",
+            "ru": "Не удалось подтвердить отправку. Ваши данные сохранены в форме; попробуйте ещё раз.",
+            "zh-TW": "無法確認是否傳送成功。您填寫的資料仍保留在此，請重試。",
+            "ja": "送信を確認できませんでした。入力内容は残っていますので、もう一度お試しください。"
+          }
+        },
+        {
+          "key": "contact:aiTitle",
+          "source": "Escribir al equipo de Nathalie",
+          "english": "Write to Nathalie’s team",
+          "label": "Formulario · aiTitle",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Escribir al equipo de Nathalie",
+            "en": "Write to Nathalie’s team",
+            "de": "An Nathalies Team schreiben",
+            "fr": "Écrire à l’équipe de Nathalie",
+            "it": "Scrivi al team di Nathalie",
+            "sv": "Skriv till Nathalies team",
+            "hu": "Írjon Nathalie csapatának",
+            "hr": "Pišite Nathalienom timu",
+            "ru": "Написать команде Натали",
+            "zh-TW": "聯絡 Nathalie 的團隊",
+            "ja": "Nathalie のチームに連絡する"
+          }
+        },
+        {
+          "key": "contact:aiIntro",
+          "source": "Revisa el mensaje y completa tus datos. La conversación solo se envía cuando pulses Enviar mensaje.",
+          "english": "Review the message and add your details. The conversation is only sent when you press Send message.",
+          "label": "Formulario · aiIntro",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Revisa el mensaje y completa tus datos. La conversación solo se envía cuando pulses Enviar mensaje.",
+            "en": "Review the message and add your details. The conversation is only sent when you press Send message.",
+            "de": "Prüfen Sie die Nachricht und ergänzen Sie Ihre Daten. Das Gespräch wird erst mit Nachricht senden übermittelt.",
+            "fr": "Vérifiez le message et renseignez vos coordonnées. La conversation est transmise uniquement en cliquant sur Envoyer le message.",
+            "it": "Controlla il messaggio e inserisci i tuoi dati. La conversazione viene inviata solo premendo Invia messaggio.",
+            "sv": "Granska meddelandet och fyll i dina uppgifter. Samtalet skickas först när du trycker på Skicka meddelande.",
+            "hu": "Ellenőrizze az üzenetet és adja meg adatait. A beszélgetés csak az Üzenet küldése gomb megnyomásakor kerül továbbításra.",
+            "hr": "Pregledajte poruku i unesite svoje podatke. Razgovor se šalje tek kada pritisnete Pošalji poruku.",
+            "ru": "Проверьте сообщение и укажите свои данные. Переписка отправится только после нажатия кнопки отправки.",
+            "zh-TW": "請確認訊息並填寫聯絡資料。只有按下「傳送訊息」才會傳送對話。",
+            "ja": "メッセージを確認し、連絡先を入力してください。送信ボタンを押すまで会話は送信されません。"
+          }
+        },
+        {
+          "key": "contact:aiSubject",
+          "source": "Consulta desde Nath AI",
+          "english": "Enquiry from Nath AI",
+          "label": "Formulario · aiSubject",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Consulta desde Nath AI",
+            "en": "Enquiry from Nath AI",
+            "de": "Anfrage über Nath AI",
+            "fr": "Demande depuis Nath AI",
+            "it": "Richiesta da Nath AI",
+            "sv": "Förfrågan från Nath AI",
+            "hu": "Megkeresés a Nath AI-ból",
+            "hr": "Upit iz Nath AI",
+            "ru": "Обращение из Nath AI",
+            "zh-TW": "來自 Nath AI 的詢問",
+            "ja": "Nath AI からのお問い合わせ"
+          }
+        },
+        {
+          "key": "contact:back",
+          "source": "Volver a Nath AI",
+          "english": "Back to Nath AI",
+          "label": "Formulario · back",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Volver a Nath AI",
+            "en": "Back to Nath AI",
+            "de": "Zurück zu Nath AI",
+            "fr": "Revenir à Nath AI",
+            "it": "Torna a Nath AI",
+            "sv": "Tillbaka till Nath AI",
+            "hu": "Vissza a Nath AI-hoz",
+            "hr": "Natrag na Nath AI",
+            "ru": "Вернуться к Nath AI",
+            "zh-TW": "返回 Nath AI",
+            "ja": "Nath AI に戻る"
+          }
+        },
+        {
+          "key": "contact:visitor",
+          "source": "Tú",
+          "english": "You",
+          "label": "Formulario · visitor",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Tú",
+            "en": "You",
+            "de": "Sie",
+            "fr": "Vous",
+            "it": "Tu",
+            "sv": "Du",
+            "hu": "Ön",
+            "hr": "Vi",
+            "ru": "Вы",
+            "zh-TW": "您",
+            "ja": "あなた"
+          }
+        },
+        {
+          "key": "contact:team",
+          "source": "Equipo de Nathalie",
+          "english": "Nathalie’s team",
+          "label": "Formulario · team",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Equipo de Nathalie",
+            "en": "Nathalie’s team",
+            "de": "Nathalies Team",
+            "fr": "Équipe de Nathalie",
+            "it": "Team di Nathalie",
+            "sv": "Nathalies team",
+            "hu": "Nathalie csapata",
+            "hr": "Nathalien tim",
+            "ru": "Команда Натали",
+            "zh-TW": "Nathalie 的團隊",
+            "ja": "Nathalie のチーム"
+          }
         }
       ]
     },
@@ -3963,6 +4281,13 @@
           "auxiliary": false
         },
         {
+          "key": "translation:navContact",
+          "source": "Contacto",
+          "english": "Contact",
+          "label": "Título",
+          "auxiliary": false
+        },
+        {
           "key": "copy:Measurement and advertising",
           "source": "Medición y publicidad",
           "english": "Measurement and advertising",
@@ -4045,6 +4370,26 @@
           "english": "Contact & representation",
           "label": "Texto del enlace",
           "auxiliary": false
+        },
+        {
+          "key": "contact:privacyDetails",
+          "source": "Al enviar un formulario, tu nombre, correo y mensaje se transmiten a Formspree para entregar tu solicitud al equipo de Nathalie. Desde Nath AI puedes revisar y modificar la conversación incluida antes de enviarla. Estos datos se utilizan para atender tu solicitud; no te suscriben a una lista de correo.",
+          "english": "When you submit a form, your name, email and message are sent to Formspree to deliver your enquiry to Nathalie’s team. In Nath AI you can review and edit the included conversation before sending it. These details are used to respond to your enquiry; submitting does not subscribe you to a mailing list.",
+          "label": "Formulario · privacyDetails",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Al enviar un formulario, tu nombre, correo y mensaje se transmiten a Formspree para entregar tu solicitud al equipo de Nathalie. Desde Nath AI puedes revisar y modificar la conversación incluida antes de enviarla. Estos datos se utilizan para atender tu solicitud; no te suscriben a una lista de correo.",
+            "en": "When you submit a form, your name, email and message are sent to Formspree to deliver your enquiry to Nathalie’s team. In Nath AI you can review and edit the included conversation before sending it. These details are used to respond to your enquiry; submitting does not subscribe you to a mailing list.",
+            "de": "Wenn Sie ein Formular absenden, werden Ihr Name, Ihre E-Mail-Adresse und Ihre Nachricht an Formspree übermittelt, um Ihre Anfrage an Nathalies Team weiterzuleiten. In Nath AI können Sie das beigefügte Gespräch vor dem Senden prüfen und bearbeiten. Die Angaben dienen der Beantwortung Ihrer Anfrage; Sie werden dadurch nicht für einen Newsletter angemeldet.",
+            "fr": "Lorsque vous envoyez un formulaire, votre nom, votre adresse e-mail et votre message sont transmis à Formspree pour acheminer votre demande à l’équipe de Nathalie. Depuis Nath AI, vous pouvez vérifier et modifier la conversation incluse avant de l’envoyer. Ces données servent à répondre à votre demande ; cet envoi ne vous inscrit pas à une liste de diffusion.",
+            "it": "Quando invii un modulo, il tuo nome, indirizzo e-mail e messaggio vengono trasmessi a Formspree per recapitare la richiesta al team di Nathalie. Da Nath AI puoi controllare e modificare la conversazione inclusa prima dell’invio. I dati servono a rispondere alla richiesta; l’invio non comporta l’iscrizione a una mailing list.",
+            "sv": "När du skickar ett formulär överförs ditt namn, din e-postadress och ditt meddelande till Formspree för att förmedla din förfrågan till Nathalies team. I Nath AI kan du granska och redigera det bifogade samtalet innan du skickar det. Uppgifterna används för att besvara din förfrågan; du anmäls inte till någon e-postlista.",
+            "hu": "Az űrlap elküldésekor nevét, e-mail-címét és üzenetét a Formspree továbbítja Nathalie csapatának. A Nath AI-ban küldés előtt ellenőrizheti és módosíthatja a mellékelt beszélgetést. Az adatokat a megkeresés megválaszolásához használjuk; a küldés nem jelent hírlevél-feliratkozást.",
+            "hr": "Kada pošaljete obrazac, vaše ime, adresa e-pošte i poruka prenose se servisu Formspree radi dostave upita Nathalienom timu. U Nath AI možete pregledati i urediti uključeni razgovor prije slanja. Podaci se koriste za odgovor na vaš upit; slanjem se ne prijavljujete na listu e-pošte.",
+            "ru": "При отправке формы ваше имя, электронная почта и сообщение передаются Formspree для доставки запроса команде Натали. В Nath AI можно просмотреть и изменить включённую переписку перед отправкой. Данные используются для ответа на запрос; отправка не подписывает вас на рассылку.",
+            "zh-TW": "送出表單時，您的姓名、電子郵件與訊息將傳送至 Formspree，以便將詢問交給 Nathalie 的團隊。您可以在 Nath AI 中先確認及修改包含的對話，再決定傳送。這些資料用於回覆您的詢問；送出表單不代表訂閱電子報。",
+            "ja": "フォームを送信すると、お名前、メールアドレス、メッセージが Formspree に転送され、Nathalie のチームに届けられます。Nath AI では、添付される会話を送信前に確認・編集できます。これらの情報はお問い合わせへの回答に使用され、送信によってメーリングリストに登録されることはありません。"
+          }
         }
       ]
     }

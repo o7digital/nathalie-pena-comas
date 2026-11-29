@@ -63,3 +63,8 @@ test('two browser sessions cannot resolve to the same conversation',async()=>{
 test('provider errors do not disclose internal details or fall back to v2',async()=>{
  globalThis.fetch=async()=>{throw Error('private internal details');};const res=response();await handle(await authenticated(body()),res,'chat');assert.equal(res.code,502);assert(!JSON.stringify(res.body).includes('private'));
 });
+test('legacy management addresses point to the current deployment contact form',async()=>{
+ globalThis.fetch=async url=>({status:200,json:async()=>url.endsWith('/knowledge/status')?knowledge:({clientCode:'nathalie',version:'3.6.0',reply:'Contact: office@buchmann.at / mailto:info@opera-connection.com / info@opera-conection.com',language:'fr',model:'test-model'})});
+ const res=response();await handle(await authenticated(body()),res,'chat');assert.equal(res.code,200);
+ assert(!res.body.reply.includes('@'));assert.match(res.body.reply,/https:\/\/preview\.example\/fr\/#contact/);
+});

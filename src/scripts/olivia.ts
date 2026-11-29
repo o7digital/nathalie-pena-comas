@@ -10,11 +10,18 @@ if(root){
  const dialog=root.querySelector<HTMLDialogElement>('#olivia-dialog')!;
  const log=root.querySelector<HTMLElement>('[data-olivia-messages]')!;
  const form=root.querySelector<HTMLFormElement>('[data-olivia-form]')!;
- const input=root.querySelector<HTMLTextAreaElement>('textarea')!;
+ const input=form.querySelector<HTMLTextAreaElement>('textarea')!;
  const consent=root.querySelector<HTMLInputElement>('[data-olivia-consent]')!;
  const submit=form.querySelector<HTMLButtonElement>('[type=submit]')!;
  const status=root.querySelector<HTMLElement>('[data-olivia-status]')!;
  const reset=root.querySelector<HTMLButtonElement>('[data-olivia-reset]')!;
+ const contactPanel=root.querySelector<HTMLElement>('[data-olivia-contact-panel]')!;
+ const contactForm=contactPanel.querySelector<HTMLFormElement>('[data-contact-form]')!;
+ const contactMessage=contactForm.querySelector<HTMLTextAreaElement>('[name=message]')!;
+ const contactSubject=contactForm.querySelector<HTMLInputElement>('[name=subject]')!;
+ const contactOpen=root.querySelector<HTMLButtonElement>('[data-olivia-contact-open]')!;
+ const chatParts=[log,form,status,reset.parentElement!,contactOpen];
+ let lastContactPrefill='';
  let identity='',busy=false;
  const typing=root.querySelector<HTMLElement>('[data-olivia-typing]')!;
  function presence(state:'online'|'offline'|'checking'){
@@ -60,7 +67,24 @@ if(root){
  function close(){dialog.close();}
  root.querySelector('[data-olivia-open]')?.addEventListener('click',open);
  root.querySelector('[data-olivia-close]')?.addEventListener('click',close);
- root.querySelector('.olivia-contact')?.addEventListener('click',close);
+ function showContact(){
+  if(!contactSubject.value)contactSubject.value=contactPanel.dataset.subject!;
+  if(!contactMessage.value||contactMessage.value===lastContactPrefill){
+   lastContactPrefill=session.messages.slice(-12).map(message=>`${message.role==='assistant'?'Nath AI':message.role==='operator'?contactPanel.dataset.team:contactPanel.dataset.visitor}: ${message.content}`).join('\n\n').slice(0,12000);
+   contactMessage.value=lastContactPrefill;
+  }
+  chatParts.forEach(part=>part.hidden=true);typing.hidden=true;contactPanel.hidden=false;
+  contactForm.querySelector<HTMLInputElement>('[name=name]')!.focus();
+ }
+ contactOpen.addEventListener('click',showContact);
+ root.querySelector('[data-olivia-contact-back]')?.addEventListener('click',()=>{
+  contactPanel.hidden=true;chatParts.forEach(part=>part.hidden=false);typing.hidden=!busy;input.focus();
+ });
+ log.addEventListener('click',event=>{
+  const link=(event.target as Element).closest('a');if(!link)return;
+  const target=new URL(link.href);
+  if(target.origin===location.origin&&['#contact','#contact-form'].includes(target.hash)){event.preventDefault();showContact();}
+ });
  dialog.addEventListener('close',()=>{session.open=false;save();});
  dialog.addEventListener('click',event=>{if(event.target===dialog){const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)close();}});
  reset.addEventListener('click',()=>{if(busy)return;session={visitorId:crypto.randomUUID(),consent:false,open:true,messages:[]};consent.checked=false;status.textContent='';save();render();input.focus();});
@@ -75,7 +99,7 @@ if(root){
   identity=data.identity;
  }
  async function sync(){
-  if(!dialog.open||busy||!session.consent||!session.messages.length||document.hidden)return;
+  if(!dialog.open||!contactPanel.hidden||busy||!session.consent||!session.messages.length||document.hidden)return;
   try{
    if(!identity)await identify();
    const data=await request('/conversations?'+new URLSearchParams({clientCode,visitorId:session.visitorId}));

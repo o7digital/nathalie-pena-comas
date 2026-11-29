@@ -35,8 +35,9 @@ for(const lang of ['es','en'] as const) for(const width of [390,1440]) {
    if(url.origin===location.origin&&url.pathname===location.pathname&&url.hash&&!document.getElementById(decodeURIComponent(url.hash.slice(1))))return ['Missing target: '+a.href];
    return [];
   }));expect(broken).toEqual([]);
-  await expect(page.locator('#contact a[href="mailto:office@buchmann.at"]')).toBeVisible();
-  await expect(page.locator('#contact a[href="mailto:info@opera-connection.com"]')).toBeVisible();
+  await expect(page.locator('#contact-form')).toBeVisible();
+  await expect(page.locator('#contact-form')).toHaveAttribute('action','https://formspree.io/f/xrpqvwpg');
+  await expect(page.locator('#contact a[href^="mailto:"]')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  });
 }

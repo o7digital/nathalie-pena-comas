@@ -22,6 +22,14 @@
 @media(max-width:600px) { .olivia-launcher { bottom:max(22px,env(safe-area-inset-bottom)); } .olivia-dialog { max-height:calc(100dvh - 42px); bottom:20px; } }
 @media(prefers-reduced-motion:reduce) { .olivia-launcher,.olivia-dialog[open],.olivia-typing i { animation:none; } }
 .olivia-launcher:hover,.olivia-launcher:focus-visible { animation-play-state:paused; }
+.olivia-dialog [hidden] { display:none!important; }
+.olivia-contact { border:0;background:none;text-align:left;font:inherit;font-size:14px;cursor:pointer; }
+.olivia-contact-panel { padding:20px;flex-shrink:0; }
+.olivia-contact-panel h3 { font:24px/1.3 var(--serif);margin:16px 0 12px; }
+.olivia-contact-panel>p { font-size:15px;line-height:1.6;margin-bottom:22px; }
+.olivia-contact-back { padding:0;border:0;background:none;color:#73572f;text-decoration:underline;font:15px/1.5 var(--sans);cursor:pointer; }
+.olivia-contact-panel .contact-status[data-state=error] { color:#a33026; }
+.olivia-contact-panel .contact-status[data-state=success] { color:#28663c; }
 .olivia-dialog:has(textarea:focus) { animation-play-state:paused; }
 
 /* Keep the composer reachable when a mobile keyboard reduces the viewport. */

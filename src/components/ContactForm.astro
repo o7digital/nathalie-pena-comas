@@ -1,0 +1,46 @@
+---
+import {contactCopy,contactEndpoint} from '../data/contact';
+import type {Locale} from '../data/translations';
+interface Props {lang:Locale; context?:'contact'|'nath-ai'}
+const {lang,context='contact'}=Astro.props;
+const t=contactCopy(lang),prefix=`${context}-form`;
+---
+<form id={prefix} class="contact-form" action={contactEndpoint} method="POST" data-contact-form data-context={context} data-language={lang} data-success={t.success} data-error={t.error} data-sending={t.sending}>
+ <input type="hidden" name="_subject" value={`Nathalie Peña-Comas · ${context==='nath-ai'?'Nath AI':'Contacto'} · ${lang}`} />
+ <input type="hidden" name="source" value={context==='nath-ai'?'Nath AI':'Contacto'} />
+ <input type="hidden" name="language" value={lang} />
+ <div class="contact-honeypot" aria-hidden="true"><label>Website<input name="_gotcha" type="text" tabindex="-1" autocomplete="off" /></label></div>
+ <fieldset>
+  <div class="contact-fields">
+   <label for={`${prefix}-name`}>{t.name}<input id={`${prefix}-name`} type="text" name="name" autocomplete="name" maxlength="120" required /></label>
+   <label for={`${prefix}-email`}>{t.email}<input id={`${prefix}-email`} type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+  </div>
+  <label for={`${prefix}-subject`}>{t.subject}<input id={`${prefix}-subject`} type="text" name="subject" maxlength="200" required /></label>
+  <label for={`${prefix}-message`}>{t.message}<textarea id={`${prefix}-message`} name="message" rows={context==='nath-ai'?6:5} maxlength="12000" required></textarea></label>
+  <label class="contact-consent"><input type="checkbox" name="consent" value="yes" required /><span>{t.consent} <a href={`/${lang}/privacy/`}>{t.privacy} ↗</a></span></label>
+ </fieldset>
+ <p class="contact-status" data-contact-status role="status" aria-live="polite" tabindex="-1"></p>
+ <button class="btn-gold contact-submit" type="submit"><span>{t.send}</span><span aria-hidden="true">↗</span></button>
+</form>
+<script>import '../scripts/contact';</script>
+<style>
+ .contact-form{width:100%;min-width:0;font:16px/1.6 var(--sans);text-align:left}
+ fieldset{min-width:0;border:0;padding:0;margin:0;display:grid;gap:20px}
+ .contact-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+ [data-context=nath-ai] .contact-fields{grid-template-columns:1fr}
+ label{display:grid;gap:8px;font-size:16px}
+ input,textarea{width:100%;min-width:0;border:1px solid #b5a68a;background:#fff;color:#242322;padding:13px 14px;border-radius:4px;font:16px/1.5 var(--sans)}
+ textarea{resize:vertical;min-height:130px}
+ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:3px}
+ .contact-consent{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.6}
+ .contact-consent input{width:19px;height:19px;flex-shrink:0;margin-top:3px;accent-color:#9a7c49}
+ .contact-consent a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+ .contact-honeypot{display:none}
+ .contact-status{font-size:16px;line-height:1.6;margin:18px 0;overflow-wrap:anywhere}
+ .contact-status:empty{margin:0}
+ .contact-status[data-state=error]{color:#f4b6ab}
+ .contact-status[data-state=success]{color:#bce6bf}
+ .contact-submit{font-size:14px;letter-spacing:.04em;text-transform:none;margin-top:22px;min-height:48px}
+ .contact-submit:disabled{opacity:.6;cursor:wait}
+ @media(max-width:600px){.contact-fields{grid-template-columns:1fr}.contact-submit{width:100%}}
+</style>
