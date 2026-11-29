@@ -8,12 +8,12 @@
 .story-actions { display:flex; flex-direction:column; align-items:center; gap:10px; flex-shrink:0; }
 .cv-button { display:inline-flex; justify-content:center; align-items:center; gap:10px; padding:14px 20px; min-height:48px; border:1px solid #4c2c3b; background:#4c2c3b; color:#fff; font:500 15px/1.5 var(--sans); text-align:center; text-decoration:none; cursor:pointer; transition:background .2s; }
 .cv-button:hover { background:#674251; }
-.cv-format { font-size:12px; color:#635951; text-align:center; }
+.cv-format { font-size:14px; color:#635951; text-align:center; }
 .cv-button:focus-visible,.biography-index a:focus-visible,.cv-return:focus-visible { outline:2px solid #745326; outline-offset:5px; }
 .story-profile { display:grid; grid-template-columns:240px minmax(0,1fr); gap:40px; align-items:center; padding:34px 0; }
 .story .story-visual { position:static; width:100%; max-width:none; margin:0; align-self:start; }
 .story .story-visual img { display:block; width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; }
-.story .story-caption { display:block; margin-top:10px; font-size:12px; color:#635951; }
+.story .story-caption { display:block; margin-top:10px; font-size:14px; color:#635951; }
 .story .story-copy { max-width:860px; min-width:0; }
 .story .story-roots { margin:0 0 18px; font:30px/1.2 var(--serif); color:#4c2c3b; min-width:0; overflow-wrap:anywhere; }
 .story-roots em { color:#745326; font-style:normal; }
@@ -59,7 +59,7 @@
 .biography-list-pair>div { min-width:0; }
 .biography-names { list-style:none; padding:0; margin:0; }
 .biography-names li { padding:5px 0; font-size:16px; line-height:1.6; overflow-wrap:anywhere; break-inside:avoid; }
-.story .biography-content .biography-note { font-size:12px; color:#635951; margin:12px 0 0; }
+.story .biography-content .biography-note { font-size:14px; color:#635951; margin:12px 0 0; }
 .biography-content .text-link { margin-top:18px; }
 .biography-broadcasts { margin-bottom:12px; }
 .biography-awards { list-style:none; margin:0; padding:0; }
@@ -127,7 +127,7 @@
 .cv-document .story.section { max-width:1280px; padding:40px; margin:0 auto; }
 .cv-document .kicker { text-transform:uppercase; color:#745326; }
 .cv-document .text-link { display:inline-block; font-size:14px; text-underline-offset:4px; color:#745326; }
-.cv-source { max-width:1280px; margin:20px auto 30px; padding:0 28px; font-size:12px; overflow-wrap:anywhere; }
+.cv-source { max-width:1280px; margin:20px auto 30px; padding:0 28px; font-size:14px; overflow-wrap:anywhere; }
 @media(max-width:700px) { .cv-document .story.section { padding:24px; } }
 @page { size:A4; margin:14mm; }
 @media print {

@@ -1,0 +1,19 @@
+/* DIN Alternate Bold supplied by the artist, compressed for local web delivery. */
+@font-face {
+  font-family:'DIN Alternate';
+  src:url('/fonts/din-alternate-bold.woff2') format('woff2');
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+}
+
+:root {
+  --body-font:'DIN Alternate',Manrope,Arial,sans-serif;
+  --heading-sans:Manrope,Arial,sans-serif;
+}
+
+/* Keep titles, subtitles and section overlines in their existing typefaces. */
+h1,h2,h3,h4,h5,h6 { --sans:var(--heading-sans); font-family:var(--heading-sans); }
+.repertoire-tabs button { --sans:var(--heading-sans); }
+.repertoire-tab-index,.repertoire-tabs sup { font-family:var(--body-font); }
+.kicker,.eyebrow,.story-profession,.concert-spotlight-artist,#olivia-subtitle { font-family:var(--heading-sans); }

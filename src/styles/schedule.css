@@ -7,7 +7,7 @@
 .concert-spotlight p { margin:0 0 22px; font-size:16px; line-height:1.7; }
 .concert-spotlight .concert-spotlight-artist { font-size:19px; margin-bottom:14px; }
 .concert-spotlight .btn-gold { color:var(--ink); background:var(--gold); font-weight:600; }
-.booking-link { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; padding:11px 14px; background:#442332; color:#fff; font-size:13px; line-height:1.4; white-space:nowrap; }
+.booking-link { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; padding:11px 14px; background:#442332; color:#fff; font-size:14px; line-height:1.4; white-space:nowrap; }
 .booking-link svg { display:none; }
 .official-link-archive { margin-top:40px; border-top:1px solid currentColor; padding-top:20px; }
 .official-link-archive summary { cursor:pointer; font-size:16px; padding:10px 0; }
@@ -15,11 +15,11 @@
 .official-link-archive a { display:block; font-size:15px; line-height:1.6; text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
 .journal-grid > * { min-width:0; }
 .press-feature h3,.news-list h3 { overflow-wrap:anywhere; hyphens:auto; }
-@media(max-width:1450px) and (min-width:1251px) { .nav { gap:14px; padding-inline:2%; } .navlinks { gap:14px; } .navlinks a { font-size:14px; } .navright { gap:12px; } .booking-link { padding:11px 10px; font-size:12px; } }
+@media(max-width:1450px) and (min-width:1251px) { .nav { gap:14px; padding-inline:2%; } .navlinks { gap:14px; } .navlinks a { font-size:14px; } .navright { gap:12px; } .booking-link { padding:11px 10px; font-size:14px; } }
 @media(max-width:780px) {
  .concert-spotlight { grid-template-columns:1fr; gap:26px; padding:24px; margin-bottom:32px; }
  .concert-spotlight-art { width:100%; }
- .concert-spotlight p { font-size:15px; }
+ .concert-spotlight p { font-size:16px; }
  .nav,.nav.scrolled { gap:10px; padding-inline:16px; }
  .navright { gap:6px; }
  .nav .official-brand img,.nav.scrolled .official-brand img { width:108px; }
