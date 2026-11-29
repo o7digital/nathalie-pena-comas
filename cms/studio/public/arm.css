@@ -17,7 +17,8 @@
 .arm-facet summary span { color:#2458b0;font-weight:600; }
 .arm-facet-menu { padding:0 12px 12px; }
 .arm-facet input[type=search],.arm-facet [data-facet-custom] { width:100%;min-width:0;padding:9px;border:1px solid #d0dbef;border-radius:5px; }
-.arm-facet-options { max-height:190px;overflow:auto;margin:10px 0; }
+.arm-facet-options { max-height:190px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;margin:10px 0;padding-right:4px; }
+.arm-facet-empty { color:#65758c;font-size:13px;line-height:1.6;margin:10px 0; }
 .arm-facet-options label,.olivia-recipients label,.olivia-check { display:flex!important;flex-direction:row!important;align-items:start;gap:8px;font-size:14px;padding:5px 0;cursor:pointer; }
 .arm-facet-options label[hidden] { display:none!important; }
 .arm-facet-options input[type=checkbox],.olivia-composer input[type=checkbox] { width:17px!important;height:17px;min-height:0;margin:2px 0 0;flex-shrink:0;accent-color:#2458b0; }

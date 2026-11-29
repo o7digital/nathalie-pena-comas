@@ -38,6 +38,17 @@ try{
   return route.fulfill({status:Object.hasOwn(payload,path)?200:404,json:payload[path]||{error:'Unexpected API'}});
  });
  await page.goto(origin+'/#arm');await page.getByRole('heading',{name:'Tu red. Tu próximo escenario.'}).waitFor();
+ // Fresh imports must expose the preset lists before any profile is classified.
+ const countries=page.locator('[data-mode=filter][data-facet=countries]');
+ await countries.locator('summary').click();assert(await countries.locator('[data-facet-value]').count()>60);
+ assert(await countries.locator('.arm-facet-options').evaluate(el=>el.scrollHeight>el.clientHeight));
+ await countries.locator('.arm-facet-options').evaluate(el=>el.scrollTop=el.scrollHeight);assert(await countries.locator('.arm-facet-options').evaluate(el=>el.scrollTop>0));
+ await countries.locator('[data-facet-search]').fill('japon');assert.equal(await countries.locator('.arm-facet-options label:visible').count(),1);
+ await countries.locator('[data-facet-search]').fill('no existe esta opción');assert(await countries.locator('[data-facet-empty]').isVisible());
+ await countries.locator('[data-facet-search]').fill('');assert(await countries.locator('[data-facet-empty]').isHidden());assert(await countries.locator('.arm-facet-options label:visible').count()>60);await countries.locator('summary').click();
+ const music=page.locator('[data-mode=filter][data-facet=musicGenres]');await music.locator('summary').click();await music.locator('input[value="Música sacra"]').check();
+ await page.locator('#arm-results .arm-empty h2').getByText('No hay contactos con estos filtros.',{exact:true}).waitFor();
+ await page.locator('[data-filter-remove=musicGenres]').click();
  assert.equal(await page.locator('#arm-results tbody tr').count(),25);await page.getByRole('button',{name:'Siguiente →',exact:true}).click();assert.equal(await page.locator('#arm-results tbody tr').count(),3);
  await page.locator('#arm-search').fill('test theatre');await page.locator('[name=arm-type]').selectOption('Festival');assert.equal(await page.locator('#arm-results tbody tr').count(),1);
  await page.getByRole('button',{name:'Abrir ficha de Test Programmer',exact:true}).click();await page.getByRole('button',{name:'Editar ficha ↗',exact:true}).click();
@@ -67,6 +78,9 @@ try{
  await page.setViewportSize({width:1440,height:1000});await page.getByRole('button',{name:'← Volver a la base de contactos',exact:true}).click();await page.locator('#arm-search').fill('');await page.locator('[name=arm-type]').selectOption('');await page.screenshot({path:'test-results/arm-database-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:'test-results/arm-list-mobile.png',fullPage:true});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const mobileCountries=page.locator('[data-mode=filter][data-facet=countries]');await mobileCountries.locator('summary').click();
+ assert(await mobileCountries.locator('[data-facet-value]').count()>60);assert(await mobileCountries.locator('.arm-facet-options').evaluate(el=>el.scrollHeight>el.clientHeight));
+ await page.screenshot({path:'test-results/arm-filter-options-mobile.png',fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.getByRole('button',{name:'Importar CSV',exact:true}).click();
  await page.evaluate(()=>{const read=File.prototype.text;File.prototype.text=async function(){const text=await read.call(this);if(this.name==='slow.csv')await new Promise(resolve=>setTimeout(resolve,250));return text;};});
  await page.locator('#arm-csv-file').setInputFiles({name:'slow.csv',mimeType:'text/csv',buffer:Buffer.from('name\nSlow contact')});await page.keyboard.press('Escape');await page.waitForTimeout(300);

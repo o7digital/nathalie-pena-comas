@@ -3,6 +3,28 @@ import assert from 'node:assert/strict';
 import {matchesFacets,validateClassifications,facetValues} from './public/contact-classification.js';
 import {validateContact,parseContactsCsv,contactsCsv} from './public/arm-data.js';
 import {createArm} from './arm.mjs';
+import {classificationFilters} from './public/arm-classification.js';
+import {parseFragment} from 'parse5';
+
+const nodes=node=>[node,...(node.childNodes||[]).flatMap(nodes)];
+const attr=(node,name)=>node.attrs?.find(a=>a.name===name)?.value;
+test('filter dropdowns offer preset choices even with an empty or unclassified contact base',()=>{
+ for(const rows of [[],[{id:'unclassified',name:'Only a name'}]]){
+  const elements=nodes(parseFragment(classificationFilters(rows,{}))),pickers=elements.filter(n=>n.tagName==='details');
+  assert.equal(pickers.length,12);
+  for(const picker of pickers)assert(nodes(picker).some(n=>attr(n,'data-facet-value')!==undefined),'Every filter needs a list before typing.');
+  const country=pickers.find(n=>attr(n,'data-facet')==='countries');assert(nodes(country).filter(n=>n.tagName==='input'&&attr(n,'type')==='checkbox').length>60);
+  assert(elements.some(n=>attr(n,'value')==='Japón'));assert(elements.some(n=>attr(n,'value')==='Director/a de teatro'));assert(elements.some(n=>attr(n,'value')==='Música sacra'));assert(elements.some(n=>attr(n,'value')==='female'));
+  assert(!elements.some(n=>attr(n,'checked')!==undefined),'Offering a preset must not activate a filter.');
+ }
+});
+test('filter dropdowns retain existing custom and selected choices alongside presets',()=>{
+ const elements=nodes(parseFragment(classificationFilters([{relationshipTypes:['Festival'],groups:['Mi grupo'],roles:['Patrocinador especial']}],{groups:['Mi grupo'],campaignTags:['Mi campaña guardada']})));
+ const types=elements.find(n=>n.tagName==='details'&&attr(n,'data-facet')==='relationshipTypes');
+ assert.equal(nodes(types).filter(n=>n.tagName==='input'&&attr(n,'value')==='Festival').length,1);
+ for(const value of ['Mi grupo','Mi campaña guardada'])assert(elements.some(n=>n.tagName==='input'&&attr(n,'value')===value&&attr(n,'checked')!==undefined));
+ assert(elements.some(n=>n.tagName==='input'&&attr(n,'value')==='Patrocinador especial'));
+});
 
 test('facets combine OR choices within a field and AND across country, language, role and gender',()=>{
  const row={countries:['Japón','Austria'],languages:['Japonés','Español'],roles:['Director/a de teatro','Agente / Representante'],musicGenres:['Ópera'],gender:'female'};
