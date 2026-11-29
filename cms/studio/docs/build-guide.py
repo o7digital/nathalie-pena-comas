@@ -33,11 +33,11 @@ class Cover(Flowable):
         c.setFillColor(GOLD);c.setFont('Helvetica-Bold',10);c.drawString(35,635,'NATHALIE PEÑA-COMAS · ARTIST STUDIO')
         c.setFillColor(colors.white);c.setFont('Helvetica-Bold',37);c.drawString(34,538,'Tu Studio,');c.drawString(34,493,'paso a paso.')
         c.setFont('Helvetica',19);c.drawString(35,442,'Guía de uso completa en español')
-        for y,text in zip([387,362,337,312],['Textos, fotografías, vídeos y agenda','Acceso SEO con contraseña de superusuario','Contactos, propuestas, tareas, correos y redes','Informes, suscripción y recorridos interactivos']):
+        for y,text in zip([387,362,337,312],['Textos, fotografías, vídeos y agenda','Textos editables en verde y ajustes de superusuario SEO','Contactos, propuestas, tareas, correos y redes','Informes, suscripción y recorridos interactivos']):
             c.setFont('Helvetica',12);c.drawString(35,y,text)
         c.setStrokeColor(GOLD);c.setLineWidth(1);c.line(35,239,480,239)
         c.setFont('Helvetica-Bold',12);c.drawString(35,207,'Manual ilustrado con capturas reales de la interfaz')
-        c.setFont('Helvetica',10);c.drawString(35,173,'Versión del 28 de noviembre de 2026')
+        c.setFont('Helvetica',10);c.drawString(35,173,'Versión actualizada · 28 de noviembre de 2026')
         c.drawString(35,148,'Las pantallas pueden evolucionar. Conserva esta guía como referencia.')
         c.setFillColor(GOLD);c.setFont('Helvetica-Bold',11);c.drawString(35,83,'ABRIR NATHALIE STUDIO')
         c.setFillColor(colors.white);c.setFont('Helvetica',10);c.drawString(35,62,'studio-dev-4236.up.railway.app')

@@ -17,6 +17,7 @@ async function setup(t, overrides = {}) {
   calls.push({path:req.url,method:req.method,authorization:req.headers.authorization,body});
   res.setHeader('Content-Type','application/json');
   if(req.url==='/auth/login')return res.end(JSON.stringify({data:{access_token:'private-access',refresh_token:'private-refresh',expires:900000}}));
+  if(req.url==='/studio-account-password'&&req.method==='POST'){res.statusCode=204;return res.end();}
   if(req.url.startsWith('/users/me')&&overrides.cmsLimitedProfile)return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner'}}));
   if(req.url.startsWith('/users/me'))return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner',email:overrides.cmsEmail || 'owner@example.test',first_name:overrides.cmsFirstName||'Owner',last_name:overrides.cmsLastName||''}}));
   if(req.url==='/permissions/me')return res.end(JSON.stringify({data:Object.fromEntries(['gallery','albums','videos','concerts','site_images','site_texts','studio_reporting'].map(collection=>[collection,{read:{access:overrides.reportingReadDenied&&collection==='studio_reporting'?'none':'full',fields:['*']},create:{access:overrides.readOnly?'none':'full',fields:['*']},update:{access:overrides.readOnly?'none':'full',fields:['*']}}]))}));
@@ -119,6 +120,18 @@ test('cross-origin mutations are rejected before the CMS is changed',async t=>{
  const {request,login,calls}=await setup(t);const {cookie}=await login();
  const response=await request('/api/content/gallery/photo-1',{method:'PATCH',headers:{Cookie:cookie,Origin:'https://unrelated.example','Content-Type':'application/json'},body:JSON.stringify({title:'Must not save'})});
  assert.equal(response.status,403);assert(!calls.some(call=>call.method==='PATCH'));
+});
+test('password change routes require the artist session, email proof and same-origin requests',async t=>{
+ const codes=[];const {request,login,origin,calls}=await setup(t,{artistUserId:'owner',artistEmail:'owner@example.test',accountUpdateToken:'scoped-account-update',sendAccountCode:async(email,code)=>codes.push({email,code})});
+ assert.equal((await request('/api/account')).status,401);
+ let {cookie}=await login();const headers=()=>({Cookie:cookie,Origin:origin,'Content-Type':'application/json'});
+ assert.equal((await(await request('/api/account',{headers:headers()})).json()).available,true);
+ assert.equal((await request('/api/account/password/request',{method:'POST',headers:{...headers(),Origin:'https://foreign.test'},body:JSON.stringify({currentPassword:'private-password'})})).status,403);
+ const begin=await request('/api/account/password/request',{method:'POST',headers:headers(),body:JSON.stringify({currentPassword:'private-password'})});assert.equal(begin.status,200);cookie=begin.headers.get('set-cookie').split(';')[0];
+ assert.equal(codes.length,1);assert.equal(codes[0].email,'owner@example.test');
+ const complete=await request('/api/account/password/complete',{method:'POST',headers:headers(),body:JSON.stringify({code:codes[0].code,newPassword:'a-new-personal-password'})});
+ assert.equal(complete.status,200);assert.match(complete.headers.get('set-cookie'),/Max-Age=0/);
+ assert(calls.some(call=>call.path==='/studio-account-password'&&call.authorization==='Bearer scoped-account-update'&&JSON.parse(call.body).password==='a-new-personal-password'));
 });
 
 test('concert reservation fields stay editable with validated availability and safe HTTPS links',async t=>{

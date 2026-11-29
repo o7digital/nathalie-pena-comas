@@ -1,7 +1,7 @@
 {
   "title": "Guía de uso de Nathalie Studio",
   "language": "es",
-  "version": "2026-11-28",
+  "version": "2026-11-28.3",
   "introduction": [
     "Este manual está pensado para Nathalie Peña-Comas y su equipo autorizado. Explica los espacios visibles del backend, desde la edición del sitio hasta las relaciones profesionales y los informes.",
     "Las capturas se obtuvieron de la interfaz real en desarrollo con acceso autorizado, sin guardar fichas, publicar contenidos, conectar redes ni enviar mensajes. Los formularios de contacto y correo se muestran sin datos personales.",
@@ -20,7 +20,8 @@
         "Si no puedes entrar, comprueba las mayúsculas y el teclado. Solicita ayuda si el problema continúa; no pruebes repetidamente contraseñas distintas."
       ],
       "tips": [
-        "La contraseña de entrada y la contraseña de superusuario SEO son distintas. La clave SEO se solicita únicamente al desbloquear la edición roja."
+        "La contraseña de entrada y la clave de superusuario SEO son distintas. La clave SEO se reserva a los ajustes SEO y los bloqueos explícitos; no hace falta para editar títulos, párrafos o listas.",
+        "En tu primer acceso con la contraseña provisional, abre Mi cuenta para elegir tu contraseña personal. La confirmación por correo se utiliza solo para este cambio, no en cada conexión."
       ],
       "screens": [
         {
@@ -30,6 +31,25 @@
       ]
     },
     {
+      "id": "cuenta-seguridad",
+      "title": "Mi cuenta: elegir o cambiar tu contraseña personal",
+      "intro": "Utiliza tu contraseña provisional para entrar. Desde Mi cuenta puedes elegir tu propia contraseña y confirmar el cambio con un código recibido por correo.",
+      "steps": [
+        "Abre Mi cuenta en el menú del Studio. Comprueba la dirección que aparece como correo de verificación.",
+        "Introduce tu contraseña actual o provisional y pulsa Enviarme el código de verificación.",
+        "Abre el mensaje de Nathalie Studio enviado por no-reply@o7digitalgroup.com. Copia el código de seis dígitos y vuelve al mismo navegador donde lo solicitaste.",
+        "Introduce el código y escribe tu nueva contraseña dos veces. Utiliza al menos 12 caracteres; puedes guardar una contraseña fuerte con el gestor de tu navegador.",
+        "Pulsa Guardar mi contraseña personal. El Studio cierra esa sesión; entra de nuevo con el usuario nathalie y tu nueva contraseña.",
+        "En futuros cambios de contraseña, repite esta verificación. La conexión habitual al Studio no solicita un código cada vez."
+      ],
+      "tips": [
+        "El código caduca en diez minutos, solo se puede usar una vez y admite un número limitado de intentos. Solicitar un código nuevo invalida el anterior. Nunca compartas el código ni tu contraseña.",
+        "El correo de verificación no incluye tu contraseña. Si no recibes el mensaje, revisa la carpeta de correo no deseado y comprueba que estás mirando la dirección indicada en Mi cuenta.",
+        "Si Mi cuenta indica que la verificación sigue pendiente de activación, contacta con Olivier. Tu contraseña actual continúa siendo válida; no se realiza ningún cambio sin verificar el código."
+      ],
+      "screens": []
+    },
+    {
       "id": "menu",
       "title": "Orientarte en el menú",
       "intro": "Las primeras secciones siguen el orden del sitio. Los espacios de gestión están en la parte inferior del menú.",
@@ -37,7 +57,8 @@
         "Resumen muestra los accesos principales. Inicio, Agenda, La artista, Trayectoria, Discografía, Repertorio clásico, Contemporáneo, Vídeos, Prensa y noticias, Spirituosi, Galería, Newsletter, Contacto, Idiomas y ajustes y Privacidad corresponden a los contenidos del sitio.",
         "SEO · Secciones reúne las reglas de cada sección. Relaciones · ARM contiene contactos, propuestas y tareas. O7 Pulse Social reúne la gestión de publicaciones.",
         "Analytics & Reporting muestra los informes disponibles; Mi suscripción muestra el servicio y su periodo incluido.",
-        "Guía de uso abre la ayuda y los recorridos. En móvil, abre el menú con el botón de la esquina superior izquierda."
+        "Guía de uso abre la ayuda y los recorridos. En móvil, abre el menú con el botón de la esquina superior izquierda.",
+        "Mi cuenta permite elegir o cambiar tu contraseña personal con confirmación por correo."
       ],
       "tips": [],
       "screens": [
@@ -71,16 +92,16 @@
     {
       "id": "visual",
       "title": "Editar las secciones en la vista visual",
-      "intro": "La vista visual muestra la página con su diseño y te permite seleccionar los textos o fotografías que quieres cambiar.",
+      "intro": "Edita directamente sobre el diseño real del sitio. Los títulos, párrafos, nombres, enlaces de texto y listas aparecen en verde; las fotografías y vídeos se identifican en azul.",
       "steps": [
-        "Abre una sección, por ejemplo La artista. En el editor visual, elige ordenador, tableta o móvil para revisar el encuadre.",
-        "Pulsa un texto editable para escribir directamente o utilizar el inspector. Los campos verdes están disponibles para la edición habitual.",
-        "Las fotografías y vídeos se identifican en azul. Una selección de archivo todavía necesita guardarse para aplicarse a la ficha.",
-        "Los campos rojos requieren la contraseña SEO. Una sección Fijada también necesita que modifiques su bloqueo en las reglas SEO.",
-        "Utiliza Vista previa para leer sin editar. Revisa los cambios y guarda cuando estén listos."
+        "Abre una sección del menú y selecciona Editar página. Las zonas verdes indican dónde puedes escribir.",
+        "Haz clic en cualquier texto verde para editarlo directamente o utilizar el inspector de la derecha. También puedes desplazarte por la página y editar textos de otras secciones sin cambiar de menú.",
+        "Comprueba el contador de cambios pendientes. Guardar y traducir conserva juntos los textos modificados en la página y prepara sus diez traducciones.",
+        "Utiliza Ordenador, Tableta o Móvil para revisar el diseño. Vista previa oculta las marcas de edición y permite comprobar la presentación.",
+        "Los ajustes SEO se encuentran debajo del editor. Únicamente una sección fijada de forma explícita necesita desbloquearse allí antes de modificar su contenido."
       ],
       "tips": [
-        "Si cambias de sección, el Studio conserva los borradores en la sesión de edición. Guarda antes de cerrar la pestaña o salir."
+        "Los borradores se conservan al navegar por las secciones. Guarda antes de recargar, cerrar la pestaña o salir de tu cuenta. La tipografía del sitio se mantiene al editar."
       ],
       "screens": [
         {
@@ -90,12 +111,54 @@
       ]
     },
     {
+      "id": "repertorio-editable",
+      "title": "Editar compositores, personajes y obras del repertorio",
+      "intro": "El repertorio clásico está conectado al editor. Puedes cambiar los nombres de compositores, personajes y obras directamente en sus zonas verdes.",
+      "steps": [
+        "Abre Repertorio clásico y selecciona Editar página. Desplázate hasta la tabla de ópera o concierto.",
+        "Haz clic en el compositor, personaje u obra que quieras corregir. El inspector muestra el campo seleccionado y su sección.",
+        "Escribe la corrección. Revisa los acentos, los nombres propios y los títulos oficiales de las obras.",
+        "Pulsa Guardar y traducir y espera la confirmación. Los textos corregidos siguen visibles después de navegar a otra sección.",
+        "Abre Vista previa para comprobar la presentación sin las marcas verdes. Actualiza después la vista previa del sitio cuando hayas terminado tus cambios."
+      ],
+      "tips": [
+        "Si el mismo nombre aparece en varios lugares vinculados al mismo texto, la corrección se refleja en esas apariciones. Comprueba el resultado antes de actualizar el sitio."
+      ],
+      "screens": [
+        {
+          "file": "33-repertorio.png",
+          "caption": "Compositores, personajes y obras editables en verde, con el inspector a la derecha."
+        }
+      ]
+    },
+    {
+      "id": "biografia-editable",
+      "title": "Editar las listas de la biografía",
+      "intro": "Las listas de países, papeles, festivales, salas, orquestas, directores, artistas y formación también son editables.",
+      "steps": [
+        "Abre La artista y selecciona Editar página.",
+        "Haz clic en la lista verde que quieras cambiar. Puedes utilizar el inspector para leer y corregir una lista larga con más comodidad.",
+        "Escribe la lista completa que quieras conservar, incluyendo nombres y puntuación. Revisa el original español.",
+        "Pulsa Guardar y traducir. Puedes guardar este cambio junto con textos editados en otras secciones de la misma página.",
+        "Consulta las traducciones desde Campos de texto, idiomas y traducciones para revisar los nombres propios."
+      ],
+      "tips": [
+        "Una corrección en el editor se guarda primero en el Studio. La página de revisión se actualiza con Actualizar vista previa; el dominio oficial conserva su última versión publicada hasta la publicación correspondiente."
+      ],
+      "screens": [
+        {
+          "file": "34-biografia.png",
+          "caption": "Una lista de la biografía seleccionada en el editor y en su inspector."
+        }
+      ]
+    },
+    {
       "id": "textos",
       "title": "Escribir en español y traducir",
       "intro": "El original editable es el español. El Studio prepara las diez versiones adicionales al guardar una modificación cuando la traducción está disponible.",
       "steps": [
         "Abre Campos de texto, idiomas y traducciones para consultar los formularios de la sección.",
-        "Edita los campos verdes. Comprueba nombres, títulos de obras, fechas, correos y enlaces antes de guardar.",
+        "Edita cualquier campo verde, incluidos títulos, párrafos, compositores, personajes, obras y listas. Comprueba nombres propios, fechas, correos y enlaces antes de guardar.",
         "Pulsa Guardar y traducir y espera al mensaje de confirmación. Traducir a 10 idiomas vuelve a preparar las traducciones del texto visible.",
         "Revisa las versiones inglesa, alemana, francesa, italiana, sueca, húngara, croata, rusa, china tradicional y japonesa. Los enlaces de idioma abren sus páginas.",
         "Si una traducción falla, conserva los textos abiertos y vuelve a intentarlo. No actualices la vista previa hasta resolver el aviso."
@@ -275,17 +338,17 @@
     },
     {
       "id": "seo-acceso",
-      "title": "Desbloquear los campos rojos con la clave SEO",
-      "intro": "La edición de títulos, expresiones protegidas y reglas SEO requiere la contraseña de superusuario SEO, distinta de tu contraseña de entrada.",
+      "title": "Acceder a los ajustes con la clave de superusuario SEO",
+      "intro": "Tu usuario habitual sigue siendo nathalie. La clave SEO es una segunda contraseña para gestionar reglas y bloqueos, no otro usuario de entrada. Los textos del sitio se editan en verde sin esta clave.",
       "steps": [
-        "Pulsa Introducir contraseña SEO en el aviso de la sección.",
-        "Escribe tu clave SEO y pulsa Desbloquear campos rojos. Si la contraseña es incorrecta, el contenido no se desbloquea.",
-        "El acceso se activa durante 15 minutos en esa sesión. El aviso muestra la hora de finalización.",
-        "Edita los campos que necesites y guarda tus cambios. Las palabras protegidas siguen comprobándose al guardar.",
-        "Pulsa Volver a proteger cuando termines. Si el tiempo caduca, los campos rojos se protegen otra vez y los borradores pendientes se conservan."
+        "Abre SEO · Secciones y pulsa Introducir contraseña SEO. También puedes abrir el panel SEO situado debajo del editor de una sección.",
+        "Introduce la clave de superusuario SEO y pulsa Desbloquear campos rojos. El campo de contraseña se vacía después de usarlo.",
+        "El acceso se activa durante 15 minutos en esa sesión. El aviso muestra su hora de finalización.",
+        "Modifica las reglas de palabras clave o desbloquea una sección fijada si lo necesitas. Las palabras protegidas siguen comprobándose al guardar los textos.",
+        "Al terminar, pulsa Volver a proteger. Esto protege los ajustes SEO; los títulos y textos ordinarios siguen siendo editables."
       ],
       "tips": [
-        "La clave no está incluida en este manual. Solicítala a Olivier y consérvala de forma privada. Tras varios intentos incorrectos debes esperar antes de volver a probar."
+        "Las contraseñas se entregan aparte y no aparecen en el PDF. Conserva la clave SEO de forma privada. Tras varios intentos incorrectos debes esperar antes de volver a probar."
       ],
       "screens": [
         {
@@ -593,7 +656,7 @@
         "Revisa títulos, nombres propios, fechas, salas, ciudades, créditos y enlaces.",
         "Comprueba que las fotos y los vídeos correctos están en las fichas correctas.",
         "Confirma qué fichas deben estar en Publicado y cuáles deben seguir en Borrador o Archivado.",
-        "Resuelve los avisos SEO y vuelve a proteger los campos rojos cuando termines.",
+        "Resuelve los avisos SEO y vuelve a proteger sus ajustes si activaste el acceso de superusuario.",
         "Actualiza la vista previa, espera a que finalice y revisa ordenador, móvil y al menos una traducción.",
         "Después solicita al equipo la publicación en https://www.nathaliepenacomas.net."
       ],
@@ -609,7 +672,7 @@
       "steps": [
         "Foto rechazada: comprueba formato y tamaño. Una extensión cambiada no convierte un HEIC en JPG. Selecciona un archivo que no esté vacío.",
         "La foto aparece en el editor pero no en el sitio: guarda la ficha, revisa Publicado, actualiza la preview y espera. El dominio oficial requiere su publicación posterior.",
-        "Campo rojo bloqueado: activa la contraseña SEO. Si la sección está Fijada, revisa su bloqueo en las reglas. Si falta una expresión protegida, consérvala o ajusta su lista.",
+        "No veo zonas verdes: selecciona Editar página, no Vista previa. Si habías abierto el Studio antes de su actualización, guarda y recarga una vez. Solo una sección fijada explícitamente necesita desbloquearse en sus reglas SEO. Si falta una expresión protegida, consérvala o revisa su lista.",
         "Traducción o guardado fallidos: conserva el formulario abierto, lee el aviso y vuelve a intentarlo. No cierres una carga que sigue en curso.",
         "Correo o publicación con resultado incierto: comprueba el servicio de destino antes de repetir el envío.",
         "Para pedir ayuda, indica sección, acción, texto exacto del error, navegador y tipo/tamaño de archivo. Puedes adjuntar una captura que no muestre contraseñas ni datos privados de contactos."

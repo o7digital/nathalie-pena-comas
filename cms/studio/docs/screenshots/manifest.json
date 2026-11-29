@@ -27,6 +27,16 @@
       "screen": ".studio-text-fields"
     },
     {
+      "id": "33-repertorio",
+      "file": "33-repertorio.png",
+      "screen": ".visual-editor"
+    },
+    {
+      "id": "34-biografia",
+      "file": "34-biografia.png",
+      "screen": ".visual-editor"
+    },
+    {
       "id": "06-clave-seo",
       "file": "06-clave-seo.png",
       "screen": "#seo-unlock"

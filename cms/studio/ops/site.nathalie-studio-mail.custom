@@ -1,0 +1,11 @@
+# Nathalie password verification only; its dedicated bearer token is checked upstream.
+location = /nathalie-studio-mail {
+    if ($scheme != https) { return 403; }
+    client_max_body_size 1k;
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $nathalie_mail http://nathalie-studio-mail:8080;
+    proxy_pass $nathalie_mail;
+    proxy_set_header Authorization $http_authorization;
+    proxy_read_timeout 25s;
+    add_header Cache-Control "no-store" always;
+}

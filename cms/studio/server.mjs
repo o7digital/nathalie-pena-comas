@@ -19,6 +19,8 @@ import {createSiteMedia,SiteMediaError} from './site-media.mjs';
 import {videoFileId,videoSourceType} from './public/video-data.js';
 import {validatePhotoFile,matchesPhotoSignature} from './public/photo-data.js';
 import {createSeoAccess,SeoAccessError} from './seo-access.mjs';
+import {createAccountSecurity,AccountSecurityError} from './account-security.mjs';
+import {createAccountMailer} from './account-mail.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fields = {
@@ -46,6 +48,9 @@ export function createStudioServer(options = {}) {
   artistEmail: process.env.STUDIO_ARTIST_EMAIL,
   artistUserId: process.env.STUDIO_ARTIST_USER_ID,
   seoPasswordHash: process.env.STUDIO_SEO_PASSWORD_HASH,
+  accountMailUrl:process.env.STUDIO_ACCOUNT_MAIL_URL,
+  accountMailToken:process.env.STUDIO_ACCOUNT_MAIL_TOKEN,
+  accountUpdateToken:process.env.STUDIO_ACCOUNT_UPDATE_TOKEN,
   serviceEmail: process.env.ARM_SERVICE_EMAIL,
   servicePassword: process.env.ARM_SERVICE_PASSWORD,
   includedUntil: process.env.STUDIO_INCLUDED_UNTIL,
@@ -105,6 +110,12 @@ export function createStudioServer(options = {}) {
  // Limited Directus editor roles may expose only the verified user ID on /users/me.
  // The artist email and display name are bound server-side to that exact account.
  const artistProfile = profile => Boolean(config.artistEmail && config.artistUserId && profile?.id===config.artistUserId && (!profile.email || profile.email.toLowerCase()===config.artistEmail.toLowerCase()));
+ const accountMailer=config.sendAccountCode||createAccountMailer({url:config.accountMailUrl,token:config.accountMailToken,email:config.artistEmail});
+ const accountSecurity=createAccountSecurity({secret:config.secret,
+  identity:async s=>{if(s.mode!=='cms')return null;const profile=(await upstream(config.cms,'/users/me?fields=id,email',s.access)).data;return artistProfile(profile)?{userId:profile.id,email:config.artistEmail}:null;},
+  request:(path,method,data,token)=>upstream(config.cms,path,token,method,data),
+  sendCode:accountMailer,
+  updatePassword:config.accountUpdateToken?async(id,password)=>{if(id!==config.artistUserId)throw new AccountSecurityError(403,'Cuenta no autorizada.');await upstream(config.cms,'/studio-account-password',config.accountUpdateToken,'POST',{password,requestId:randomUUID()});}:null});
  const canDelegate = profile => armReady() && Boolean(config.serviceEmail && config.servicePassword) && Boolean(
   config.adminEmail && profile?.email?.toLowerCase()===config.adminEmail.toLowerCase() ||
   artistProfile(profile)
@@ -289,6 +300,14 @@ export function createStudioServer(options = {}) {
     s.sessionId=randomUUID();s.until=Date.now()+7*86400000; setSession(res,s); attempts.delete(key); return send(res,{ok:true});
    }
    const s=await authenticated(req,res);
+   if(path==='/api/account'&&req.method==='GET')return send(res,await accountSecurity.status(s));
+   if(path==='/api/account/password/request'&&req.method==='POST'){
+    const result=await accountSecurity.begin(s,await jsonBody(req,2048));setSession(res,s);return send(res,result);
+   }
+   if(path==='/api/account/password/complete'&&req.method==='POST'){
+    let result;try{result=await accountSecurity.complete(s,await jsonBody(req,8192));}catch(error){setSession(res,s);throw error;}
+    seoAccess.lock(s);if(s.refresh)await upstream(config.cms,'/auth/logout',null,'POST',{refresh_token:s.refresh}).catch(()=>{});setSession(res,null);return send(res,result);
+   }
    if(path==='/api/guide.pdf'&&req.method==='GET'){
     const pdf=await readFile(resolve(here,'docs/Guia-Nathalie-Studio-ES.pdf'));
     res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':'inline; filename="Guia-Nathalie-Studio-ES.pdf"','Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow'});return res.end(pdf);
@@ -306,7 +325,7 @@ export function createStudioServer(options = {}) {
    }
    if(path==='/api/session' && req.method==='GET') {
     const profile=s.mode!=='arm'?await upstream(config.cms,'/users/me?fields=id,email',s.access):null;
-    return send(res,{email:s.email,name:s.name,armConnected:Boolean(s.crmToken || canDelegate(profile?.data)),armReady:armReady(),reportingOwner:Boolean(config.adminEmail && profile?.data?.email?.toLowerCase()===config.adminEmail.toLowerCase()),seoAccess:await seoAccessStatus(s)});
+    return send(res,{email:s.email,name:s.name,armConnected:Boolean(s.crmToken || canDelegate(profile?.data)),armReady:armReady(),reportingOwner:Boolean(config.adminEmail && profile?.data?.email?.toLowerCase()===config.adminEmail.toLowerCase()),account:{available:artistProfile(profile?.data)},seoAccess:await seoAccessStatus(s)});
    }
    if(path==='/api/site-map' && req.method==='GET')return send(res,siteMap);
    if(path==='/api/preview'&&req.method==='GET'){
@@ -572,7 +591,7 @@ export function createStudioServer(options = {}) {
   }
   if(path==='/social-callback.html')res.setHeader('Referrer-Policy','no-referrer');
   if(req.method!=='GET' && req.method!=='HEAD') throw new ApiError(405,'Método no permitido.');
-  const staticFiles={'/seo-access.js':'seo-access.js','/guide-tour.js':'guide-tour.js','/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
+  const staticFiles={'/account.js':'account.js','/seo-access.js':'seo-access.js','/guide-tour.js':'guide-tour.js','/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
   const font=path.match(/^\/fonts\/([\w.-]+\.(?:ttf|txt))$/);
   const armAsset=['/arm.js','/arm-data.js','/arm.css','/contact-classification.js','/arm-classification.js','/olivia-mail.js'].includes(path)?path.slice(1):null;
   const relative=armAsset || (path==='/calendar.js'?'calendar.js':staticFiles[path]) || (font?'fonts/'+font[1]:null);
@@ -584,11 +603,11 @@ export function createStudioServer(options = {}) {
    else throw error;
   }
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain'};
-  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||['index.html','app.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
+  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||['index.html','app.js','account.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
  }
  const server=http.createServer((req,res)=>serve(req,res).catch(error=>{
   if(res.headersSent){res.end();return;}
-  const status=error instanceof SeoAccessError || error instanceof ApiError || error instanceof ReportingError || error instanceof SocialMediaError || error instanceof SiteMediaError || error instanceof ArmError || error instanceof SeoError?error.status:500;
+  const status=error instanceof AccountSecurityError || error instanceof SeoAccessError || error instanceof ApiError || error instanceof ReportingError || error instanceof SocialMediaError || error instanceof SiteMediaError || error instanceof ArmError || error instanceof SeoError?error.status:500;
   send(res,{error:status===500?'No se pudo completar la solicitud. Inténtalo de nuevo.':error.message,...(error instanceof ArmError&&error.savedContactId?{savedContactId:error.savedContactId}:{})},status);
  }));
  server.requestTimeout=15*60*1000;return server;
