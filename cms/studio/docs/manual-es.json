@@ -1,7 +1,7 @@
 {
   "title": "Guía de uso de Nathalie Studio",
   "language": "es",
-  "version": "2026-11-28.3",
+  "version": "2026-11-29.1",
   "introduction": [
     "Este manual está pensado para Nathalie Peña-Comas y su equipo autorizado. Explica los espacios visibles del backend, desde la edición del sitio hasta las relaciones profesionales y los informes.",
     "Las capturas se obtuvieron de la interfaz real en desarrollo con acceso autorizado, sin guardar fichas, publicar contenidos, conectar redes ni enviar mensajes. Los formularios de contacto y correo se muestran sin datos personales.",
@@ -47,7 +47,12 @@
         "El correo de verificación no incluye tu contraseña. Si no recibes el mensaje, revisa la carpeta de correo no deseado y comprueba que estás mirando la dirección indicada en Mi cuenta.",
         "Si Mi cuenta indica que la verificación sigue pendiente de activación, contacta con Olivier. Tu contraseña actual continúa siendo válida; no se realiza ningún cambio sin verificar el código."
       ],
-      "screens": []
+      "screens": [
+        {
+          "file": "35-mi-cuenta.png",
+          "caption": "Mi cuenta: correo de verificación y solicitud de cambio. La captura no muestra contraseñas ni solicita un código."
+        }
+      ]
     },
     {
       "id": "menu",
@@ -401,6 +406,35 @@
       ]
     },
     {
+      "id": "formularios-web",
+      "title": "Recibir solicitudes desde Contacto y Nath AI",
+      "intro": "El sitio incluye un formulario de Contacto y otro dentro de Nath AI. Ambos permiten que un visitante envíe una solicitud al equipo de Nathalie sin mostrar direcciones de representación en el pie de página.",
+      "steps": [
+        "En el Studio, abre Contacto para editar el título, la presentación y los textos del formulario. Guarda y traduce, y actualiza la vista previa para revisar el resultado.",
+        "El visitante completa su nombre, correo, asunto y mensaje, acepta el uso de sus datos para responder a la solicitud y pulsa Enviar mensaje.",
+        "Desde Nath AI, el botón Escribir al equipo de Nathalie abre el formulario dentro de la asistente. Las últimas intervenciones aparecen en el mensaje y se pueden revisar, modificar o eliminar antes del envío.",
+        "Los mensajes habituales del chat no envían correos automáticamente. Se necesita completar el formulario y confirmar el envío.",
+        "El formulario muestra una confirmación cuando el servicio acepta la solicitud. Si no puede confirmar el envío, conserva los campos para que el visitante pueda volver a intentarlo.",
+        "Formspree entrega las solicitudes según el destinatario configurado para el formulario. Para cambiar ese destino o comprobar una recepción, coordina la revisión de Formspree con Olivier.",
+        "Si quieres dar seguimiento a una solicitud, busca primero a la persona en Relaciones · ARM y crea o completa su ficha si hace falta."
+      ],
+      "tips": [
+        "Las capturas muestran formularios vacíos. No se ha enviado ningún mensaje al capturarlas.",
+        "Las fichas de Relaciones · ARM y las solicitudes enviadas por el formulario web son espacios distintos. Enviar el formulario no crea automáticamente una ficha en ARM.",
+        "Las mejoras se revisan primero en dev. La publicación en el dominio oficial se coordina con el equipo después de validar la vista previa."
+      ],
+      "screens": [
+        {
+          "file": "36-formulario-web.png",
+          "caption": "Formulario de Contacto del sitio, con los datos vacíos."
+        },
+        {
+          "file": "37-formulario-nath-ai.png",
+          "caption": "Formulario dentro de Nath AI. La conversación se puede editar antes de confirmar el envío."
+        }
+      ]
+    },
+    {
       "id": "arm",
       "title": "Relaciones · ARM: cuidar tu red profesional",
       "intro": "ARM reúne contactos, propuestas y tareas. Utiliza la búsqueda antes de crear una ficha para evitar duplicados.",
@@ -682,5 +716,6 @@
       ],
       "screens": []
     }
-  ]
+  ],
+  "updatedAt": "2026-11-29"
 }

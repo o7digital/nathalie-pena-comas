@@ -170,6 +170,21 @@
       "id": "32-movil",
       "file": "32-movil.png",
       "screen": "#main"
+    },
+    {
+      "id": "35-mi-cuenta",
+      "file": "35-mi-cuenta.png",
+      "screen": "#main"
+    },
+    {
+      "id": "36-formulario-web",
+      "file": "36-formulario-web.png",
+      "screen": "#contact .contact-content"
+    },
+    {
+      "id": "37-formulario-nath-ai",
+      "file": "37-formulario-nath-ai.png",
+      "screen": ".olivia-contact-panel"
     }
   ]
 }

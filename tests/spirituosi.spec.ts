@@ -11,7 +11,9 @@ for (const [lang,width] of [['fr',390],['es',1440],['en',768],['de',320],['ru',3
   for(const name of ['Nathalie Peña-Comas','Evelyn Peña-Comas','Nicole Peña-Comas','Damien Lancelle','Gonzalo Manrique','Rubén Sánchez'])await expect(section).toContainText(name);
   await expect(section.locator('.ensemble-countries li')).toHaveCount(5);
   await expect(section.locator('.ensemble-venues li')).toHaveCount(5);
-  for(const fact of ['MuTH','Vienna Boys Choir Hall','Teatrino Hall','Liceu','Teatro Nacional Eduardo Brito','Palacio de Bellas Artes','2018','2015','Souvenir Latino','Global Music Awards','Chardonnay','Bernd Kornherr','Sonorwines America','BBC Radio 3','Breakfast']) await expect(section).toContainText(fact);
+  for(const fact of ['MuTH','Vienna Boys Choir Hall','Teatrino Hall','Liceu','Palacio de Bellas Artes','2018','2015','Souvenir Latino','Global Music Awards','Chardonnay','Bernd Kornherr','Sonorwines America','BBC Radio 3','Breakfast']) await expect(section).toContainText(fact);
+  // The theatre name is localized, including its proper name in other scripts.
+  await expect(section.locator('.ensemble-venues li').nth(3)).toContainText(/Brito|Брито|布里托|ブリト/);
   await expect(section.locator('[data-ensemble-milestones]>article')).toHaveCount(4);
   await expect(section.locator('a[href="https://www.spirituosi.com/"]')).toHaveCount(1);
   await expect(section.locator('a[href="https://www.sonorwines.com/"]')).toHaveCount(1);
