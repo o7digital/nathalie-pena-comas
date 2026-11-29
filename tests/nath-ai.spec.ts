@@ -55,3 +55,33 @@ for(const width of [390,1440])test(`Enter and mouse send through the same consen
  await send.click();await expect(page.locator('[data-role=assistant]').last()).toHaveText('Réponse 2');
  expect(messages).toEqual(['Bonjour\nNath AI','Mon deuxième message']);await expect(input).toHaveValue('');await expect(send).toBeEnabled();
 });
+
+for(const [width,height] of [[390,450],[844,390],[320,568]])test(`Nath AI keeps the composer usable after a long reply at ${width}×${height}`,async({page})=>{
+ await ready(page);
+ await page.setViewportSize({width,height:900});
+ await page.route('**/api/nath-ai/identity',route=>route.fulfill({json:{clientCode:'nathalie',version:'3.6.0',identity:'fixture'}}));
+ await page.route('**/api/nath-ai/conversations**',route=>route.fulfill({json:{conversation:{status:'ai'},messages:[]}}));
+ let requests=0;
+ await page.route('**/api/nath-ai/chat',route=>{
+  requests++;
+  return route.fulfill({json:{clientCode:'nathalie',version:'3.6.0',reply:requests===1?'Une longue réponse sur la musique de Nathalie.\n'.repeat(30):'Voici ma deuxième réponse.',language:'fr',model:'fixture'}});
+ });
+ await page.goto('/fr/#about');
+ await page.locator('[data-olivia-open]').click();
+ await page.locator('[data-olivia-consent]').check();
+ const input=page.locator('#olivia-message'),send=page.locator('[data-olivia-form] [type=submit]');
+ await input.fill('Parle-moi de Nathalie.');await send.click();
+ await expect(page.locator('.olivia-message[data-role=assistant]').last()).toContainText('Une longue réponse');
+ await page.setViewportSize({width,height});
+ const dialog=await page.locator('#olivia-dialog').boundingBox();
+ expect(dialog!.y).toBeGreaterThanOrEqual(0);
+ expect(dialog!.y+dialog!.height).toBeLessThanOrEqual(height);
+ for(const control of [input,send,page.locator('[data-olivia-consent]'),page.locator('[data-olivia-reset]')]){
+  const box=await control.boundingBox();
+  expect(box!.y).toBeGreaterThanOrEqual(dialog!.y);
+  expect(box!.y+box!.height).toBeLessThanOrEqual(dialog!.y+dialog!.height);
+ }
+ await input.fill('Et ensuite ?');await send.click();
+ await expect(page.locator('.olivia-message[data-role=assistant]').last()).toHaveText('Voici ma deuxième réponse.');
+ expect(requests).toBe(2);
+});
