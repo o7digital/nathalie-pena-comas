@@ -88,7 +88,7 @@ body { background:var(--cream); color:var(--ink); font-size:18px; line-height:1.
 .album-art img { display:block; width:100%; height:100%; object-fit:cover; }
 .album-meta h3 { font-size:30px; line-height:1.15; }
 .album-meta span { font-size:14px; }
-.album p { font-size:16px; line-height:1.7; color:var(--body-copy); }
+.album p { font-size:18px; line-height:1.7; color:var(--body-copy); }
 .album-listen { font-size:14px; }
 .agenda { background:var(--burgundy); color:#fff; padding:115px 7%; }
 .agenda .section-title em { color:var(--gold2); }
@@ -206,7 +206,7 @@ body { background:var(--cream); color:var(--ink); font-size:18px; line-height:1.
   .release-feature h3 { font-size:57px; }
   .album-gallery { grid-template-columns:1fr 1fr; gap:30px 18px; }
   .album-meta h3 { font-size:24px; overflow-wrap:anywhere; }
-  .album p { font-size:16px; }
+  .album p { font-size:18px; }
   .album-listen { font-size:14px; }
   .concert { grid-template-columns:62px 1fr 18px; gap:15px; padding:28px 0; }
   .concert time strong { font-size:49px; }
