@@ -115,7 +115,7 @@ export function createStudioServer(options = {}) {
   identity:async s=>{if(s.mode!=='cms')return null;const profile=(await upstream(config.cms,'/users/me?fields=id,email',s.access)).data;return artistProfile(profile)?{userId:profile.id,email:config.artistEmail}:null;},
   request:(path,method,data,token)=>upstream(config.cms,path,token,method,data),
   sendCode:accountMailer,
-  updatePassword:config.accountUpdateToken?async(id,password)=>{if(id!==config.artistUserId)throw new AccountSecurityError(403,'Cuenta no autorizada.');await upstream(config.cms,'/studio-account-password',config.accountUpdateToken,'POST',{password,requestId:randomUUID()});}:null});
+  updatePassword:config.accountUpdateToken?async(id,password)=>{if(id!==config.artistUserId)throw new AccountSecurityError(403,'Cuenta no autorizada.');await upstream(config.cms,'/studio-account-password',null,'POST',{password,requestId:randomUUID()},{'X-Studio-Account-Token':config.accountUpdateToken});}:null});
  const canDelegate = profile => armReady() && Boolean(config.serviceEmail && config.servicePassword) && Boolean(
   config.adminEmail && profile?.email?.toLowerCase()===config.adminEmail.toLowerCase() ||
   artistProfile(profile)
@@ -142,8 +142,8 @@ export function createStudioServer(options = {}) {
   if (cookie.length > 3800) throw new ApiError(500, 'La sesión no se pudo guardar.');
   res.setHeader('Set-Cookie', `npc_studio=${cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${value ? 7*86400 : 0}${config.secure ? '; Secure' : ''}`);
  }
- async function upstream(base, path, token, method = 'GET', data) {
-  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+ async function upstream(base, path, token, method = 'GET', data, extraHeaders = {}) {
+  const headers = {...extraHeaders,...(token ? { Authorization: `Bearer ${token}` } : {})};
   if (data !== undefined && !(data instanceof FormData)) headers['Content-Type'] = 'application/json';
   const response = await fetch(base.replace(/\/$/,'') + path, { method, headers, body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data), signal: AbortSignal.timeout(60000), redirect: 'error' });
   const payload = response.status === 204 ? null : await response.json().catch(() => null);

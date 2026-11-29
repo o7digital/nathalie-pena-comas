@@ -14,7 +14,7 @@ async function setup(t, overrides = {}) {
  const upstream=http.createServer(async(req,res)=>{
   const chunks=[];for await(const part of req)chunks.push(part);
   const body=Buffer.concat(chunks).toString();
-  calls.push({path:req.url,method:req.method,authorization:req.headers.authorization,body});
+  calls.push({path:req.url,method:req.method,authorization:req.headers.authorization,accountToken:req.headers['x-studio-account-token'],body});
   res.setHeader('Content-Type','application/json');
   if(req.url==='/auth/login')return res.end(JSON.stringify({data:{access_token:'private-access',refresh_token:'private-refresh',expires:900000}}));
   if(req.url==='/studio-account-password'&&req.method==='POST'){res.statusCode=204;return res.end();}
@@ -131,7 +131,7 @@ test('password change routes require the artist session, email proof and same-or
  assert.equal(codes.length,1);assert.equal(codes[0].email,'owner@example.test');
  const complete=await request('/api/account/password/complete',{method:'POST',headers:headers(),body:JSON.stringify({code:codes[0].code,newPassword:'a-new-personal-password'})});
  assert.equal(complete.status,200);assert.match(complete.headers.get('set-cookie'),/Max-Age=0/);
- assert(calls.some(call=>call.path==='/studio-account-password'&&call.authorization==='Bearer scoped-account-update'&&JSON.parse(call.body).password==='a-new-personal-password'));
+ assert(calls.some(call=>call.path==='/studio-account-password'&&!call.authorization&&call.accountToken==='scoped-account-update'&&JSON.parse(call.body).password==='a-new-personal-password'));
 });
 
 test('concert reservation fields stay editable with validated availability and safe HTTPS links',async t=>{
