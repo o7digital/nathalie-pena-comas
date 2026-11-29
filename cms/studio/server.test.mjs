@@ -35,7 +35,7 @@ async function setup(t, overrides = {}) {
    if(req.method==='GET')return res.end(JSON.stringify({data:req.url.includes('/site_texts/')?texts.find(row=>row.id===req.url.split('/').at(-1).split('?')[0]):texts}));
    const rows=JSON.parse(body);for(const row of Array.isArray(rows)?rows:[rows]){const current=texts.find(value=>value.id===row.id);if(current)Object.assign(current,row);else texts.push(row);}return res.end(JSON.stringify({data:rows}));
   }
-  if(/^\/items\/[^/?]+\//.test(req.url)&&req.method==='GET')return res.end(JSON.stringify({data:{id:'photo-1',title:'Photo',status:'draft'}}));
+  if(/^\/items\/[^/?]+\//.test(req.url)&&req.method==='GET')return res.end(JSON.stringify({data:overrides.record||{id:'photo-1',title:'Photo',status:'draft'}}));
   if(req.url.startsWith('/items/'))return res.end(JSON.stringify({data:req.method==='GET'?[{id:'photo-1',title:'Photo',status:'draft'}]:{id:'saved'}}));
   if(req.url==='/hook')return res.end(JSON.stringify({job:{state:'PENDING'}}));
   res.statusCode=404;res.end('{}');
@@ -167,6 +167,31 @@ test('publishing uses the configured preview hook without returning credentials'
  const response=await request('/api/publish',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:'{}'});
  assert.equal(response.status,200);const result=await response.text();assert.doesNotMatch(result,/private-access|private-refresh/);
  assert(calls.some(call=>call.path==='/hook'&&call.method==='POST'&&!call.authorization));
+});
+
+test('published edits and archives queue automatic publication, while drafts and failed writes do not',async t=>{
+ let requested=0;const publication={enqueue:async()=>{requested++;return {phase:'queued',pending:true};},status:async()=>({phase:'queued'}),resume:async()=>{},stop(){}};
+ const {request,login,origin}=await setup(t,{publication});const {cookie}=await login();
+ const save=body=>request('/api/content/concerts',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ assert.equal((await save({title:'Private draft',date:'2026-12-02',status:'draft'})).status,201);assert.equal(requested,0);
+ const saved=await save({title:'Published recital',date:'2026-12-02',status:'published'});assert.equal(saved.status,201);assert.equal((await saved.json()).publication.phase,'queued');assert.equal(requested,1);
+ assert.equal((await save({title:'Invalid date',date:'2026-02-31',status:'published'})).status,400);assert.equal(requested,1);
+ const archived=await setup(t,{publication,record:{id:'concert-one',title:'Recital',status:'published'}});const auth=await archived.login();
+ const response=await archived.request('/api/content/concerts/concert-one',{method:'PATCH',headers:{Cookie:auth.cookie,Origin:archived.origin,'Content-Type':'application/json'},body:JSON.stringify({status:'archived'})});assert.equal(response.status,200);assert.equal(requested,2);
+});
+
+test('a publication queue error never turns an already saved record into a failed save',async t=>{
+ const publication={enqueue:async()=>{throw Error('Storage temporarily unavailable');},resume:async()=>{},stop(){}};
+ const {request,login,origin,calls}=await setup(t,{publication});const {cookie}=await login();
+ const response=await request('/api/content/concerts',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({title:'Saved recital',date:'2026-12-02',status:'published'})});
+ assert.equal(response.status,201);assert.equal((await response.json()).publication.phase,'error');assert(calls.some(call=>call.path==='/items/concerts'&&call.method==='POST'));
+});
+
+test('automatic publication status is private and read-only identities cannot request a production rebuild',async t=>{
+ let requested=0;const publication={enqueue:async()=>{requested++;return {phase:'queued'};},status:async()=>({phase:'published',url:'https://artist.example/'}),resume:async()=>{},stop(){}};
+ const {request,login,origin}=await setup(t,{publication,readOnly:true});assert.equal((await request('/api/publication')).status,401);const {cookie}=await login();
+ assert.equal((await request('/api/publication',{headers:{Cookie:cookie}})).status,200);
+ assert.equal((await request('/api/publish',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:'{}'})).status,403);assert.equal(requested,0);
 });
 
 test('ARM login rejects another customer tenant and never grants CMS access',async t=>{

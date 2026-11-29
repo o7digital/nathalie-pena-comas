@@ -21,6 +21,8 @@ import {validatePhotoFile,matchesPhotoSignature} from './public/photo-data.js';
 import {createSeoAccess,SeoAccessError} from './seo-access.mjs';
 import {createAccountSecurity,AccountSecurityError} from './account-security.mjs';
 import {createAccountMailer} from './account-mail.mjs';
+import {createPublication} from './publication.mjs';
+import {publicationFields,publicationRevision} from './publication-data.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fields = {
@@ -39,6 +41,11 @@ export function createStudioServer(options = {}) {
   secret: process.env.STUDIO_SESSION_SECRET,
   origin: process.env.STUDIO_ORIGIN,
   publishHook: process.env.VERCEL_PREVIEW_DEPLOY_HOOK,
+  autoPublish:process.env.STUDIO_AUTO_PUBLISH==='true',
+  vercelToken:process.env.STUDIO_VERCEL_TOKEN,
+  vercelProject:'prj_DiNk3jccORF52SWmNdJDkSbptX2B',
+  vercelTeam:'team_us0QXK8b92R7QUjYXLrWUHGn',
+  site:'https://www.nathaliepenacomas.net/es/',
   preview: process.env.STUDIO_PREVIEW_URL || 'https://nathalie-pena-comas-git-dev-olivier-steineur.vercel.app/es/',
   previewBypass: process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
   crm: process.env.ARM_API_URL || 'https://api.crm.o7digitalgroup.com/api',
@@ -74,6 +81,28 @@ export function createStudioServer(options = {}) {
  let delegatedToken = null;
  let contentQueue=Promise.resolve();
  const contentWrite=work=>{const job=contentQueue.then(work);contentQueue=job.catch(()=>undefined);return job;};
+ let publicationRowExists=false;
+ const publication=options.publication||(config.autoPublish&&config.vercelToken&&config.editorToken?createPublication({
+  token:config.vercelToken,project:config.vercelProject,team:config.vercelTeam,site:config.site,previewHook:config.publishHook,
+  store:{
+   async load(){const rows=(await upstream(config.cms,'/items/studio_publication?filter[id][_eq]=site-production&limit=1',config.editorToken)).data;publicationRowExists=Boolean(rows[0]);return rows[0]?.state;},
+   async save(state){await upstream(config.cms,'/items/studio_publication'+(publicationRowExists?'/site-production':''),config.editorToken,publicationRowExists?'PATCH':'POST',publicationRowExists?{state}:{id:'site-production',state});publicationRowExists=true;},
+  },
+  prepare:()=>contentWrite(async()=>{const content=await publicationContent(config.editorToken);return {revision:publicationRevision(content)};}),
+ }):null);
+ async function publicationContent(access){
+  const content={};
+  for(const collection of Object.keys(publicationFields))content[collection]=(await upstream(config.cms,`/items/${collection}?limit=-1&filter[status][_eq]=published&fields=*${['site_texts','concerts'].includes(collection)?'':',image.id'}`,access)).data;
+  assertTranslationsReady(content.site_texts,content);
+  const rules=(await seoRulesFor(access)).filter(rule=>rule.locked||rule.protected_keywords.length||rule.required_keywords.length);
+  if(rules.length)assertSeoPublication(rules,siteMap.sections,await seoContentFor(access));
+  return content;
+ }
+ async function publishSaved(result,changed=true){
+  if(!publication||!changed)return result;
+  try{return {...result,publication:await publication.enqueue()};}
+  catch{return {...result,publication:{phase:'error',url:config.site,canRetry:true,pending:false,message:'Tus cambios están guardados. No se pudo iniciar la publicación. Pulsa Reintentar publicación.'}};}
+ }
  const socialMedia=createSocialMedia({cms:config.cms,editorToken:config.editorToken,secret:config.secret,origin:config.origin||'https://studio-dev-4236.up.railway.app'});
  const siteMedia=createSiteMedia({cms:config.cms,editorToken:config.editorToken});
  const privateRecords=createPrivateRecords({tenant:config.tenant,request:(path,method='GET',data)=>upstream(config.cms,path,config.editorToken,method,data)});
@@ -266,7 +295,7 @@ export function createStudioServer(options = {}) {
   if(/^\/social-media\/[a-f\d-]{36}$/.test(path)&&['GET','HEAD'].includes(req.method))return socialMedia.publicStream(req,res,url);
   const publicVideo=path.match(/^\/site-videos\/([a-zA-Z\d_-]{1,200})\/([a-f\d-]{36})$/i);
   if(publicVideo&&['GET','HEAD'].includes(req.method))return siteMedia.publicStream(req,res,publicVideo[1],publicVideo[2]);
-  if (path==='/api/config' && req.method==='GET') return send(res,{armReady:armReady(),preview:config.preview,client:'Nathalie Peña-Comas',includedUntil:config.includedUntil || null,sourceLocale:'es',translationReady:Boolean(config.translationKey||config.translate),translatedLanguages:10});
+  if (path==='/api/config' && req.method==='GET') return send(res,{armReady:armReady(),preview:config.preview,publication:{enabled:Boolean(publication),url:config.site},client:'Nathalie Peña-Comas',includedUntil:config.includedUntil || null,sourceLocale:'es',translationReady:Boolean(config.translationKey||config.translate),translatedLanguages:10});
   if (path.startsWith('/api/')) {
    if (!['GET','POST','PATCH'].includes(req.method)&&!(req.method==='HEAD'&&/^\/api\/video\/[a-f\d-]{36}$/i.test(path))) throw new ApiError(405,'Método no permitido.');
    if (!['GET','HEAD'].includes(req.method)) {
@@ -325,9 +354,14 @@ export function createStudioServer(options = {}) {
    }
    if(path==='/api/session' && req.method==='GET') {
     const profile=s.mode!=='arm'?await upstream(config.cms,'/users/me?fields=id,email',s.access):null;
-    return send(res,{email:s.email,name:s.name,armConnected:Boolean(s.crmToken || canDelegate(profile?.data)),armReady:armReady(),reportingOwner:Boolean(config.adminEmail && profile?.data?.email?.toLowerCase()===config.adminEmail.toLowerCase()),account:{available:artistProfile(profile?.data)},seoAccess:await seoAccessStatus(s)});
+    return send(res,{mode:s.mode,email:s.email,name:s.name,armConnected:Boolean(s.crmToken || canDelegate(profile?.data)),armReady:armReady(),reportingOwner:Boolean(config.adminEmail && profile?.data?.email?.toLowerCase()===config.adminEmail.toLowerCase()),account:{available:artistProfile(profile?.data)},seoAccess:await seoAccessStatus(s)});
    }
    if(path==='/api/site-map' && req.method==='GET')return send(res,siteMap);
+   if(path==='/api/publication'&&req.method==='GET'){
+    if(s.mode!=='cms')throw new ApiError(403,'Esta cuenta no gestiona la publicación del sitio.');
+    if(!publication)throw new ApiError(503,'La publicación automática todavía no está configurada.');
+    return send(res,await publication.status());
+   }
    if(path==='/api/preview'&&req.method==='GET'){
     let template;
     try{template=previewPath(url.searchParams.get('page'));}catch(error){throw new ApiError(error.status||400,error.message);}
@@ -451,7 +485,7 @@ export function createStudioServer(options = {}) {
     if(sources.length)await guardSeoChange(s.access,{texts:sources},current,s);
     const writes=await prepareSources(sources,current,s.access);
     await persistTexts(writes,current,s.access);
-    return send(res,{ok:true,changed:sources.length,translatedLanguages:sources.length?10:0});
+    return send(res,await publishSaved({ok:true,changed:sources.length,translatedLanguages:sources.length?10:0},sources.some(row=>row.status==='published')));
    });
    if(path==='/api/content' && req.method==='GET') {
     const locale=url.searchParams.get('locale');
@@ -498,7 +532,7 @@ export function createStudioServer(options = {}) {
       await guardSeoChange(s.access,{texts:[{key,value,status}]},texts,s);
       const writes=await prepareSources([{key,value,status}],texts,s.access);
       await persistTexts(writes,texts,s.access);
-      return send(res,{data:writes.find(row=>row.locale==='es'),translatedLanguages:10},id?200:201);
+      return send(res,await publishSaved({data:writes.find(row=>row.locale==='es'),translatedLanguages:10},status==='published'||current?.status==='published'),id?200:201);
      }
      return send(res,{data:current});
     }
@@ -517,7 +551,7 @@ export function createStudioServer(options = {}) {
      }
     }else await guardSeoChange(s.access,{record:{collection,id:sourceId,data}},undefined,s);
     const result=await upstream(config.cms,`/items/${collection}${id?'/'+encodeURIComponent(id):''}`,s.access,req.method,data);
-    return send(res,result,id?200:201);
+    return send(res,await publishSaved(result,(data.status||current?.status)==='published'||current?.status==='published'),id?200:201);
    });
    if(path==='/api/upload' && req.method==='POST') {
     await requireWrite(s.access,'directus_files','create');
@@ -546,14 +580,15 @@ export function createStudioServer(options = {}) {
     const {ids}=await jsonBody(req);
     if(!Array.isArray(ids)||ids.length>1000||new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!idPattern.test(id))) throw new ApiError(400,'El orden no es válido.');
     await guardSeoChange(s.access,{reorder:{collection:reorder[1],ids}},undefined,s);
-    return send(res,await upstream(config.cms,`/items/${reorder[1]}`,s.access,'PATCH',ids.map((id,sort)=>({id,sort}))));
+    return send(res,await publishSaved(await upstream(config.cms,`/items/${reorder[1]}`,s.access,'PATCH',ids.map((id,sort)=>({id,sort})))));
    });
    if(path==='/api/publish' && req.method==='POST')return contentWrite(async()=>{
-    if(!config.publishHook) throw new ApiError(503,'La actualización de la vista previa no está configurada.');
+    if(!publication&&!config.publishHook) throw new ApiError(503,'La actualización de la vista previa no está configurada.');
     // Check write permission without changing a record, including for read-only accounts.
     const permissions=await upstream(config.cms,'/permissions/me',s.access);
     const own=permissions?.data || permissions;
     if(!Object.keys(fields).some(collection=>own?.[collection]?.update?.access && own[collection].update.access!=='none')) throw new ApiError(403,'Tu cuenta no puede publicar cambios.');
+    if(publication)return send(res,{ok:true,url:config.site,publication:await publication.enqueue({force:true})});
     const texts=(await textsFor(s.access)).filter(row=>row.status==='published');
     const content={};
     if(texts.some(row=>row.source_hash))for(const collection of Object.keys(localizedFields))content[collection]=(await upstream(config.cms,`/items/${collection}?limit=-1&filter[status][_eq]=published`,s.access)).data;
@@ -591,10 +626,10 @@ export function createStudioServer(options = {}) {
   }
   if(path==='/social-callback.html')res.setHeader('Referrer-Policy','no-referrer');
   if(req.method!=='GET' && req.method!=='HEAD') throw new ApiError(405,'Método no permitido.');
-  const staticFiles={'/account.js':'account.js','/seo-access.js':'seo-access.js','/guide-tour.js':'guide-tour.js','/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
+  const staticFiles={'/publication.js':'publication.js','/publication.css':'publication.css','/account.js':'account.js','/seo-access.js':'seo-access.js','/guide-tour.js':'guide-tour.js','/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
   const font=path.match(/^\/fonts\/([\w.-]+\.(?:ttf|txt))$/);
   const armAsset=['/arm.js','/arm-data.js','/arm.css','/contact-classification.js','/arm-classification.js','/olivia-mail.js'].includes(path)?path.slice(1):null;
-  const relative=armAsset || (path==='/calendar.js'?'calendar.js':staticFiles[path]) || (font?'fonts/'+font[1]:null);
+  const relative=armAsset || (['/calendar.js','/publication.js','/publication.css'].includes(path)?path.slice(1):staticFiles[path]) || (font?'fonts/'+font[1]:null);
   if(!relative) throw new ApiError(404,'Página no encontrada.');
   let bytes;
   try{bytes=await readFile(resolve(here,'public',relative));}
@@ -603,13 +638,16 @@ export function createStudioServer(options = {}) {
    else throw error;
   }
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain'};
-  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||['index.html','app.js','account.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
+  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||relative.startsWith('publication.')||['index.html','app.js','account.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
  }
  const server=http.createServer((req,res)=>serve(req,res).catch(error=>{
   if(res.headersSent){res.end();return;}
   const status=error instanceof AccountSecurityError || error instanceof SeoAccessError || error instanceof ApiError || error instanceof ReportingError || error instanceof SocialMediaError || error instanceof SiteMediaError || error instanceof ArmError || error instanceof SeoError?error.status:500;
   send(res,{error:status===500?'No se pudo completar la solicitud. Inténtalo de nuevo.':error.message,...(error instanceof ArmError&&error.savedContactId?{savedContactId:error.savedContactId}:{})},status);
  }));
+ server.once('listening',()=>publication?.resume?.().catch(()=>{}));
+ server.once('close',()=>publication?.stop?.());
+ if(publication){server.once('listening',()=>publication.resume?.().catch(()=>{}));server.once('close',()=>publication.stop?.());}
  server.requestTimeout=15*60*1000;return server;
 }
 

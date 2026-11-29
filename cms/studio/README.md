@@ -1,6 +1,20 @@
 # Nathalie Studio
 
-Interface éditoriale dédiée, hébergée dans le service Railway `studio`, environnement `dev` du projet `nathalie-cms`. Directus conserve les contenus et médias. URL : https://studio-dev-4236.up.railway.app. La production du site n'est pas raccordée.
+Interface éditoriale dédiée, hébergée dans le service Railway `studio`, environnement `dev` du projet `nathalie-cms`. Directus conserve les contenus et médias. URL : https://studio-dev-4236.up.railway.app.
+
+## Publication automatique des contenus
+
+Olivier a demandé le 29 novembre 2026 que chaque sauvegarde de contenu publié lance la mise à jour du site public, affiche « Espera unos minutos y luego verifica », puis confirme « Sitio publicado » après vérification. Cette autorisation concerne les contenus gérés dans le Studio. Les changements de code restent sur `dev` et nécessitent leur propre livraison ; `main`, `main2` et les sauvegardes ne sont pas modifiés par le Studio.
+
+Activation serveur : `STUDIO_AUTO_PUBLISH=true`, `STUDIO_VERCEL_TOKEN` (jeton dédié limité au projet `prj_DiNk3jccORF52SWmNdJDkSbptX2B`) et `STUDIO_CONTENT_TOKEN`. Le jeton se configure directement dans les variables privées Railway, jamais dans Git, le navigateur ou un PDF. La connexion OAuth de la CLI peut déployer mais refuse de créer ce jeton (« Cannot create tokens for this app », HTTP 403) ; dans ce cas, le propriétaire doit le créer dans les paramètres Vercel. Sans ces variables, le Studio conserve son mode de prévisualisation.
+
+Initialiser la collection privée additive avec `railway run --no-local --service directus --environment dev -- node cms/studio/provision-publication.mjs`. La file persistée dans `studio_publication` reprend les publications après redémarrage. Les sauvegardes rapprochées sont regroupées ; les brouillons et les données ARM, comptes et messages n'entraînent pas de déploiement.
+
+Le serveur reconstruit exclusivement le déploiement actuellement en production via `deploymentId`, `target: production` et `withLatestCommit: false` : une sauvegarde de contenu ne publie pas le code de travail sur `dev`. Les traductions et règles SEO sont vérifiées avant de lancer le build. Le hook de preview actualise aussi l'éditeur visuel. L'alias de branche `nathalie-pena-comas-git-dev-olivier-steineur.vercel.app` doit rester géré automatiquement : une affectation manuelle le fixe à une version et empêche son suivi. Pour rétablir ce suivi, supprimer uniquement cet alias de preview, relancer le hook de `dev`, puis vérifier sa recréation et son déplacement au build suivant.
+
+Le build expose `/site-version.json` : empreinte des seuls contenus publiés, date du build et identifiant public du déploiement, sans texte privé ni identifiant d'accès. L'avis vert n'apparaît que lorsque Vercel annonce le build prêt **et** que le domaine officiel sert ce déploiement avec l'empreinte attendue. Une modification pendant le build reste en attente jusqu'à sa propre confirmation. Un échec, un blocage, un délai dépassé ou une ancienne version encore servie ne sont jamais présentés comme une réussite ; l'utilisateur peut relancer sans ressaisir ses contenus.
+
+Avant d'activer cette automatisation, livrer une fois le code vérifié qui génère `/site-version.json` sur le site public. Vérifications : `npm --prefix cms/studio test`, `node cms/studio/publication-browser-check.mjs` (Firefox, fournisseurs simulés), puis contrôler une publication réelle et son manifeste sur le domaine officiel. Les simulations ne modifient aucun contenu client et n'envoient aucun courrier.
 
 ## Utilisation
 
