@@ -1,13 +1,23 @@
 import type { ImageMetadata } from 'astro';
-import { mkdir, writeFile, rm } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { mirrorImageVariants } from './cms-images.mjs';
 import { assertTranslationsReady } from '../../cms/studio/translations.mjs';
 import {videoSourceType,VIDEO_LIMIT} from '../../cms/studio/public/video-data.js';
 import {biographyCopy} from '../data/biography-copy.mjs';
 
-export type CmsImage = { src: string; width: number; height: number; cms: true };
+export type CmsImage = { src: string; srcset: string; width: number; height: number; cms: true };
 export type ContentImage = ImageMetadata | CmsImage;
+
+export function heroImageSizes(image: ContentImage): string {
+ // Match the object-fit:cover crop in art-direction-v4.css: 610px tall on
+ // mobile; at least 1120px minus the 104px/80px insets on larger screens.
+ const ratio = image.width / image.height;
+ const mobileWidth = Math.ceil(610 * ratio);
+ const desktopWidth = `${Math.ceil(936 * ratio)}px, calc(${ratio.toFixed(6)} * (100svh - 184px))`;
+ return `(max-width: 780px) max(100vw, ${mobileWidth}px), (max-width: 1250px) max(78vw, ${desktopWidth}), max(75vw, ${desktopWidth})`;
+}
+
 type File = { id: string; width: number | null; height: number | null; type: string; filesize?: string | number };
 export type CmsRecord = {
  id: string; status: string; sort: number; title: string; detail?: string;
@@ -21,7 +31,7 @@ export type CmsRecord = {
 const url = (import.meta.env.DIRECTUS_URL || process.env.DIRECTUS_URL || '').replace(/\/$/, '');
 const token = import.meta.env.DIRECTUS_READ_TOKEN || process.env.DIRECTUS_READ_TOKEN;
 const requests = new Map<string, Promise<CmsRecord[] | null>>();
-const assets = new Map<string, Promise<string>>();
+const assets = new Map<string, Promise<CmsImage>>();
 let imageQueue: Promise<unknown> = Promise.resolve();
 const assetDirectory = resolve('public/_cms');
 const cleanAssets = rm(assetDirectory, { recursive: true, force: true });
@@ -47,7 +57,7 @@ async function fetchContent(collection: string): Promise<CmsRecord[]> {
  return result.data;
 }
 
-function mirrorImage(file: File): Promise<string> {
+function mirrorImage(file: File): Promise<CmsImage> {
  if (!/^[a-f\d-]{36}$/i.test(file.id) || !/^image\/(jpeg|png|webp|avif)$/.test(file.type)) throw new Error('Only JPEG, PNG, WebP and AVIF content images are supported.');
  if (!assets.has(file.id)) {
  const download = imageQueue.then(async () => {
@@ -62,10 +72,8 @@ function mirrorImage(file: File): Promise<string> {
   if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw new Error(`Could not download CMS image ${file.id}: ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes.byteLength > 32 * 1024 * 1024) throw new Error('CMS image exceeds the build image limit.');
-  const hash = createHash('sha256').update(bytes).digest('hex').slice(0,16);
-  const filename = `${file.id}-${hash}.webp`;
-  await mkdir(assetDirectory, { recursive: true }); await writeFile(resolve(assetDirectory, filename), bytes);
-  const src = `/_cms/${filename}`; mirroredImages.set(file.id, src); return src;
+  const image: CmsImage = { ...await mirrorImageVariants(bytes, file.id, assetDirectory), cms: true };
+  mirroredImages.set(file.id, image); return image;
  });
  assets.set(file.id, download); imageQueue = download.catch(() => undefined);
  }
@@ -75,12 +83,12 @@ function mirrorImage(file: File): Promise<string> {
 export function contentImage(file: File | undefined): CmsImage {
  if (!file || !/^[a-f\d-]{36}$/i.test(file.id) || !file.type?.startsWith('image/')) throw new Error('A published item needs an image file.');
  // All published images were downloaded before readContent resolves.
- const src = mirroredImages.get(file.id);
- if (!src) throw new Error('CMS image has not been mirrored.');
- return { src, width: file.width || 1280, height: file.height || 960, cms: true };
+ const image = mirroredImages.get(file.id);
+ if (!image) throw new Error('CMS image has not been mirrored.');
+ return image;
 }
 
-const mirroredImages = new Map<string, string>();
+const mirroredImages = new Map<string, CmsImage>();
 
 export function externalLink(value: string | undefined): string {
  if (!value || !/^https:\/\//i.test(value)) throw new Error('Content links must use HTTPS.');

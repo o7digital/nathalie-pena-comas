@@ -8,4 +8,4 @@ interface Props {
 }
 const { src, alt, width, widths, sizes, loading = 'lazy', fetchpriority, class: className, quality } = Astro.props;
 ---
-{'cms' in src ? <img src={src.src} alt={alt} width={width} height={Math.round(width * src.height / src.width)} loading={loading} fetchpriority={fetchpriority} class={className} decoding="async" /> : <Image src={src} alt={alt} width={width} widths={widths} sizes={sizes} loading={loading} fetchpriority={fetchpriority} class={className} quality={quality} format="webp" />}
+{'cms' in src ? <img src={src.src} srcset={src.srcset} sizes={sizes ?? `${width}px`} alt={alt} width={width} height={Math.round(width * src.height / src.width)} loading={loading} fetchpriority={fetchpriority} class={className} decoding="async" /> : <Image src={src} alt={alt} width={width} widths={widths} sizes={sizes} loading={loading} fetchpriority={fetchpriority} class={className} quality={quality} format="webp" />}

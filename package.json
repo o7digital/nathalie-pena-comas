@@ -9,11 +9,13 @@
     "preview": "astro preview --host 0.0.0.0",
     "check": "node cms/studio/build-site-map.mjs --check && astro check",
     "cms:map": "node cms/studio/build-site-map.mjs",
+    "test:images": "node --test src/lib/cms-images.test.mjs",
     "test": "playwright test",
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "astro": "^5.0.0"
+    "astro": "^5.0.0",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
@@ -22,7 +24,7 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "sharp": "^0.35.5",
+    "sharp": "$sharp",
     "esbuild": "^0.28.1"
   }
 }
