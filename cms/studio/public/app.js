@@ -1,3 +1,5 @@
+import {mountMindMap} from './mindmap.js';
+let mindmapUI=null,mindmapDirty=false;
 import {createArmUI} from './arm.js';
 import {createSocialUI} from './social.js';
 import {createReportingUI} from './reporting.js';
@@ -32,7 +34,7 @@ const textToolsOpen={};
 const loadedLocales=new Set(),localeRequests=new Map();
 let contentGeneration=0;
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const route=()=>{const key=location.hash.slice(1),alias={music:'albums',schedule:'concerts',media:'videos',texts:'settings',sections:'home'};return ['arm','overview','analytics','subscription','social','seo','guide','account'].includes(key)||state.site.sections.some(row=>row.id===(alias[key]||key))?(alias[key]||key):'overview';};
+const route=()=>{const key=location.hash.slice(1),alias={music:'albums',schedule:'concerts',media:'videos',texts:'settings',sections:'home'};return ['mindmap','arm','overview','analytics','subscription','social','seo','guide','account'].includes(key)||state.site.sections.some(row=>row.id===(alias[key]||key))?(alias[key]||key):'overview';};
 const imageId=row=>typeof row?.image==='string'?row.image:row?.image?.id;
 const image=(row,width=640)=>imageId(row)?`/api/image/${encodeURIComponent(imageId(row))}?w=${width}`:'/artist.webp';
 const badge=status=>`<span class="badge ${escapeHtml(status)}">${({published:'Publicado',draft:'Borrador',archived:'Archivado'})[status]||'Borrador'}</span>`;
@@ -45,12 +47,13 @@ async function api(path,options={}){
  if(!response.ok){const error=new Error(data.error||'No se pudo completar la solicitud.');error.status=response.status;if(data.savedContactId)error.savedContactId=data.savedContactId;throw error;}if(data.publication)publicationUI.saved(data.publication);return data;
 }
 function resetLocales(){contentGeneration++;localeRequests.clear();loadedLocales.clear();loadedLocales.add('es');}
-function showLogin(error=''){publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
+function showLogin(error=''){mindmapUI?.destroy();mindmapUI=null;mindmapDirty=false;publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
 function acceptContent(result){resetLocales();state.data=result.content;for(const row of state.data.site_texts)loadedLocales.add(row.locale);state.seoRules=result.seoRules||[];}
 async function reload(){acceptContent(await api('/api/content?locale=es'));renderNavigation();render();}
 function renderNavigation(){
  $('#navigation').innerHTML=nav.map(([key,title,glyph])=>`<a class="nav-item ${route()===key?'active':''} ${key==='arm'?'arm':''}" href="#${key}" ${route()===key?'aria-current="page"':''}>${icon(glyph)}<span>${title}</span>${['gallery','videos','albums'].includes(key)?`<small class="nav-count">${state.data?.[collectionFor[key]]?.filter(r=>r.status!=='archived').length??''}</small>`:''}</a>`).join('');
- $('#breadcrumb').textContent=nav.find(row=>row[0]===route())?.[1]||'Inicio';
+ $('#navigation').insertAdjacentHTML('beforeend','<a class="nav-item" href="#mindmap">Mapa mental · Temas</a>');
+ $('#breadcrumb').textContent=route()==='mindmap'?'Mapa mental · Temas':nav.find(row=>row[0]===route())?.[1]||'Inicio';
 }
 function actions(add=true){return `<div class="head-actions"><a class="button quiet" href="${escapeHtml(state.config.publication?.enabled?state.config.publication.url:state.config.preview)}" target="_blank" rel="noopener">Ver sitio ↗</a><button class="button gold" data-action="publish">${state.config.publication?.enabled?'Actualizar sitio ↗':'Actualizar vista previa ↗'}</button>${add?`<button class="button primary" ${['gallery','videos'].includes(route())?'data-editing-kind="media"':''} data-action="new">＋ ${route()==='gallery'?'Subir fotos':route()==='videos'?'Subir vídeo':route()==='concerts'?'Nueva actuación':'Nuevo álbum'}</button>`:''}</div>`;}
 function heading(title,subtitle,add=true){
@@ -58,11 +61,13 @@ function heading(title,subtitle,add=true){
  return `<header class="page-head editorial-head"><div class="page-head-copy"><span class="eyebrow"><span class="heading-rule" aria-hidden="true"></span> MI UNIVERSO ARTÍSTICO</span><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p></div>${actions(add)}${index>=0?`<span class="section-edition" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>`:''}</header>`+(route()==='seo'?seoAccessUI.banner():'');
 }
 function render(){
+ mindmapUI?.destroy();mindmapUI=null;
  if(!state.data)return;
  const current=route(),definition=state.site.sections.find(section=>section.id===current);
  if(!definition||!visualUI?.canReuse(definition,state.visualPrefs)){visualUI?.destroy();visualUI=null;}
  renderNavigation();
  closeNav();
+ if(current==='mindmap'){$('#main').innerHTML='<div id="mindmap-host"></div>';mindmapUI=mountMindMap($('#mindmap-host'),{brand:'Temas de Nathalie Studio',topics:['Música y conciertos','Prensa y noticias','Redes y newsletter'],authors:['Nathalie Peña-Comas'],transport:(path,body,method)=>api('/api/editorial/'+path,{method:method||(body===undefined?'GET':'POST'),...(body===undefined?{}:{body})}),onDirty:value=>{mindmapDirty=value;},editorLinks:[{label:'Prensa y noticias',href:'#news'},{label:'Redes sociales',href:'#social'},{label:'Newsletter',href:'#newsletter'}]});return;}
  if(current==='overview')return dashboard();
  if(current==='account')return accountUI.show();
  if(current==='guide'){$('#main').innerHTML=userGuideMarkup(guideTour.cards(),Boolean(state.config.publication?.enabled));return;}
@@ -293,7 +298,7 @@ async function submitSection(form,force=false){
  }
 }
 async function saveSection(event){event.preventDefault();await submitSection(event.target);}
-window.addEventListener('beforeunload',event=>{if(Object.keys(state.drafts).length||Object.keys(state.recordDrafts).length||Object.keys(state.photoDrafts).length||state.translating||editorSaving||editorPhotoBusy||galleryPhotoBusy||seoUI.isDirty()||videoUploadUI.hasPending()){event.preventDefault();}});
+window.addEventListener('beforeunload',event=>{if(mindmapDirty||Object.keys(state.drafts).length||Object.keys(state.recordDrafts).length||Object.keys(state.photoDrafts).length||state.translating||editorSaving||editorPhotoBusy||galleryPhotoBusy||seoUI.isDirty()||videoUploadUI.hasPending()){event.preventDefault();}});
 
 function findRow(collection,id){return state.data[collection]?.find(row=>String(row.id)===String(id));}
 function field(label,name,value,type='text',extra=''){const kind=guidanceFor({collection:state.editor.collection,id:state.editor.id,field:name});return `<label class="guided-field" data-editing-kind="${kind}">${label} ${guidanceBadge(kind)}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>`;}
@@ -412,7 +417,7 @@ $('#mobile-menu').onclick=()=>{const open=$('#sidebar').classList.toggle('open')
 $('#close-nav').onclick=$('#nav-backdrop').onclick=closeNav;
 $('#sidebar').addEventListener('click',event=>{if(event.target.closest('a, #logout'))closeNav();});
 window.addEventListener('keydown',event=>{if(event.key==='Escape')closeNav();});
-window.addEventListener('hashchange',()=>{state.filter='all';state.search='';render();});
+window.addEventListener('hashchange',()=>{if(mindmapDirty&&!confirm('¿Salir sin guardar el mapa?')){history.replaceState(null,'','#mindmap');return;}mindmapDirty=false;state.filter='all';state.search='';render();});
 async function startSession(){
  state.session=await api('/api/session');$('#login-view').hidden=true;$('#studio-view').hidden=false;
  $('#account-name').textContent=state.session.name||state.session.email?.split('@')[0]||'Mi cuenta';

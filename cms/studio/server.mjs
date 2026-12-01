@@ -329,6 +329,9 @@ export function createStudioServer(options = {}) {
     s.sessionId=randomUUID();s.until=Date.now()+7*86400000; setSession(res,s); attempts.delete(key); return send(res,{ok:true});
    }
    const s=await authenticated(req,res);
+   const editorial=path.match(/^\/api\/editorial\/(maps(?:\/delete)?|drafts(?:\/(?:prepare|delete))?)$/);
+   if(editorial){if(!((req.method==='GET'&&['maps','drafts'].includes(editorial[1]))||req.method==='POST'))throw new ApiError(405,'Método no permitido.');const token=await crmTokenFor(s);return send(res,await upstream(config.crm,'/editorial/'+editorial[1],token,req.method,req.method==='GET'?undefined:await jsonBody(req,600000)));}
+
    if(path==='/api/account'&&req.method==='GET')return send(res,await accountSecurity.status(s));
    if(path==='/api/account/password/request'&&req.method==='POST'){
     const result=await accountSecurity.begin(s,await jsonBody(req,2048));setSession(res,s);return send(res,result);
@@ -626,7 +629,7 @@ export function createStudioServer(options = {}) {
   }
   if(path==='/social-callback.html')res.setHeader('Referrer-Policy','no-referrer');
   if(req.method!=='GET' && req.method!=='HEAD') throw new ApiError(405,'Método no permitido.');
-  const staticFiles={'/publication.js':'publication.js','/publication.css':'publication.css','/account.js':'account.js','/seo-access.js':'seo-access.js','/guide-tour.js':'guide-tour.js','/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
+  const staticFiles={'/mindmap.js':'mindmap.js','/mindmap.css':'mindmap.css','/publication.js':'publication.js','/publication.css':'publication.css','/account.js':'account.js','/seo-access.js':'seo-access.js','/guide-tour.js':'guide-tour.js','/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
   const font=path.match(/^\/fonts\/([\w.-]+\.(?:ttf|txt))$/);
   const armAsset=['/arm.js','/arm-data.js','/arm.css','/contact-classification.js','/arm-classification.js','/olivia-mail.js'].includes(path)?path.slice(1):null;
   const relative=armAsset || (['/calendar.js','/publication.js','/publication.css'].includes(path)?path.slice(1):staticFiles[path]) || (font?'fonts/'+font[1]:null);
@@ -638,7 +641,7 @@ export function createStudioServer(options = {}) {
    else throw error;
   }
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain'};
-  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||relative.startsWith('publication.')||['index.html','app.js','account.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
+  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||relative.startsWith('publication.')||['mindmap.js','mindmap.css','index.html','app.js','account.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
  }
  const server=http.createServer((req,res)=>serve(req,res).catch(error=>{
   if(res.headersSent){res.end();return;}

@@ -23,6 +23,7 @@ async function setup(t, overrides = {}) {
   if(req.url==='/permissions/me')return res.end(JSON.stringify({data:Object.fromEntries(['gallery','albums','videos','concerts','site_images','site_texts','studio_reporting'].map(collection=>[collection,{read:{access:overrides.reportingReadDenied&&collection==='studio_reporting'?'none':'full',fields:['*']},create:{access:overrides.readOnly?'none':'full',fields:['*']},update:{access:overrides.readOnly?'none':'full',fields:['*']}}]))}));
   if(req.url==='/api/auth/login')return res.end(JSON.stringify({token:'private-crm-token',user:{tenantId:overrides.returnedTenant||'tenant-nathalie',email:'artist@example.test',name:'Artist'}}));
   if(req.url==='/api/auth/me')return res.end(JSON.stringify({user:{tenantId:overrides.returnedTenant||'tenant-nathalie',email:'artist@example.test'}}));
+  if(req.url.startsWith('/api/editorial/'))return res.end(JSON.stringify(req.method==='GET'?{maps:[]}:{ok:true}));
   if(req.url==='/api/pipelines')return res.end(JSON.stringify([{id:'pipeline-1',name:'Artistic proposals'}]));
   if(req.url==='/api/pipelines/pipeline-1')return res.end(JSON.stringify({id:'pipeline-1',name:'Artistic proposals',stages:[{id:'stage-1',name:'New proposal',position:0}]}));
   if(req.url==='/api/clients')return res.end(JSON.stringify(req.method==='POST'?{id:'contact-1',...JSON.parse(body)}:[]));
@@ -385,4 +386,14 @@ test('the subscription view uses the bound CRM tenant and never accepts billing 
  const {request,login,origin}=await setup(t,{tenant:'tenant-nathalie',editorToken:'editor-token',adminEmail:'owner@example.test',serviceEmail:'technical@example.test',servicePassword:'server-secret'});const {cookie}=await login();const headers={Cookie:cookie,Origin:origin};
  const result=await request('/api/subscription',{headers});assert.equal(result.status,200);assert.deepEqual(await result.json(),{amountMinor:1250,currency:'USD',automaticBilling:false});
  assert.equal((await request('/api/subscription',{method:'PATCH',headers,body:'{}'})).status,404);
+});
+
+test('editorial map proxy authenticates, rejects foreign origins and binds the fixed CRM tenant',async t=>{
+ const {request,login,origin,calls}=await setup(t,{tenant:'tenant-nathalie',editorToken:'private-editor-token'});
+ assert.equal((await request('/api/editorial/maps')).status,401);
+ const {cookie}=await login('arm');const headers={Cookie:cookie,Origin:origin,'Content-Type':'application/json'};
+ assert.equal((await request('/api/editorial/maps',{headers})).status,200);
+ assert.equal((await request('/api/editorial/maps',{method:'POST',headers:{...headers,Origin:'https://foreign.test'},body:'{}'})).status,403);
+ const forwarded=calls.find(c=>c.path==='/api/editorial/maps');assert.equal(forwarded.authorization,'Bearer private-crm-token');
+ const other=await setup(t,{tenant:'tenant-nathalie',editorToken:'private-editor-token',returnedTenant:'other-tenant'});assert.equal((await other.login('arm')).response.status,403);
 });
