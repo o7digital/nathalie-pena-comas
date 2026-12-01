@@ -3609,6 +3609,386 @@
             "zh-TW": "Nathalie 的團隊",
             "ja": "Nathalie のチーム"
           }
+        },
+        {
+          "key": "footer:title",
+          "source": "Explora el universo de Nathalie",
+          "english": "Explore Nathalie’s world",
+          "label": "Pie de página · title",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Explora el universo de Nathalie",
+            "en": "Explore Nathalie’s world",
+            "de": "Nathalies Welt entdecken",
+            "fr": "Explorez l’univers de Nathalie",
+            "it": "Esplora il mondo di Nathalie",
+            "sv": "Utforska Nathalies värld",
+            "hu": "Fedezze fel Nathalie világát",
+            "hr": "Istražite Nathalien svijet",
+            "ru": "Откройте мир Натали",
+            "zh-TW": "探索 Nathalie 的音樂世界",
+            "ja": "Nathalie の音楽の世界へ"
+          }
+        },
+        {
+          "key": "footer:profile",
+          "source": "Soprano y repertorio clásico",
+          "english": "Soprano and classical repertoire",
+          "label": "Pie de página · profile",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Soprano y repertorio clásico",
+            "en": "Soprano and classical repertoire",
+            "de": "Sopranistin und klassisches Repertoire",
+            "fr": "Soprano et répertoire classique",
+            "it": "Soprano e repertorio classico",
+            "sv": "Sopran och klassisk repertoar",
+            "hu": "Szoprán és klasszikus repertoár",
+            "hr": "Sopranistica i klasični repertoar",
+            "ru": "Сопрано и классический репертуар",
+            "zh-TW": "女高音與古典曲目",
+            "ja": "ソプラノとクラシックのレパートリー"
+          }
+        },
+        {
+          "key": "footer:concert",
+          "source": "Quinto Elemento: Tierra en vivo",
+          "english": "Quinto Elemento: Tierra live",
+          "label": "Pie de página · concert",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Quinto Elemento: Tierra en vivo",
+            "en": "Quinto Elemento: Tierra live",
+            "de": "Quinto Elemento: Tierra live",
+            "fr": "Quinto Elemento: Tierra en concert",
+            "it": "Quinto Elemento: Tierra in concerto",
+            "sv": "Quinto Elemento: Tierra live",
+            "hu": "Quinto Elemento: Tierra élőben",
+            "hr": "Quinto Elemento: Tierra uživo",
+            "ru": "Quinto Elemento: Tierra в концерте",
+            "zh-TW": "Quinto Elemento: Tierra 現場音樂會",
+            "ja": "Quinto Elemento: Tierra コンサート"
+          }
+        },
+        {
+          "key": "footer:recordings",
+          "source": "Canciones y Spirituosi",
+          "english": "Songs and Spirituosi",
+          "label": "Pie de página · recordings",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Canciones y Spirituosi",
+            "en": "Songs and Spirituosi",
+            "de": "Lieder und Spirituosi",
+            "fr": "Chansons et Spirituosi",
+            "it": "Canzoni e Spirituosi",
+            "sv": "Sånger och Spirituosi",
+            "hu": "Dalok és Spirituosi",
+            "hr": "Pjesme i Spirituosi",
+            "ru": "Песни и Spirituosi",
+            "zh-TW": "歌曲與 Spirituosi",
+            "ja": "歌曲と Spirituosi"
+          }
+        },
+        {
+          "key": "footer:soprano",
+          "source": "Nathalie Peña-Comas · soprano dominicana",
+          "english": "Nathalie Peña-Comas · Dominican soprano",
+          "label": "Pie de página · soprano",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Nathalie Peña-Comas · soprano dominicana",
+            "en": "Nathalie Peña-Comas · Dominican soprano",
+            "de": "Nathalie Peña-Comas · dominikanische Sopranistin",
+            "fr": "Nathalie Peña-Comas · soprano dominicaine",
+            "it": "Nathalie Peña-Comas · soprano dominicana",
+            "sv": "Nathalie Peña-Comas · dominikansk sopran",
+            "hu": "Nathalie Peña-Comas · dominikai szopránénekesnő",
+            "hr": "Nathalie Peña-Comas · dominikanska sopranistica",
+            "ru": "Nathalie Peña-Comas · доминиканская певица, сопрано",
+            "zh-TW": "Nathalie Peña-Comas — 多明尼加女高音",
+            "ja": "Nathalie Peña-Comas — ドミニカ共和国のソプラノ"
+          }
+        },
+        {
+          "key": "footer:biography",
+          "source": "Biografía de Nathalie Peña-Comas",
+          "english": "Nathalie Peña-Comas biography",
+          "label": "Pie de página · biography",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Biografía de Nathalie Peña-Comas",
+            "en": "Nathalie Peña-Comas biography",
+            "de": "Biografie von Nathalie Peña-Comas",
+            "fr": "Biographie de Nathalie Peña-Comas",
+            "it": "Biografia di Nathalie Peña-Comas",
+            "sv": "Nathalie Peña-Comas biografi",
+            "hu": "Nathalie Peña-Comas életrajza",
+            "hr": "Biografija Nathalie Peña-Comas",
+            "ru": "Биография Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 藝術家簡介",
+            "ja": "Nathalie Peña-Comas のプロフィール"
+          }
+        },
+        {
+          "key": "footer:repertoire",
+          "source": "Repertorio de Nathalie Peña-Comas",
+          "english": "Nathalie Peña-Comas repertoire",
+          "label": "Pie de página · repertoire",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Repertorio de Nathalie Peña-Comas",
+            "en": "Nathalie Peña-Comas repertoire",
+            "de": "Repertoire von Nathalie Peña-Comas",
+            "fr": "Répertoire de Nathalie Peña-Comas",
+            "it": "Repertorio di Nathalie Peña-Comas",
+            "sv": "Nathalie Peña-Comas repertoar",
+            "hu": "Nathalie Peña-Comas repertoárja",
+            "hr": "Repertoar Nathalie Peña-Comas",
+            "ru": "Репертуар Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 演唱曲目",
+            "ja": "Nathalie Peña-Comas のレパートリー"
+          }
+        },
+        {
+          "key": "footer:discography",
+          "source": "Discografía de Nathalie Peña-Comas",
+          "english": "Nathalie Peña-Comas discography",
+          "label": "Pie de página · discography",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Discografía de Nathalie Peña-Comas",
+            "en": "Nathalie Peña-Comas discography",
+            "de": "Diskografie von Nathalie Peña-Comas",
+            "fr": "Discographie de Nathalie Peña-Comas",
+            "it": "Discografia di Nathalie Peña-Comas",
+            "sv": "Nathalie Peña-Comas diskografi",
+            "hu": "Nathalie Peña-Comas diszkográfiája",
+            "hr": "Diskografija Nathalie Peña-Comas",
+            "ru": "Дискография Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 唱片作品",
+            "ja": "Nathalie Peña-Comas のディスコグラフィー"
+          }
+        },
+        {
+          "key": "footer:opera",
+          "source": "Addio del passato — Nathalie Peña-Comas",
+          "english": "Addio del passato by Nathalie Peña-Comas",
+          "label": "Pie de página · opera",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Addio del passato — Nathalie Peña-Comas",
+            "en": "Addio del passato by Nathalie Peña-Comas",
+            "de": "Addio del passato mit Nathalie Peña-Comas",
+            "fr": "Addio del passato par Nathalie Peña-Comas",
+            "it": "Addio del passato con Nathalie Peña-Comas",
+            "sv": "Addio del passato med Nathalie Peña-Comas",
+            "hu": "Addio del passato Nathalie Peña-Comas előadásában",
+            "hr": "Addio del passato u izvedbi Nathalie Peña-Comas",
+            "ru": "Addio del passato в исполнении Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 演唱《Addio del passato》",
+            "ja": "Nathalie Peña-Comas による「Addio del passato」"
+          }
+        },
+        {
+          "key": "footer:album",
+          "source": "Quinto Elemento: Tierra — Nathalie Peña-Comas",
+          "english": "Quinto Elemento: Tierra by Nathalie Peña-Comas",
+          "label": "Pie de página · album",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Quinto Elemento: Tierra — Nathalie Peña-Comas",
+            "en": "Quinto Elemento: Tierra by Nathalie Peña-Comas",
+            "de": "Quinto Elemento: Tierra von Nathalie Peña-Comas",
+            "fr": "Quinto Elemento: Tierra par Nathalie Peña-Comas",
+            "it": "Quinto Elemento: Tierra di Nathalie Peña-Comas",
+            "sv": "Quinto Elemento: Tierra av Nathalie Peña-Comas",
+            "hu": "Quinto Elemento: Tierra — Nathalie Peña-Comas albuma",
+            "hr": "Quinto Elemento: Tierra — album Nathalie Peña-Comas",
+            "ru": "Quinto Elemento: Tierra — альбом Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 專輯《Quinto Elemento: Tierra》",
+            "ja": "Nathalie Peña-Comas のアルバム「Quinto Elemento: Tierra」"
+          }
+        },
+        {
+          "key": "footer:santoDomingo",
+          "source": "Quinto Elemento: Tierra en Santo Domingo",
+          "english": "Quinto Elemento: Tierra in Santo Domingo",
+          "label": "Pie de página · santoDomingo",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Quinto Elemento: Tierra en Santo Domingo",
+            "en": "Quinto Elemento: Tierra in Santo Domingo",
+            "de": "Quinto Elemento: Tierra in Santo Domingo",
+            "fr": "Quinto Elemento: Tierra à Saint-Domingue",
+            "it": "Quinto Elemento: Tierra a Santo Domingo",
+            "sv": "Quinto Elemento: Tierra i Santo Domingo",
+            "hu": "Quinto Elemento: Tierra Santo Domingóban",
+            "hr": "Quinto Elemento: Tierra u Santo Domingu",
+            "ru": "Quinto Elemento: Tierra в Санто-Доминго",
+            "zh-TW": "Quinto Elemento: Tierra 聖多明哥音樂會",
+            "ja": "Quinto Elemento: Tierra サントドミンゴ公演"
+          }
+        },
+        {
+          "key": "footer:date",
+          "source": "Nathalie Peña-Comas · 7 de abril de 2027",
+          "english": "Nathalie Peña-Comas · 7 April 2027",
+          "label": "Pie de página · date",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Nathalie Peña-Comas · 7 de abril de 2027",
+            "en": "Nathalie Peña-Comas · 7 April 2027",
+            "de": "Nathalie Peña-Comas · 7. April 2027",
+            "fr": "Nathalie Peña-Comas · 7 avril 2027",
+            "it": "Nathalie Peña-Comas · 7 aprile 2027",
+            "sv": "Nathalie Peña-Comas · 7 april 2027",
+            "hu": "Nathalie Peña-Comas · 2027. április 7.",
+            "hr": "Nathalie Peña-Comas · 7. travnja 2027.",
+            "ru": "Nathalie Peña-Comas · 7 апреля 2027 года",
+            "zh-TW": "Nathalie Peña-Comas — 2027 年 4 月 7 日",
+            "ja": "Nathalie Peña-Comas — 2027年4月7日"
+          }
+        },
+        {
+          "key": "footer:venue",
+          "source": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+          "english": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+          "label": "Pie de página · venue",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "en": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "de": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "fr": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "it": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "sv": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "hu": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "hr": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "ru": "Quinto Elemento: Tierra · Sala Carlos Piantini",
+            "zh-TW": "Quinto Elemento: Tierra — Sala Carlos Piantini 音樂會",
+            "ja": "Quinto Elemento: Tierra — Sala Carlos Piantini 公演"
+          }
+        },
+        {
+          "key": "footer:tickets",
+          "source": "Boletas para Quinto Elemento: Tierra",
+          "english": "Tickets for Quinto Elemento: Tierra",
+          "label": "Pie de página · tickets",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Boletas para Quinto Elemento: Tierra",
+            "en": "Tickets for Quinto Elemento: Tierra",
+            "de": "Karten für Quinto Elemento: Tierra",
+            "fr": "Billets pour Quinto Elemento: Tierra",
+            "it": "Biglietti per Quinto Elemento: Tierra",
+            "sv": "Biljetter till Quinto Elemento: Tierra",
+            "hu": "Jegyek a Quinto Elemento: Tierra koncertre",
+            "hr": "Ulaznice za Quinto Elemento: Tierra",
+            "ru": "Билеты на Quinto Elemento: Tierra",
+            "zh-TW": "Quinto Elemento: Tierra 音樂會門票",
+            "ja": "Quinto Elemento: Tierra のチケット"
+          }
+        },
+        {
+          "key": "footer:sombras",
+          "source": "Sombras Nada Más — Nathalie Peña-Comas",
+          "english": "Sombras Nada Más by Nathalie Peña-Comas",
+          "label": "Pie de página · sombras",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Sombras Nada Más — Nathalie Peña-Comas",
+            "en": "Sombras Nada Más by Nathalie Peña-Comas",
+            "de": "Sombras Nada Más mit Nathalie Peña-Comas",
+            "fr": "Sombras Nada Más par Nathalie Peña-Comas",
+            "it": "Sombras Nada Más con Nathalie Peña-Comas",
+            "sv": "Sombras Nada Más med Nathalie Peña-Comas",
+            "hu": "Sombras Nada Más Nathalie Peña-Comas előadásában",
+            "hr": "Sombras Nada Más u izvedbi Nathalie Peña-Comas",
+            "ru": "Sombras Nada Más в исполнении Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 演唱《Sombras Nada Más》",
+            "ja": "Nathalie Peña-Comas による「Sombras Nada Más」"
+          }
+        },
+        {
+          "key": "footer:esclavo",
+          "source": "Esclavo y Amo — Nathalie Peña-Comas",
+          "english": "Esclavo y Amo by Nathalie Peña-Comas",
+          "label": "Pie de página · esclavo",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Esclavo y Amo — Nathalie Peña-Comas",
+            "en": "Esclavo y Amo by Nathalie Peña-Comas",
+            "de": "Esclavo y Amo mit Nathalie Peña-Comas",
+            "fr": "Esclavo y Amo par Nathalie Peña-Comas",
+            "it": "Esclavo y Amo con Nathalie Peña-Comas",
+            "sv": "Esclavo y Amo med Nathalie Peña-Comas",
+            "hu": "Esclavo y Amo Nathalie Peña-Comas előadásában",
+            "hr": "Esclavo y Amo u izvedbi Nathalie Peña-Comas",
+            "ru": "Esclavo y Amo в исполнении Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 演唱《Esclavo y Amo》",
+            "ja": "Nathalie Peña-Comas による「Esclavo y Amo」"
+          }
+        },
+        {
+          "key": "footer:besame",
+          "source": "Bésame Mucho — Nathalie Peña-Comas",
+          "english": "Bésame Mucho by Nathalie Peña-Comas",
+          "label": "Pie de página · besame",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Bésame Mucho — Nathalie Peña-Comas",
+            "en": "Bésame Mucho by Nathalie Peña-Comas",
+            "de": "Bésame Mucho mit Nathalie Peña-Comas",
+            "fr": "Bésame Mucho par Nathalie Peña-Comas",
+            "it": "Bésame Mucho con Nathalie Peña-Comas",
+            "sv": "Bésame Mucho med Nathalie Peña-Comas",
+            "hu": "Bésame Mucho Nathalie Peña-Comas előadásában",
+            "hr": "Bésame Mucho u izvedbi Nathalie Peña-Comas",
+            "ru": "Bésame Mucho в исполнении Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 演唱《Bésame Mucho》",
+            "ja": "Nathalie Peña-Comas による「Bésame Mucho」"
+          }
+        },
+        {
+          "key": "footer:secreto",
+          "source": "Secreto de Amor — Nathalie Peña-Comas",
+          "english": "Secreto de Amor by Nathalie Peña-Comas",
+          "label": "Pie de página · secreto",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Secreto de Amor — Nathalie Peña-Comas",
+            "en": "Secreto de Amor by Nathalie Peña-Comas",
+            "de": "Secreto de Amor mit Nathalie Peña-Comas",
+            "fr": "Secreto de Amor par Nathalie Peña-Comas",
+            "it": "Secreto de Amor con Nathalie Peña-Comas",
+            "sv": "Secreto de Amor med Nathalie Peña-Comas",
+            "hu": "Secreto de Amor Nathalie Peña-Comas előadásában",
+            "hr": "Secreto de Amor u izvedbi Nathalie Peña-Comas",
+            "ru": "Secreto de Amor в исполнении Nathalie Peña-Comas",
+            "zh-TW": "Nathalie Peña-Comas 演唱《Secreto de Amor》",
+            "ja": "Nathalie Peña-Comas による「Secreto de Amor」"
+          }
+        },
+        {
+          "key": "footer:souvenir",
+          "source": "Souvenir Latino — Ensemble Spirituosi",
+          "english": "Souvenir Latino by Ensemble Spirituosi",
+          "label": "Pie de página · souvenir",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Souvenir Latino — Ensemble Spirituosi",
+            "en": "Souvenir Latino by Ensemble Spirituosi",
+            "de": "Souvenir Latino von Ensemble Spirituosi",
+            "fr": "Souvenir Latino par Ensemble Spirituosi",
+            "it": "Souvenir Latino di Ensemble Spirituosi",
+            "sv": "Souvenir Latino av Ensemble Spirituosi",
+            "hu": "Souvenir Latino — az Ensemble Spirituosi albuma",
+            "hr": "Souvenir Latino — album ansambla Ensemble Spirituosi",
+            "ru": "Souvenir Latino — альбом Ensemble Spirituosi",
+            "zh-TW": "Ensemble Spirituosi 專輯《Souvenir Latino》",
+            "ja": "Ensemble Spirituosi のアルバム「Souvenir Latino」"
+          }
         }
       ]
     },

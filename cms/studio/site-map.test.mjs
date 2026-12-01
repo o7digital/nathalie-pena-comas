@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {parse} from '@astrojs/compiler';
 import siteMap from './site-map.json' with {type:'json'};
+import footerCopy from '../../src/data/footer-discovery-copy.json' with {type:'json'};
 
 test('the editorial map includes current artist copy, navigation, recordings, assistant and privacy page',()=>{
  const fields=new Map(siteMap.sections.flatMap(section=>section.fields.map(field=>[field.key,field])));
@@ -12,10 +13,14 @@ test('the editorial map includes current artist copy, navigation, recordings, as
  for(const section of siteMap.sections){assert.equal(new Set(section.fields.map(field=>field.key)).size,section.fields.length);assert(section.fields.every(field=>typeof field.source==='string'&&typeof field.label==='string'));}
  // Seed each assistant language from its actual existing copy, not an English fallback.
  const greeting=fields.get('olivia:greeting');assert.match(greeting.localizations.fr,/Bonjour/);assert.match(greeting.localizations.es,/Hola/);assert.equal(Object.keys(greeting.localizations).length,11);
+ for(const [key,value] of Object.entries(footerCopy.es)){
+  const field=fields.get('footer:'+key);assert(field,`Missing footer field: ${key}`);assert.equal(field.source,value);
+  for(const locale of Object.keys(footerCopy))assert.equal(field.localizations[locale],footerCopy[locale][key]);
+ }
 });
 
 test('homepage and privacy editorial text does not bypass the content editor',async()=>{
- const components=['Hero','Story','Biography','International','Releases','ListeningDialog','Schedule','ConcertRow','Repertoire','Contemporary','Videos','Editorial','Spirituosi','Gallery','Newsletter','Footer','Header','Dialogs','Privacy'];
+ const components=['Hero','Story','Biography','International','Releases','ListeningDialog','Schedule','ConcertRow','Repertoire','Contemporary','Videos','Editorial','Spirituosi','Gallery','Newsletter','Footer','FooterDiscovery','Header','Dialogs','Privacy'];
  const uneditable=[];
  for(const name of components){
   const {ast}=await parse(await readFile(new URL(`../../src/components/${name}.astro`,import.meta.url),'utf8'));

@@ -2,6 +2,7 @@ import {readContent,contentImage,localizedRecord,biographyText} from '../lib/cms
 import {locales,localizer} from '../data/locales';
 import {translations,type Locale} from '../data/translations';
 import siteMap from '../../cms/studio/site-map.json';
+import {footerDiscoveryCopy} from '../data/footer-discovery';
 
 // Build-time intermediate, consumed and removed by build-preview.mjs.
 export async function GET(){
@@ -9,8 +10,8 @@ export async function GET(){
  const content:Record<string,Awaited<ReturnType<typeof readContent>>>={};
  for(const collection of ['gallery','albums','videos','concerts','site_images'])content[collection]=await readContent(collection);
  for(const {code} of locales){
-  const l=localizer(code),t=translations[code];
-  texts[code]=siteMap.sections.flatMap(section=>section.fields.map(field=>({section:section.id,value:field.key.startsWith('translation:')?t[field.key.slice(12) as keyof typeof t]:field.key.startsWith('biography:')?biographyText(field.key.slice(10),code):l(field.source,field.english),target:{key:field.key}})));
+  const l=localizer(code),t=translations[code],footer=footerDiscoveryCopy(code);
+  texts[code]=siteMap.sections.flatMap(section=>section.fields.map(field=>({section:section.id,value:field.key.startsWith('translation:')?t[field.key.slice(12) as keyof typeof t]:field.key.startsWith('footer:')?footer[field.key.slice(7) as keyof typeof footer]:field.key.startsWith('biography:')?biographyText(field.key.slice(10),code):l(field.source,field.english),target:{key:field.key}})));
   for(const collection of ['gallery','albums','videos','concerts'])for(const row of content[collection]||[]){
    for(const field of ['title','detail','credit','ensemble','venue','city'])if(row[field as keyof typeof row])texts[code].push({section:collection,value:localizedRecord(collection,row.id,field,code as Locale,String(row[field as keyof typeof row])),target:{collection,id:row.id,field}});
    if(['albums','videos'].includes(collection))for(const section of ['repertorio',...(collection==='albums'?['contemporary']:[])])for(const field of ['title','detail'])if(row[field as keyof typeof row])texts[code].push({section,value:localizedRecord(collection,row.id,field,code as Locale,String(row[field as keyof typeof row])),target:{collection,id:row.id,field}});

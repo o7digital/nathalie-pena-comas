@@ -4,6 +4,7 @@ import repertoire from '../../src/data/repertoire.json' with {type:'json'};
 import officialLinks from '../../src/data/official-links.json' with {type:'json'};
 import {biographyCopy,biographyLabels} from '../../src/data/biography-copy.mjs';
 import contactCopy from '../../src/data/contact-copy.json' with {type:'json'};
+import footerCopy from '../../src/data/footer-discovery-copy.json' with {type:'json'};
 const specs=[
  ['home','Inicio','home','home','Hero','hero'],['concerts','Agenda','calendar','schedule','Schedule,ConcertRow',null,'concerts'],['about','La artista','photo','about','Story,Biography,BiographyProse','story'],
  ['voice','Trayectoria','briefcase','voice','International'],['albums','Discografía','album','music','Releases,ListeningDialog',null,'albums'],
@@ -11,7 +12,7 @@ const specs=[
  ['contemporary','Contemporáneo','album','contemporain','Contemporary'],
  ['videos','Vídeos','video','media','Videos',null,'videos'],['news','Prensa y noticias','text','news','Editorial','press'],
  ['spirituosi','Spirituosi','people','spirituosi','Spirituosi','spirituosi'],['gallery','Galería','photo','gallery','Gallery',null,'gallery'],
- ['newsletter','Newsletter','text','newsletter','Newsletter'],['contact','Contacto','people','contact','Footer'],
+ ['newsletter','Newsletter','text','newsletter','Newsletter'],['contact','Contacto','people','contact','Footer,FooterDiscovery'],
  ['settings','Idiomas y ajustes','layout','home','Header,Dialogs,SocialLinks,@Base'],
  ['privacy','Privacidad','text','','Privacy',null,null,'privacy'],
 ];
@@ -51,6 +52,7 @@ for(const [id,title,icon,anchor,components,image,collection,page='home']of specs
   if((id==='privacy')!==(key==='privacyDetails'))continue;
   fields.set('contact:'+key,{key:'contact:'+key,source,english:contactCopy.en[key],label:'Formulario · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(contactCopy).map(([locale,values])=>[locale,values[key]]))});
  }
+ if(id==='contact')for(const [key,source]of Object.entries(footerCopy.es))fields.set('footer:'+key,{key:'footer:'+key,source,english:footerCopy.en[key],label:'Pie de página · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(footerCopy).map(([locale,values])=>[locale,values[key]]))});
  if(id==='settings') {
   for(const row of navigation)if(!fields.has('copy:'+row.en))fields.set('copy:'+row.en,{key:'copy:'+row.en,source:row.es,english:row.en,label:'Navegación · '+row.es,auxiliary:false});
   for(const row of profiles)fields.set('copy:'+row.name,{key:'copy:'+row.name,source:row.name,english:row.name,label:'Nombre de la red social',auxiliary:false});

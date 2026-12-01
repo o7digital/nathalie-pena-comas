@@ -5,11 +5,13 @@ import {translations,type Locale} from '../data/translations';
 import {navigation,sectionHref} from '../data/navigation';
 import ContactForm from './ContactForm.astro';
 import {contactCopy} from '../data/contact';
+import FooterDiscovery from './FooterDiscovery.astro';
 interface Props {lang:Locale}const {lang}=Astro.props;const l = localizer(lang);const t=translations[lang];
 const contact=contactCopy(lang);
 const isHome=Astro.url.pathname===`/${lang}/`;
 ---
 <footer class="footer"><section class="footer-top section" id="contact" aria-label={l("Contacto profesional", "Professional contact")}><a href={sectionHref('home',lang,isHome)} class="brand official-brand" aria-label={`Nathalie Peña-Comas — ${l("Inicio", "Home")}`}><img src="/logo-npc.png" alt="Nathalie Peña Comas — NPC" width="529" height="330" /></a><div class="contact-content"><div class="kicker">{t.navContact}</div><h2 class="contact-heading">{contact.title}</h2><p class="contact-intro">{contact.intro}</p><ContactForm lang={lang} /></div></section><SocialLinks lang={lang}/><nav class="footer-navigation" aria-label={l("Navegación del pie de página", "Footer navigation")}>{navigation.map(({id,...labels})=><a href={sectionHref(id,lang,isHome)}>{l(labels.es, labels.en)}</a>)}</nav>
+<FooterDiscovery lang={lang} isHome={isHome}/>
 <div class="footer-return"><a class="back-to-top" href="#top"><span>{l("Volver arriba", "Back to top")}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></a></div>
 <div class="footer-bottom"><span>{l("© 2026 NATHALIE PEÑA-COMAS")}</span><div class="footer-links"><a href={`/${lang}/privacy/`}>{t.privacy}</a><button class="privacy-button" data-preferences>{t.preferences}</button></div></div></footer>
 
