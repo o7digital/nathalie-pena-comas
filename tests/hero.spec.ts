@@ -34,17 +34,17 @@ function state(page: Page, value: number) {
  return page.evaluate(value => (window as unknown as { heroVideoTest: { state(value:number):void } }).heroVideoTest.state(value), value);
 }
 
-test('silent Sombras video starts at fifteen seconds and plays for thirty-five seconds before the slideshow', async ({ page }) => {
+test('silent Sombras video plays from fifteen seconds to one minute before the slideshow', async ({ page }) => {
  await mockYouTube(page);
  await freezeClock(page);
  await page.goto('/es/');
  await expect(page.locator('.signature-hero')).toHaveClass(/is-video-intro/);
  const frame = page.locator('[data-hero-player] iframe');
- await expect(frame).toHaveAttribute('src', /HbRmwVkSP8Q\?autoplay=1&mute=1&playsinline=1&start=15&/);
+ await expect(frame).toHaveAttribute('src', /HbRmwVkSP8Q\?autoplay=1&mute=1&playsinline=1&start=15&end=60&/);
  await expect(frame).toHaveAttribute('title', 'Nathalie Peña-Comas — Sombras Nada Más');
  await expect(frame).toHaveAttribute('data-muted', 'true');
  await expect(page.locator('.hero-biography')).toContainText('Alta Gracia');
- await page.clock.fastForward(34900);
+ await page.clock.fastForward(44900);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await expect(frame).toHaveCount(1);
  await page.clock.fastForward(100);
@@ -74,16 +74,17 @@ test('sound can be enabled and muted with the keyboard, and replay starts muted 
  const frame = page.locator('[data-hero-player] iframe');
  await expect(sound).toBeEnabled();
  await expect(sound).toHaveAttribute('aria-pressed','false');
+ await expect(sound).toHaveText('Activar sonido · OFF');
  await expect(frame).toHaveAttribute('data-muted','true');
  await sound.focus();
  await sound.press('Enter');
- await expect(page.locator('[data-hero-sound]')).toHaveText('Silenciar');
+ await expect(page.locator('[data-hero-sound]')).toHaveText('Silenciar · ON');
  await expect(page.locator('[data-hero-sound]')).toHaveAttribute('aria-pressed','true');
  await expect(frame).toHaveAttribute('data-muted','false');
  await page.locator('[data-hero-sound]').press('Space');
  await expect(frame).toHaveAttribute('data-muted','true');
  await sound.click();
- await page.clock.fastForward(34000);
+ await page.clock.fastForward(44000);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await state(page, 0);
  await expect(page.locator('[data-hero-sound]')).toBeHidden();
@@ -96,13 +97,30 @@ test('sound can be enabled and muted with the keyboard, and replay starts muted 
  await expect(frame).toHaveAttribute('src', /[?&]start=15&/);
 });
 
+test('a first visit keeps the introduction ready while privacy preferences are open', async ({ page }) => {
+ await page.addInitScript(() => localStorage.removeItem('npc-consent-v1'));
+ await mockYouTube(page);
+ await freezeClock(page);
+ await page.goto('/fr/');
+ await expect(page.locator('#consent-modal')).toBeVisible();
+ const frame = page.locator('[data-hero-player] iframe');
+ await expect(frame).toHaveCount(1);
+ await page.clock.fastForward(20000);
+ await expect(page.locator('.signature-hero')).toHaveClass(/is-video-intro/);
+ await page.locator('[data-consent="reject"]').click();
+ await page.clock.fastForward(44900);
+ await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
+ await page.clock.fastForward(100);
+ await expect(page.locator('[data-hero-slide]').nth(0)).toHaveClass(/is-active/);
+});
+
 test('intro can be paused, skipped with keyboard focus retained, and replayed', async ({ page }) => {
  await mockYouTube(page);
  await freezeClock(page);
  await page.goto('/fr/');
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.locator('[data-hero-pause]').click();
- await page.clock.fastForward(40000);
+ await page.clock.fastForward(60000);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.locator('[data-hero-pause]').click();
  await page.clock.fastForward(1000);
@@ -129,13 +147,13 @@ test('the intro pauses during the complete video dialog and full playback still 
  await page.locator('#load-video').click();
  await expect(page.locator('#video-container iframe')).toHaveAttribute('src', /HbRmwVkSP8Q\?autoplay=1&rel=0$/);
  await page.keyboard.press('Escape');
- await page.clock.fastForward(29900);
+ await page.clock.fastForward(39900);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.clock.fastForward(100);
  await expect(page.locator('[data-hero-slide]').nth(0)).toHaveClass(/is-active/);
 });
 
-test('buffering and a hidden tab do not consume the thirty-five seconds of actual playback', async ({ page }) => {
+test('buffering and a hidden tab do not consume the forty-five seconds of actual playback', async ({ page }) => {
  await mockYouTube(page);
  await freezeClock(page);
  await page.goto('/en/');
@@ -154,7 +172,7 @@ test('buffering and a hidden tab do not consume the thirty-five seconds of actua
   Object.defineProperty(document, 'hidden', {configurable:true,value:false});
   document.dispatchEvent(new Event('visibilitychange'));
  });
- await page.clock.fastForward(29900);
+ await page.clock.fastForward(39900);
  await expect(page.locator('[data-hero-video]')).toHaveClass(/is-active/);
  await page.clock.fastForward(100);
  await expect(page.locator('[data-hero-slide]').nth(0)).toHaveClass(/is-active/);

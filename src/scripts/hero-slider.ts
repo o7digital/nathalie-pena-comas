@@ -27,7 +27,9 @@ if (hero) {
   sound.hidden = !intro;
   sound.disabled = !playerReady;
   sound.setAttribute('aria-pressed', String(!muted));
-  sound.textContent = (muted ? sound.dataset.enableLabel : sound.dataset.muteLabel) ?? '';
+  const label = (muted ? sound.dataset.enableLabel : sound.dataset.muteLabel) ?? '';
+  sound.setAttribute('aria-label', label);
+  sound.textContent = `${label} · ${muted ? 'OFF' : 'ON'}`;
  };
  const blocked = () => document.hidden || !inView || !!document.querySelector('dialog[open]');
  const show = (index: number) => {
@@ -52,6 +54,8 @@ if (hero) {
  const schedule = () => {
   clearInterval(timer);
   timer = undefined;
+  clearTimeout(watchdog);
+  watchdog = undefined;
   if (intro) {
    if (started !== undefined) remaining = Math.max(0, remaining - (performance.now() - started));
    started = undefined;
@@ -62,7 +66,7 @@ if (hero) {
     if (playing) {
      started = performance.now();
      timer = setTimeout(finishIntro, remaining);
-    }
+    } else watchdog = setTimeout(finishIntro, 8000);
    }
   } else if (!paused && !blocked() && !hero.matches(':focus-within')) {
    timer = setInterval(() => show((current + 1) % slides.length), 5000);
@@ -97,14 +101,14 @@ if (hero) {
   clearInterval(timer);
   // Reserve the full-screen film immediately, including while YouTube loads.
   show(0);
-  watchdog = setTimeout(finishIntro, 8000);
+  schedule();
   try {
    const api = await loadYouTubePlayer();
    if (!intro || generation !== attempt) return;
    const frame = document.createElement('iframe');
    frame.title = 'Nathalie Peña-Comas — ' + heroVideo.title;
    const url = new URL('https://www.youtube-nocookie.com/embed/' + heroVideo.id);
-   url.search = new URLSearchParams({ autoplay:'1', mute:'1', playsinline:'1', start:String(heroVideo.startSeconds), controls:'0', disablekb:'1', enablejsapi:'1', rel:'0', origin:location.origin }).toString();
+   url.search = new URLSearchParams({ autoplay:'1', mute:'1', playsinline:'1', start:String(heroVideo.startSeconds), end:String(heroVideo.startSeconds + heroVideo.durationSeconds), controls:'0', disablekb:'1', enablejsapi:'1', rel:'0', origin:location.origin }).toString();
    frame.src = url.href;
    frame.allow = 'autoplay; encrypted-media; fullscreen';
    frame.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -116,8 +120,7 @@ if (hero) {
      target.mute();
      playerReady = true;
      updateSound();
-     if (!paused && !blocked()) target.playVideo();
-     else target.pauseVideo();
+     schedule();
     },
     onStateChange: ({ data }) => {
      if (!intro || generation !== attempt) return;
