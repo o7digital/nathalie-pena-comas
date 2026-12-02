@@ -329,8 +329,8 @@ export function createStudioServer(options = {}) {
     s.sessionId=randomUUID();s.until=Date.now()+7*86400000; setSession(res,s); attempts.delete(key); return send(res,{ok:true});
    }
    const s=await authenticated(req,res);
-   const editorial=path.match(/^\/api\/editorial\/(maps(?:\/delete)?|drafts(?:\/(?:prepare|delete))?)$/);
-   if(editorial){if(!((req.method==='GET'&&['maps','drafts'].includes(editorial[1]))||req.method==='POST'))throw new ApiError(405,'Método no permitido.');const token=await crmTokenFor(s);return send(res,await upstream(config.crm,'/editorial/'+editorial[1],token,req.method,req.method==='GET'?undefined:await jsonBody(req,600000)));}
+   const editorial=path.match(/^\/api\/editorial\/(access|maps(?:\/delete)?|drafts(?:\/(?:prepare|delete))?)$/);
+   if(editorial){if(!((req.method==='GET'&&['access','maps','drafts'].includes(editorial[1]))||(req.method==='POST'&&editorial[1]!=='access')))throw new ApiError(405,'Método no permitido.');const token=await crmTokenFor(s);return send(res,await upstream(config.crm,'/editorial/'+editorial[1],token,req.method,req.method==='GET'?undefined:await jsonBody(req,600000)));}
 
    if(path==='/api/account'&&req.method==='GET')return send(res,await accountSecurity.status(s));
    if(path==='/api/account/password/request'&&req.method==='POST'){

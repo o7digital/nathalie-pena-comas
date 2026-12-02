@@ -393,6 +393,9 @@ test('editorial map proxy authenticates, rejects foreign origins and binds the f
  assert.equal((await request('/api/editorial/maps')).status,401);
  const {cookie}=await login('arm');const headers={Cookie:cookie,Origin:origin,'Content-Type':'application/json'};
  assert.equal((await request('/api/editorial/maps',{headers})).status,200);
+ assert.equal((await request('/api/editorial/access',{headers})).status,200);
+ assert.equal((await request('/api/editorial/access',{method:'POST',headers,body:'{}'})).status,405);
+ assert.equal((await request('/api/editorial/administration',{headers})).status,404);
  assert.equal((await request('/api/editorial/maps',{method:'POST',headers:{...headers,Origin:'https://foreign.test'},body:'{}'})).status,403);
  const forwarded=calls.find(c=>c.path==='/api/editorial/maps');assert.equal(forwarded.authorization,'Bearer private-crm-token');
  const other=await setup(t,{tenant:'tenant-nathalie',editorToken:'private-editor-token',returnedTenant:'other-tenant'});assert.equal((await other.login('arm')).response.status,403);
