@@ -6,18 +6,11 @@ export function footerDiscoveryCopy(lang: Locale) {
  return Object.fromEntries(Object.entries(copy[lang]).map(([key, value]) => [key, textOverride(`footer:${key}`, lang) ?? value])) as Record<keyof typeof copy.es, string>;
 }
 
-// Specific brand, work and event queries from the agreed 100-expression list.
+// Specific work, event and repertoire queries from the agreed 100-expression list.
 // Selection reflects relevance, not measured keyword difficulty or rankings.
 export const footerDiscoveryGroups = [
- { key: 'profile', topics: [
-  { key: 'soprano', section: 'about' },
-  { key: 'biography', section: 'about' },
-  { key: 'repertoire', section: 'repertorio' },
-  { key: 'discography', section: 'collection' },
-  { key: 'opera', section: 'media' },
- ] },
  { key: 'concert', topics: [
-  { key: 'album', section: 'music' },
+  { key: 'live', section: 'schedule' },
   { key: 'santoDomingo', section: 'schedule' },
   { key: 'date', section: 'schedule' },
   { key: 'venue', section: 'schedule' },
@@ -27,7 +20,14 @@ export const footerDiscoveryGroups = [
   { key: 'sombras', section: 'contemporain' },
   { key: 'esclavo', section: 'contemporain' },
   { key: 'besame', section: 'contemporain' },
+  { key: 'luna', section: 'contemporain' },
   { key: 'secreto', section: 'contemporain' },
+ ] },
+ { key: 'profile', topics: [
+  { key: 'soprano', section: 'about' },
+  { key: 'opera', section: 'media' },
+  { key: 'sacred', section: 'repertorio' },
   { key: 'souvenir', section: 'spirituosi' },
+  { key: 'chamber', section: 'spirituosi' },
  ] },
 ] as const;

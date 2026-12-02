@@ -31,6 +31,7 @@ test('all 22 public pages render 15 translated footer links with working destina
    for (const link of links) {
     const key = attr(link, 'data-footer-topic') as keyof typeof copy.es;
     expect(text(link)).toBe(copy[lang][key]);
+    expect(text(link)).not.toMatch(/Nathalie|Peña[\s-]?Comas/i);
     const destination = new URL(attr(link, 'href')!, `https://www.nathaliepenacomas.net/${lang}/${suffix}`);
     if (destination.origin === 'https://www.nathaliepenacomas.net') {
      expect(destination.pathname).toBe(`/${lang}/`);
@@ -77,7 +78,7 @@ for (const lang of languages) test(`${lang}: footer links stay readable and fit 
 test('footer on a utility page returns to the same language and the requested section', async ({ page }) => {
  await page.emulateMedia({ reducedMotion: 'reduce' });
  await page.goto('/fr/privacy/');
- await page.locator('[data-footer-topic="repertoire"]').click();
- await expect(page).toHaveURL(/\/fr\/#repertorio$/);
- await expect(page.locator('#repertorio')).toBeVisible();
+ await page.locator('[data-footer-topic="chamber"]').click();
+ await expect(page).toHaveURL(/\/fr\/#spirituosi$/);
+ await expect(page.locator('#spirituosi')).toBeVisible();
 });
