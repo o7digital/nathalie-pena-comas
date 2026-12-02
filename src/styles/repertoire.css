@@ -140,7 +140,7 @@
  .repertoire-listening>header { display:block; }
  .repertoire-listening h3 { margin:15px 0 20px; font-size:34px; }
  .repertoire-listening-grid { grid-template-columns:1fr; gap:25px; }
- .repertoire-next { gap:15px; }
+ .repertoire-next { gap:clamp(10px,3.8vw,15px); }
  .repertoire-next>span { font-size:12px; max-width:75px; }
  .repertoire-next>strong { font-size:26px; }
  .contemporary-section { padding:60px 24px 70px; }

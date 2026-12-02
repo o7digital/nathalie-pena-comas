@@ -26,7 +26,7 @@ test('every language has consistent custom-domain canonical, alternates, social 
 });
 test('robots and sitemap use the official domain and omit private content and printable CVs',async({request})=>{
  const robots=await request.get('/robots.txt');expect(await robots.text()).toContain(`Sitemap: ${canonicalOrigin}/sitemap.xml`);
- const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);const xml=await sitemap.text(),locations=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);expect(locations).toHaveLength(22);expect(new Set(locations).size).toBe(22);
+ const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);const xml=await sitemap.text(),locations=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);expect(locations).toHaveLength(33);expect(new Set(locations).size).toBe(33);
  for(const location of locations)expect(location.startsWith(canonicalOrigin+'/')).toBe(true);
  expect(xml).not.toMatch(/vercel\.app|\/cv\/|_studio|studio-snapshot/);
  const cv=await request.get('/es/cv/');expect(await cv.text()).toMatch(/name="robots" content="noindex, follow"/);

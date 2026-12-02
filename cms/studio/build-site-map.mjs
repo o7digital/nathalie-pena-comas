@@ -5,8 +5,11 @@ import officialLinks from '../../src/data/official-links.json' with {type:'json'
 import {biographyCopy,biographyLabels} from '../../src/data/biography-copy.mjs';
 import contactCopy from '../../src/data/contact-copy.json' with {type:'json'};
 import footerCopy from '../../src/data/footer-discovery-copy.json' with {type:'json'};
+import concertCopy from '../../src/data/concert-page-copy.json' with {type:'json'};
+import concertDetails from '../../src/data/concert-details.json' with {type:'json'};
 const specs=[
  ['home','Inicio','home','home','Hero','hero'],['concerts','Agenda','calendar','schedule','Schedule,ConcertRow',null,'concerts'],['about','La artista','photo','about','Story,Biography,BiographyProse','story'],
+ ['concert','Concierto · Santo Domingo','calendar','concert-details','ConcertPage',null,null,concertDetails.path],
  ['voice','Trayectoria','briefcase','voice','International'],['albums','Discografía','album','music','Releases,ListeningDialog',null,'albums'],
  ['repertorio','Repertorio clásico','album','repertorio','Repertoire'],
  ['contemporary','Contemporáneo','album','contemporain','Contemporary'],
@@ -53,6 +56,10 @@ for(const [id,title,icon,anchor,components,image,collection,page='home']of specs
   fields.set('contact:'+key,{key:'contact:'+key,source,english:contactCopy.en[key],label:'Formulario · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(contactCopy).map(([locale,values])=>[locale,values[key]]))});
  }
  if(id==='contact')for(const [key,source]of Object.entries(footerCopy.es))fields.set('footer:'+key,{key:'footer:'+key,source,english:footerCopy.en[key],label:'Pie de página · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(footerCopy).map(([locale,values])=>[locale,values[key]]))});
+ if(id==='concert'||id==='concerts')for(const [key,source]of Object.entries(concertCopy.es)){
+  if(id==='concerts'&&!['intro','heading'].includes(key))continue;
+  fields.set('concertPage:'+key,{key:'concertPage:'+key,source,english:concertCopy.en[key],label:'Concierto · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(concertCopy).map(([locale,values])=>[locale,values[key]]))});
+ }
  if(id==='settings') {
   for(const row of navigation)if(!fields.has('copy:'+row.en))fields.set('copy:'+row.en,{key:'copy:'+row.en,source:row.es,english:row.en,label:'Navegación · '+row.es,auxiliary:false});
   for(const row of profiles)fields.set('copy:'+row.name,{key:'copy:'+row.name,source:row.name,english:row.name,label:'Nombre de la red social',auxiliary:false});

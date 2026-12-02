@@ -36,7 +36,7 @@ export function mountVisualEditor(root,{section,rows,photos,valueOf,photoOf,onTe
  const htmlOf=(row,value)=>row.rich?safeHtml(value):esc(value);
  const anyEditable=()=>rows.some(row=>canEdit(row.target))||photos.some(row=>canEdit(row));
  const targets=new Map(),imageNodes=new Map();
- const pageFor=(section,prefs)=>`/${prefs.locale||'es'}/${section.page==='privacy'?'privacy/':''}`;
+ const pageFor=(section,prefs)=>`/${prefs.locale||'es'}/${section.page==='privacy'?'privacy/':section.page&&section.page!=='home'?section.page:''}`;
  const sourcePage=pageFor(section,prefs),welcome=inspector.innerHTML;
  const listeners=[],frameListeners=[],originalAttributes=new Map();
  const attributes=['contenteditable','role','aria-label','aria-multiline','aria-readonly','spellcheck','title','tabindex','data-studio-editable','data-studio-photo','data-studio-selected','data-studio-kind','data-studio-locked'];

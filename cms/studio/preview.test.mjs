@@ -5,6 +5,7 @@ import {once} from 'node:events';
 import {parse} from 'parse5';
 import {annotatePreview,previewDocument,previewPath,assetPath,proxyCss} from './preview.mjs';
 import {createStudioServer} from './server.mjs';
+import concertDetails from '../../src/data/concert-details.json' with {type:'json'};
 const nodes=html=>{const result=[];const walk=n=>{result.push(n);for(const child of n.childNodes||[])walk(child);};walk(parse(html));return result;};
 const attribute=(node,key)=>node.attrs?.find(a=>a.name===key)?.value;
 
@@ -32,6 +33,8 @@ test('preview retains design resources, strips executable content, navigation si
  assert(all.some(node=>node.tagName==='meta'&&attribute(node,'name')==='nathalie-preview'));
  for(const page of ['https://other.test','//other.test','/../secret','/es/../api/','/en/%2e%2e/','/admin/','/es/?token=x',null])assert.throws(()=>previewPath(page));
  assert.equal(previewPath('/fr/privacy/'),'/_studio/pages/fr__privacy.json');
+ assert.equal(previewPath(`/es/${concertDetails.path}`),`/_studio/pages/es__${concertDetails.path.slice(0,-1).replaceAll('/','__')}.json`);
+ for(const path of ['/es/concerts/other/','/es/'+concertDetails.path+'?token=x','/es/'+concertDetails.path+'../'])assert.throws(()=>previewPath(path));
  assert.throws(()=>previewDocument({page:'/en/',html},'/es/','https://preview.test'));
 });
 test('adjacent text expressions and punctuation remain separately editable without matching inside words',()=>{

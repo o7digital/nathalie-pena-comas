@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { parse } from 'parse5';
 import { readFileSync } from 'node:fs';
+import concertDetails from '../src/data/concert-details.json' with {type:'json'};
 const copy = JSON.parse(readFileSync(new URL('../src/data/footer-discovery-copy.json', import.meta.url), 'utf8')) as Record<string, Record<string, string>>;
 
 type Element = { tagName?: string; attrs?: { name: string; value: string }[]; childNodes?: Element[]; value?: string };
@@ -34,8 +35,13 @@ test('all 22 public pages render 15 translated footer links with working destina
     expect(text(link)).not.toMatch(/Nathalie|Peña[\s-]?Comas/i);
     const destination = new URL(attr(link, 'href')!, `https://www.nathaliepenacomas.net/${lang}/${suffix}`);
     if (destination.origin === 'https://www.nathaliepenacomas.net') {
-     expect(destination.pathname).toBe(`/${lang}/`);
-     expect(homeIds.has(destination.hash.slice(1)), `${lang}: ${destination.hash}`).toBe(true);
+     if (['live','santoDomingo','date','venue','tickets'].includes(key)) {
+      expect(destination.pathname).toBe(`/${lang}/${concertDetails.path}`);
+      expect((await request.get(destination.pathname)).status()).toBe(200);
+     } else {
+      expect(destination.pathname).toBe(`/${lang}/`);
+      expect(homeIds.has(destination.hash.slice(1)), `${lang}: ${destination.hash}`).toBe(true);
+     }
     } else {
      expect(key).toBe('tickets');
      expect(ticket, 'Ticket link must match the published concert in the agenda').toBeDefined();

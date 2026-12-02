@@ -10,35 +10,43 @@ import { sectionImage, heroImageSizes } from '../lib/cms';
 import { translations, type Locale } from '../data/translations';
 import { locales, localizer } from '../data/locales';
 import { artist, recordings } from '../data/music';
-interface Props { lang: Locale; privacy?: boolean }
-const { lang, privacy = false } = Astro.props;
+interface Props {
+ lang: Locale; privacy?: boolean; pagePath?: string; pageTitle?: string; pageDescription?: string;
+ pageImage?: { src: string; width: number; height: number; type: string };
+ structuredData?: Record<string, unknown>[];
+}
+const { lang, privacy = false, pagePath, pageTitle, pageDescription, pageImage, structuredData = [] } = Astro.props;
 const t = translations[lang];
 const l = localizer(lang);
+const path = pagePath ?? (privacy ? 'privacy/' : '');
+const isHome = path === '';
 const heroWidths = [640, 800, 960, 1440, 1920, 2560];
-const heroPhoto = privacy ? hero : await sectionImage('hero', hero);
+const heroPhoto = isHome ? await sectionImage('hero', hero) : hero;
 const heroSizes = heroImageSizes(heroPhoto);
-const heroImages = privacy || 'cms' in heroPhoto ? [] : await Promise.all(heroWidths.map(width => getImage({src:hero,width,format:'webp',quality:90})));
+const heroImages = !isHome || 'cms' in heroPhoto ? [] : await Promise.all(heroWidths.map(width => getImage({src:hero,width,format:'webp',quality:90})));
 const heroSrcset = heroImages.map((image,i) => `${image.src} ${heroWidths[i]}w`).join(', ');
 const origin = Astro.site ?? new URL('https://www.nathaliepenacomas.net');
-const path = privacy ? 'privacy/' : '';
 const canonical = new URL(`/${lang}/${path}`, origin);
-const title = privacy ? `${t.privacy} — ${artist}` : `${artist} — ${l('Soprano y actriz', 'Soprano & actress')}`;
-const description = privacy ? l('Este sitio presenta la música de Nathalie Peña-Comas y dirige a los visitantes hacia plataformas externas.', 'This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.') : t.storyP1;
+const title = pageTitle ?? (privacy ? `${t.privacy} — ${artist}` : `${artist} — ${l('Soprano y actriz', 'Soprano & actress')}`);
+const description = pageDescription ?? (privacy ? l('Este sitio presenta la música de Nathalie Peña-Comas y dirige a los visitantes hacia plataformas externas.', 'This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.') : t.storyP1);
 const artistId = new URL('/#artist', origin).href;
 const websiteId = new URL('/#website', origin).href;
-const socialImage = new URL('/social-v3.jpg', origin).href;
+const socialImage = new URL(pageImage?.src ?? '/social-v3.jpg', origin).href;
+const socialWidth = pageImage?.width ?? 1200;
+const socialHeight = pageImage?.height ?? 630;
 const graph = { '@context': 'https://schema.org', '@graph': [
  { '@type': 'WebSite', '@id': websiteId, url: new URL('/es/', origin).href, name: artist, inLanguage: locales.map(locale => locale.code), publisher: { '@id': artistId } },
- { '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href, name: title, description, inLanguage: lang, isPartOf: { '@id': websiteId }, about: { '@id': artistId }, primaryImageOfPage: { '@type': 'ImageObject', url: socialImage, width: 1200, height: 630 } },
+ { '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href, name: title, description, inLanguage: lang, isPartOf: { '@id': websiteId }, about: { '@id': artistId }, ...(structuredData[0]?.['@id'] ? {mainEntity: {'@id': structuredData[0]['@id']}} : {}), primaryImageOfPage: { '@type': 'ImageObject', url: socialImage, width: socialWidth, height: socialHeight } },
  { '@type': 'Person', '@id': artistId, name: artist, url: new URL('/es/', origin).href, image: socialImage, jobTitle: l('Soprano y actriz', 'Soprano & actress'), sameAs: ['https://music.apple.com/us/artist/nathalie-pe%C3%B1a-comas/1223241299'], description: t.storyP1 },
- ...(!privacy ? recordings.map(song => ({ '@type': 'MusicRecording', name: song.name, byArtist: { '@id': artistId }, duration: song.duration, datePublished: song.date, url: song.url })) : []),
+ ...(isHome ? recordings.map(song => ({ '@type': 'MusicRecording', name: song.name, byArtist: { '@id': artistId }, duration: song.duration, datePublished: song.date, url: song.url })) : []),
+ ...structuredData,
 ] };
 ---
 <!doctype html>
 <html lang={lang}>
 <head>
  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#141619" />
- {!privacy && <script is:inline>
+ {isHome && <script is:inline>
   // Decide before the first paint so loading YouTube never exposes the slideshow.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData && (!location.hash || location.hash === '#home')) {
    document.documentElement.dataset.heroIntro = 'true';
@@ -48,10 +56,10 @@ const graph = { '@context': 'https://schema.org', '@graph': [
  {locales.map(locale => <link rel="alternate" hreflang={locale.code} href={new URL(`/${locale.code}/${path}`, origin)} />)}<link rel="alternate" hreflang="x-default" href={new URL(`/es/${path}`, origin)} />
  <meta property="og:type" content="website" /><meta property="og:site_name" content={artist} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
  <meta property="og:locale" content={locales.find(locale => locale.code === lang)?.og} />{locales.filter(locale => locale.code !== lang).map(locale => <meta property="og:locale:alternate" content={locale.og} />)}
- <meta property="og:image" content={socialImage} /><meta property="og:image:alt" content={title} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:type" content="image/jpeg" />
+ <meta property="og:image" content={socialImage} /><meta property="og:image:alt" content={title} /><meta property="og:image:width" content={String(socialWidth)} /><meta property="og:image:height" content={String(socialHeight)} /><meta property="og:image:type" content={pageImage?.type ?? 'image/jpeg'} />
  <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={title} /><meta name="twitter:description" content={description} /><meta name="twitter:image" content={socialImage} /><meta name="twitter:image:alt" content={title} />
  <meta name="robots" content="index, follow, max-image-preview:large" />
- {!privacy && <link rel="preload" as="image" imagesrcset={'cms' in heroPhoto ? heroPhoto.srcset : heroSrcset} imagesizes={heroSizes} fetchpriority="high" />}
+ {isHome && <link rel="preload" as="image" imagesrcset={'cms' in heroPhoto ? heroPhoto.srcset : heroSrcset} imagesizes={heroSizes} fetchpriority="high" />}
  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
  <script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\u003c')} />
 </head>

@@ -1,11 +1,12 @@
 import {parse, parseFragment, serialize} from 'parse5';
+import concertDetails from '../../src/data/concert-details.json' with {type:'json'};
 
 export class PreviewError extends Error {
  constructor(status,message){super(message);this.status=status;}
 }
 const localePattern='(?:es|en|de|fr|it|sv|hu|hr|ru|zh-TW|ja)';
 export function previewPath(page){
- if(typeof page!=='string'||!new RegExp(`^/${localePattern}/(?:privacy/)?$`).test(page))throw new PreviewError(400,'Selecciona una página del sitio.');
+ if(typeof page!=='string'||!new RegExp(`^/${localePattern}/(?:privacy/|${concertDetails.path})?$`).test(page))throw new PreviewError(400,'Selecciona una página del sitio.');
  return `/_studio/pages/${page.slice(1,-1).replaceAll('/','__')}.json`;
 }
 const attr=(node,name)=>node.attrs?.find(a=>a.name===name)?.value;

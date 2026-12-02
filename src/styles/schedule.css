@@ -7,6 +7,7 @@
 .concert-spotlight p { margin:0 0 22px; font-size:16px; line-height:1.7; }
 .concert-spotlight .concert-spotlight-artist { font-size:19px; margin-bottom:14px; }
 .concert-spotlight .btn-gold { color:var(--ink); background:var(--gold); font-weight:600; }
+.concert-details-link { display:block; margin-top:20px; color:var(--gold2); font-size:17px; line-height:1.6; text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
 .booking-link { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; padding:11px 14px; background:#442332; color:#fff; font-size:14px; line-height:1.4; white-space:nowrap; }
 .booking-link svg { display:none; }
 .official-link-archive { margin-top:40px; border-top:1px solid currentColor; padding-top:20px; }

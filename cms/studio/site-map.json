@@ -232,13 +232,6 @@
           "auxiliary": false
         },
         {
-          "key": "copy:Book tickets",
-          "source": "Reservar entradas",
-          "english": "Book tickets",
-          "label": "Texto del enlace",
-          "auxiliary": true
-        },
-        {
           "key": "copy:Featured concert",
           "source": "Concierto destacado",
           "english": "Featured concert",
@@ -278,6 +271,13 @@
           "source": "Santo Domingo",
           "english": "Santo Domingo",
           "label": "Texto",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Book tickets",
+          "source": "Reservar entradas",
+          "english": "Book tickets",
+          "label": "Texto del enlace",
           "auxiliary": false
         },
         {
@@ -335,6 +335,46 @@
           "english": "Information & tickets",
           "label": "Texto del enlace",
           "auxiliary": false
+        },
+        {
+          "key": "concertPage:heading",
+          "source": "Concierto en Santo Domingo · 7 de abril de 2027",
+          "english": "Concert in Santo Domingo · 7 April 2027",
+          "label": "Concierto · heading",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Concierto en Santo Domingo · 7 de abril de 2027",
+            "en": "Concert in Santo Domingo · 7 April 2027",
+            "de": "Konzert in Santo Domingo · 7. April 2027",
+            "fr": "Concert à Saint-Domingue · 7 avril 2027",
+            "it": "Concerto a Santo Domingo · 7 aprile 2027",
+            "sv": "Konsert i Santo Domingo · 7 april 2027",
+            "hu": "Koncert Santo Domingóban · 2027. április 7.",
+            "hr": "Koncert u Santo Domingu · 7. travnja 2027.",
+            "ru": "Концерт в Санто-Доминго · 7 апреля 2027 года",
+            "zh-TW": "聖多明哥音樂會 · 2027年4月7日",
+            "ja": "サントドミンゴ公演 · 2027年4月7日"
+          }
+        },
+        {
+          "key": "concertPage:intro",
+          "source": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+          "english": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+          "label": "Concierto · intro",
+          "auxiliary": false,
+          "localizations": {
+            "es": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+            "en": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+            "de": "Am 7. April 2027 präsentiert Nathalie Peña-Comas Quinto Elemento: Tierra in der Sala Carlos Piantini des Teatro Nacional Eduardo Brito in Santo Domingo, Dominikanische Republik. Das Konzert beginnt um 20:30 Uhr Ortszeit.",
+            "fr": "Le 7 avril 2027, Nathalie Peña-Comas présente Quinto Elemento: Tierra à la Sala Carlos Piantini du Teatro Nacional Eduardo Brito, à Saint-Domingue, en République dominicaine. Le concert commence à 20 h 30, heure locale.",
+            "it": "Il 7 aprile 2027 Nathalie Peña-Comas presenta Quinto Elemento: Tierra alla Sala Carlos Piantini del Teatro Nacional Eduardo Brito, a Santo Domingo, nella Repubblica Dominicana. Il concerto inizia alle 20:30, ora locale.",
+            "sv": "Den 7 april 2027 presenterar Nathalie Peña-Comas Quinto Elemento: Tierra i Sala Carlos Piantini på Teatro Nacional Eduardo Brito i Santo Domingo, Dominikanska republiken. Konserten börjar kl. 20:30 lokal tid.",
+            "hu": "Nathalie Peña-Comas 2027. április 7-én mutatja be a Quinto Elemento: Tierra című koncertet a Dominikai Köztársaság fővárosában, Santo Domingóban, a Teatro Nacional Eduardo Brito Sala Carlos Piantini termében. A koncert helyi idő szerint 20:30-kor kezdődik.",
+            "hr": "Nathalie Peña-Comas 7. travnja 2027. predstavlja Quinto Elemento: Tierra u dvorani Sala Carlos Piantini kazališta Teatro Nacional Eduardo Brito u Santo Domingu, Dominikanska Republika. Koncert počinje u 20:30 po lokalnom vremenu.",
+            "ru": "7 апреля 2027 года Nathalie Peña-Comas представит Quinto Elemento: Tierra в зале Sala Carlos Piantini театра Teatro Nacional Eduardo Brito в Санто-Доминго, Доминиканская Республика. Начало концерта в 20:30 по местному времени.",
+            "zh-TW": "2027年4月7日，Nathalie Peña-Comas 將在多明尼加共和國聖多明哥的 Teatro Nacional Eduardo Brito 國家劇院 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。音樂會於當地時間20:30開始。",
+            "ja": "2027年4月7日、Nathalie Peña-Comas がドミニカ共和国サントドミンゴの Teatro Nacional Eduardo Brito、Sala Carlos Piantini で Quinto Elemento: Tierra を上演します。開演は現地時間20:30です。"
+          }
         }
       ]
     },
@@ -899,6 +939,211 @@
           "english": "2014, 2015, 2016, 2018, 2019, 2020, 2021, 2022, and 2026",
           "label": "Años de los Premios Soberano",
           "auxiliary": false
+        }
+      ]
+    },
+    {
+      "id": "concert",
+      "title": "Concierto · Santo Domingo",
+      "icon": "calendar",
+      "anchor": "concert-details",
+      "page": "concerts/quinto-elemento-tierra-santo-domingo-2027-04-07/",
+      "image": null,
+      "collection": null,
+      "fields": [
+        {
+          "key": "copy:Book tickets",
+          "source": "Reservar entradas",
+          "english": "Book tickets",
+          "label": "Texto del enlace",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Schedule",
+          "source": "Agenda",
+          "english": "Schedule",
+          "label": "Texto del enlace",
+          "auxiliary": false
+        },
+        {
+          "key": "concertPage:title",
+          "source": "Concierto Santo Domingo · 7 abril 2027 | Nathalie Peña-Comas",
+          "english": "Santo Domingo concert · 7 April 2027 | Nathalie Peña-Comas",
+          "label": "Concierto · title",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Concierto Santo Domingo · 7 abril 2027 | Nathalie Peña-Comas",
+            "en": "Santo Domingo concert · 7 April 2027 | Nathalie Peña-Comas",
+            "de": "Konzert Santo Domingo · 7. April 2027 | Nathalie Peña-Comas",
+            "fr": "Concert Saint-Domingue · 7 avril 2027 | Nathalie Peña-Comas",
+            "it": "Concerto Santo Domingo · 7 aprile 2027 | Nathalie Peña-Comas",
+            "sv": "Konsert Santo Domingo · 7 april 2027 | Nathalie Peña-Comas",
+            "hu": "Santo Domingo-i koncert · 2027. április 7. | Nathalie Peña-Comas",
+            "hr": "Koncert Santo Domingo · 7. travnja 2027. | Nathalie Peña-Comas",
+            "ru": "Концерт в Санто-Доминго · 7 апреля 2027 | Nathalie Peña-Comas",
+            "zh-TW": "聖多明哥音樂會 · 2027年4月7日 | Nathalie Peña-Comas",
+            "ja": "サントドミンゴ公演 · 2027年4月7日 | Nathalie Peña-Comas"
+          }
+        },
+        {
+          "key": "concertPage:heading",
+          "source": "Concierto en Santo Domingo · 7 de abril de 2027",
+          "english": "Concert in Santo Domingo · 7 April 2027",
+          "label": "Concierto · heading",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Concierto en Santo Domingo · 7 de abril de 2027",
+            "en": "Concert in Santo Domingo · 7 April 2027",
+            "de": "Konzert in Santo Domingo · 7. April 2027",
+            "fr": "Concert à Saint-Domingue · 7 avril 2027",
+            "it": "Concerto a Santo Domingo · 7 aprile 2027",
+            "sv": "Konsert i Santo Domingo · 7 april 2027",
+            "hu": "Koncert Santo Domingóban · 2027. április 7.",
+            "hr": "Koncert u Santo Domingu · 7. travnja 2027.",
+            "ru": "Концерт в Санто-Доминго · 7 апреля 2027 года",
+            "zh-TW": "聖多明哥音樂會 · 2027年4月7日",
+            "ja": "サントドミンゴ公演 · 2027年4月7日"
+          }
+        },
+        {
+          "key": "concertPage:description",
+          "source": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra el 7 de abril de 2027 a las 20:30 en la Sala Carlos Piantini, Santo Domingo. Información y boletas.",
+          "english": "Nathalie Peña-Comas presents Quinto Elemento: Tierra on 7 April 2027 at 20:30 at Sala Carlos Piantini, Santo Domingo. Concert information and tickets.",
+          "label": "Concierto · description",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra el 7 de abril de 2027 a las 20:30 en la Sala Carlos Piantini, Santo Domingo. Información y boletas.",
+            "en": "Nathalie Peña-Comas presents Quinto Elemento: Tierra on 7 April 2027 at 20:30 at Sala Carlos Piantini, Santo Domingo. Concert information and tickets.",
+            "de": "Nathalie Peña-Comas präsentiert Quinto Elemento: Tierra am 7. April 2027 um 20:30 Uhr in der Sala Carlos Piantini, Santo Domingo. Informationen und Karten.",
+            "fr": "Nathalie Peña-Comas présente Quinto Elemento: Tierra le 7 avril 2027 à 20 h 30, Sala Carlos Piantini, Saint-Domingue. Informations et billetterie.",
+            "it": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra il 7 aprile 2027 alle 20:30 alla Sala Carlos Piantini, Santo Domingo. Informazioni e biglietti.",
+            "sv": "Nathalie Peña-Comas presenterar Quinto Elemento: Tierra den 7 april 2027 kl. 20:30 i Sala Carlos Piantini, Santo Domingo. Information och biljetter.",
+            "hu": "Nathalie Peña-Comas: Quinto Elemento: Tierra, 2027. április 7., 20:30, Sala Carlos Piantini, Santo Domingo. Koncertinformációk és jegyek.",
+            "hr": "Nathalie Peña-Comas predstavlja Quinto Elemento: Tierra 7. travnja 2027. u 20:30 u dvorani Sala Carlos Piantini, Santo Domingo. Informacije i ulaznice.",
+            "ru": "Nathalie Peña-Comas представляет Quinto Elemento: Tierra 7 апреля 2027 года в 20:30, Sala Carlos Piantini, Санто-Доминго. Информация и билеты.",
+            "zh-TW": "Nathalie Peña-Comas 將於2027年4月7日20:30，在聖多明哥 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。查看音樂會資訊與門票。",
+            "ja": "Nathalie Peña-Comas が2027年4月7日20:30、サントドミンゴの Sala Carlos Piantini で Quinto Elemento: Tierra を上演。公演情報とチケット。"
+          }
+        },
+        {
+          "key": "concertPage:intro",
+          "source": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+          "english": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+          "label": "Concierto · intro",
+          "auxiliary": false,
+          "localizations": {
+            "es": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+            "en": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+            "de": "Am 7. April 2027 präsentiert Nathalie Peña-Comas Quinto Elemento: Tierra in der Sala Carlos Piantini des Teatro Nacional Eduardo Brito in Santo Domingo, Dominikanische Republik. Das Konzert beginnt um 20:30 Uhr Ortszeit.",
+            "fr": "Le 7 avril 2027, Nathalie Peña-Comas présente Quinto Elemento: Tierra à la Sala Carlos Piantini du Teatro Nacional Eduardo Brito, à Saint-Domingue, en République dominicaine. Le concert commence à 20 h 30, heure locale.",
+            "it": "Il 7 aprile 2027 Nathalie Peña-Comas presenta Quinto Elemento: Tierra alla Sala Carlos Piantini del Teatro Nacional Eduardo Brito, a Santo Domingo, nella Repubblica Dominicana. Il concerto inizia alle 20:30, ora locale.",
+            "sv": "Den 7 april 2027 presenterar Nathalie Peña-Comas Quinto Elemento: Tierra i Sala Carlos Piantini på Teatro Nacional Eduardo Brito i Santo Domingo, Dominikanska republiken. Konserten börjar kl. 20:30 lokal tid.",
+            "hu": "Nathalie Peña-Comas 2027. április 7-én mutatja be a Quinto Elemento: Tierra című koncertet a Dominikai Köztársaság fővárosában, Santo Domingóban, a Teatro Nacional Eduardo Brito Sala Carlos Piantini termében. A koncert helyi idő szerint 20:30-kor kezdődik.",
+            "hr": "Nathalie Peña-Comas 7. travnja 2027. predstavlja Quinto Elemento: Tierra u dvorani Sala Carlos Piantini kazališta Teatro Nacional Eduardo Brito u Santo Domingu, Dominikanska Republika. Koncert počinje u 20:30 po lokalnom vremenu.",
+            "ru": "7 апреля 2027 года Nathalie Peña-Comas представит Quinto Elemento: Tierra в зале Sala Carlos Piantini театра Teatro Nacional Eduardo Brito в Санто-Доминго, Доминиканская Республика. Начало концерта в 20:30 по местному времени.",
+            "zh-TW": "2027年4月7日，Nathalie Peña-Comas 將在多明尼加共和國聖多明哥的 Teatro Nacional Eduardo Brito 國家劇院 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。音樂會於當地時間20:30開始。",
+            "ja": "2027年4月7日、Nathalie Peña-Comas がドミニカ共和国サントドミンゴの Teatro Nacional Eduardo Brito、Sala Carlos Piantini で Quinto Elemento: Tierra を上演します。開演は現地時間20:30です。"
+          }
+        },
+        {
+          "key": "concertPage:programmeHeading",
+          "source": "Quinto Elemento: Tierra en vivo",
+          "english": "Quinto Elemento: Tierra live",
+          "label": "Concierto · programmeHeading",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Quinto Elemento: Tierra en vivo",
+            "en": "Quinto Elemento: Tierra live",
+            "de": "Quinto Elemento: Tierra live",
+            "fr": "Quinto Elemento: Tierra en concert",
+            "it": "Quinto Elemento: Tierra dal vivo",
+            "sv": "Quinto Elemento: Tierra live",
+            "hu": "Quinto Elemento: Tierra élőben",
+            "hr": "Quinto Elemento: Tierra uživo",
+            "ru": "Quinto Elemento: Tierra в концерте",
+            "zh-TW": "Quinto Elemento: Tierra 現場演出",
+            "ja": "Quinto Elemento: Tierra ライブ"
+          }
+        },
+        {
+          "key": "concertPage:programme",
+          "source": "El concierto lleva al escenario el universo del álbum Quinto Elemento: Tierra. Su propuesta recorre el cancionero mexicano e hispanoamericano y combina la voz de soprano con la técnica clásica, el jazz y los ritmos latinoamericanos.",
+          "english": "The concert brings the musical world of the album Quinto Elemento: Tierra to the stage. It explores Mexican and Hispanic American songs, combining a soprano voice with classical technique, jazz and Latin American rhythms.",
+          "label": "Concierto · programme",
+          "auxiliary": false,
+          "localizations": {
+            "es": "El concierto lleva al escenario el universo del álbum Quinto Elemento: Tierra. Su propuesta recorre el cancionero mexicano e hispanoamericano y combina la voz de soprano con la técnica clásica, el jazz y los ritmos latinoamericanos.",
+            "en": "The concert brings the musical world of the album Quinto Elemento: Tierra to the stage. It explores Mexican and Hispanic American songs, combining a soprano voice with classical technique, jazz and Latin American rhythms.",
+            "de": "Das Konzert bringt die musikalische Welt des Albums Quinto Elemento: Tierra auf die Bühne. Mexikanische und hispanoamerikanische Lieder verbinden sich mit einer Sopranstimme, klassischer Gesangstechnik, Jazz und lateinamerikanischen Rhythmen.",
+            "fr": "Le concert porte à la scène l’univers musical de l’album Quinto Elemento: Tierra. Il explore la chanson mexicaine et hispano-américaine, en associant la voix de soprano à la technique classique, au jazz et aux rythmes latino-américains.",
+            "it": "Il concerto porta sul palco l’universo musicale dell’album Quinto Elemento: Tierra. Esplora il repertorio messicano e ispanoamericano, unendo la voce di soprano alla tecnica classica, al jazz e ai ritmi latinoamericani.",
+            "sv": "Konserten tar albumet Quinto Elemento: Tierras musikaliska värld till scenen. Mexikanska och spanskamerikanska sånger förenar sopranröst och klassisk sångteknik med jazz och latinamerikanska rytmer.",
+            "hu": "A koncert a Quinto Elemento: Tierra album zenei világát viszi színpadra. A mexikói és spanyol-amerikai dalokban a szopránhang és a klasszikus énektechnika a jazz és a latin-amerikai ritmusok elemeivel találkozik.",
+            "hr": "Koncert na pozornicu donosi glazbeni svijet albuma Quinto Elemento: Tierra. Meksičke i hispanoameričke pjesme spajaju sopranski glas i klasičnu vokalnu tehniku s jazzom i latinoameričkim ritmovima.",
+            "ru": "Концерт переносит на сцену музыкальный мир альбома Quinto Elemento: Tierra. Мексиканские и испаноамериканские песни объединяют голос сопрано и классическую вокальную технику с джазом и латиноамериканскими ритмами.",
+            "zh-TW": "這場音樂會將專輯 Quinto Elemento: Tierra 的音樂世界帶上舞台，探索墨西哥與西語美洲歌曲，結合女高音、古典聲樂技巧、爵士樂及拉丁美洲節奏。",
+            "ja": "アルバム Quinto Elemento: Tierra の音楽世界を舞台へ届ける公演です。メキシコとスペイン語圏アメリカの歌曲を取り上げ、ソプラノの声とクラシックの歌唱技術に、ジャズやラテンアメリカのリズムを融合させます。"
+          }
+        },
+        {
+          "key": "concertPage:ticketsHeading",
+          "source": "Boletas para el concierto de Santo Domingo",
+          "english": "Tickets for the Santo Domingo concert",
+          "label": "Concierto · ticketsHeading",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Boletas para el concierto de Santo Domingo",
+            "en": "Tickets for the Santo Domingo concert",
+            "de": "Karten für das Konzert in Santo Domingo",
+            "fr": "Billets pour le concert de Saint-Domingue",
+            "it": "Biglietti per il concerto di Santo Domingo",
+            "sv": "Biljetter till konserten i Santo Domingo",
+            "hu": "Jegyek a Santo Domingo-i koncertre",
+            "hr": "Ulaznice za koncert u Santo Domingu",
+            "ru": "Билеты на концерт в Санто-Доминго",
+            "zh-TW": "聖多明哥音樂會門票",
+            "ja": "サントドミンゴ公演のチケット"
+          }
+        },
+        {
+          "key": "concertPage:ticketsInfo",
+          "source": "La compra de boletas y la información actualizada sobre localidades y precios están disponibles en TuBoleta.",
+          "english": "Tickets and current information about seating and prices are available from TuBoleta.",
+          "label": "Concierto · ticketsInfo",
+          "auxiliary": false,
+          "localizations": {
+            "es": "La compra de boletas y la información actualizada sobre localidades y precios están disponibles en TuBoleta.",
+            "en": "Tickets and current information about seating and prices are available from TuBoleta.",
+            "de": "Karten und aktuelle Informationen zu Sitzplätzen und Preisen sind bei TuBoleta erhältlich.",
+            "fr": "La réservation et les informations à jour sur les places et les tarifs sont disponibles sur TuBoleta.",
+            "it": "I biglietti e le informazioni aggiornate sui posti e sui prezzi sono disponibili su TuBoleta.",
+            "sv": "Biljetter och aktuell information om platser och priser finns hos TuBoleta.",
+            "hu": "Jegyek, valamint az ülőhelyekkel és árakkal kapcsolatos aktuális információk a TuBoleta oldalán érhetők el.",
+            "hr": "Ulaznice i aktualne informacije o mjestima i cijenama dostupne su na platformi TuBoleta.",
+            "ru": "Билеты и актуальная информация о местах и ценах доступны на TuBoleta.",
+            "zh-TW": "門票及最新座位、票價資訊請至 TuBoleta 查詢。",
+            "ja": "チケットの購入および座席・料金の最新情報は TuBoleta でご確認ください。"
+          }
+        },
+        {
+          "key": "concertPage:listen",
+          "source": "Escuchar la música de Quinto Elemento: Tierra",
+          "english": "Listen to the music of Quinto Elemento: Tierra",
+          "label": "Concierto · listen",
+          "auxiliary": false,
+          "localizations": {
+            "es": "Escuchar la música de Quinto Elemento: Tierra",
+            "en": "Listen to the music of Quinto Elemento: Tierra",
+            "de": "Die Musik von Quinto Elemento: Tierra hören",
+            "fr": "Écouter la musique de Quinto Elemento: Tierra",
+            "it": "Ascolta la musica di Quinto Elemento: Tierra",
+            "sv": "Lyssna på musiken från Quinto Elemento: Tierra",
+            "hu": "Hallgassa meg a Quinto Elemento: Tierra zenéjét",
+            "hr": "Poslušajte glazbu albuma Quinto Elemento: Tierra",
+            "ru": "Послушать музыку Quinto Elemento: Tierra",
+            "zh-TW": "聆聽 Quinto Elemento: Tierra 的音樂",
+            "ja": "Quinto Elemento: Tierra の音楽を聴く"
+          }
         }
       ]
     },

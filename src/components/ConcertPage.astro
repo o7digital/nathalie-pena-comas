@@ -1,0 +1,82 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Dialogs from './Dialogs.astro';
+import Image from './ContentImage.astro';
+import poster from '../assets/official/quinto-elemento-concert.jpg';
+import details from '../data/concert-details.json';
+import official from '../../cms/schedule-official-2026-11-08.json';
+import { concertPageCopy, concertPageHref } from '../data/concert-page';
+import { schedule, concertText } from '../data/schedule';
+import { artist } from '../data/music';
+import { localizer } from '../data/locales';
+import type { Locale } from '../data/translations';
+interface Props {lang: Locale}
+const { lang } = Astro.props;
+const copy = concertPageCopy(lang), l = localizer(lang);
+const event = schedule.find(event => event.id === details.id) ?? official.events.find(event => event.id === details.id)!;
+const startDate = `${event.date}T${details.time}:00${details.utcOffset}`;
+const date = new Intl.DateTimeFormat(lang, {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(event.date));
+const origin = Astro.site ?? new URL('https://www.nathaliepenacomas.net');
+const canonical = new URL(concertPageHref(lang), origin).href;
+const image = await getImage({src:poster,width:1200,format:'webp',quality:90});
+const socialImage = {src:image.src,width:1200,height:Math.round(1200 * poster.height / poster.width),type:'image/webp'};
+const booking = event.ticket_status === 'available' && event.url;
+const eventSchema = {
+ '@type': 'MusicEvent', '@id': `${canonical}#event`, url: canonical, name: event.title,
+ description: copy.intro, startDate, inLanguage: lang,
+ eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+ image: [new URL(image.src, origin).href],
+ location: {'@type':'Place',name:details.venue,address:{'@type':'PostalAddress',streetAddress:details.streetAddress,addressLocality:details.addressLocality,addressCountry:details.addressCountry}},
+ performer: {'@type':'Person','@id':new URL('/#artist', origin).href,name:artist},
+ ...(booking ? {offers:{'@type':'Offer',url:booking,availability:'https://schema.org/InStock'}} : {}),
+};
+---
+<Base lang={lang} pagePath={details.path} pageTitle={copy.title} pageDescription={copy.description} pageImage={socialImage} structuredData={[eventSchema]}>
+ <Header lang={lang} />
+ <main id="main" class="concert-page">
+  <section id="concert-details" aria-labelledby="concert-heading">
+   <p class="kicker">{artist}</p>
+   <h1 id="concert-heading">{copy.heading}</h1>
+   <div class="concert-page-grid">
+    <Image src={poster} width={1200} widths={[480,800,1200]} sizes="(max-width:780px) 90vw, 42vw" alt={`${event.title} — ${artist}`} loading="eager" fetchpriority="high" />
+    <div class="concert-page-copy">
+     <h2>{event.title}</h2>
+     <p>{copy.intro}</p>
+     <p class="concert-page-date"><time datetime={startDate}>{date} · {details.time}</time></p>
+     <address>{details.venue}<br/>{details.streetAddress}<br/>{concertText(event,'city',lang)}</address>
+     {booking && <a class="btn-gold" href={booking} target="_blank" rel="noopener noreferrer">{l('Reservar entradas','Book tickets')}</a>}
+     <a class="concert-agenda-link" href={`/${lang}/#schedule`}>{l('Agenda','Schedule')}</a>
+    </div>
+   </div>
+   <div class="concert-page-body">
+    <h2>{copy.programmeHeading}</h2><p>{copy.programme}</p>
+    <a href={`/${lang}/#contemporain`}>{copy.listen}</a>
+    <h2 id="tickets">{copy.ticketsHeading}</h2><p>{copy.ticketsInfo}</p>
+    {booking && <a href={booking} target="_blank" rel="noopener noreferrer">{l('Reservar entradas','Book tickets')}</a>}
+   </div>
+  </section>
+ </main>
+ <Footer lang={lang} /><Dialogs lang={lang} />
+</Base>
+
+<style>
+ .concert-page{max-width:1280px;margin:auto;padding:160px 5% 90px;color:var(--ink)}
+ .concert-page .kicker{color:#745326}
+ .concert-page h1{max-width:1050px;margin:20px 0 44px;font:clamp(36px,5vw,66px)/1.14 var(--serif);color:#745326;overflow-wrap:anywhere}
+ .concert-page-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+ .concert-page-grid :global(img){width:100%;height:auto}
+ .concert-page h2{margin:0 0 22px;font:clamp(28px,3.3vw,46px)/1.16 var(--serif);overflow-wrap:anywhere}
+ .concert-page p,.concert-page address{font:18px/1.8 var(--sans);color:#4e4944;margin:0 0 24px;overflow-wrap:anywhere}
+ .concert-page .concert-page-date{font-weight:600;color:var(--ink)}
+ .concert-page address{font-style:normal}
+ .concert-page a{font-size:17px;line-height:1.6;text-underline-offset:5px;overflow-wrap:anywhere}
+ .concert-page .btn-gold{color:var(--ink);background:var(--gold);white-space:normal;text-align:center}
+ .concert-agenda-link{display:block;margin-top:22px;color:#745326;text-decoration:underline}
+ .concert-page-body{max-width:820px;margin:60px auto 0}
+ .concert-page-body h2{font-size:clamp(28px,3vw,38px);margin-top:44px}
+ .concert-page-body a{color:#745326;text-decoration:underline}
+ @media(max-width:780px){.concert-page{padding:130px 24px 64px}.concert-page-grid{grid-template-columns:1fr;gap:32px}.concert-page h1{margin-bottom:30px}.concert-page-body{margin-top:40px}}
+</style>

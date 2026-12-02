@@ -2,6 +2,7 @@
 import { footerDiscoveryCopy, footerDiscoveryGroups } from '../data/footer-discovery';
 import { sectionHref } from '../data/navigation';
 import { featuredConcert } from '../data/schedule';
+import { concertPageHref } from '../data/concert-page';
 import type { Locale } from '../data/translations';
 interface Props { lang: Locale; isHome: boolean }
 const { lang, isHome } = Astro.props;
@@ -15,7 +16,7 @@ const booking = featuredConcert?.ticket_status === 'available' ? featuredConcert
    <h3 id={`footer-discovery-${group.key}`}>{copy[group.key]}</h3>
    <ul>{group.topics.map(topic => {
     const external = topic.key === 'tickets' && booking;
-    return <li><a data-footer-topic={topic.key} href={external || sectionHref(topic.section, lang, isHome)} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{copy[topic.key]}</a></li>;
+    return <li><a data-footer-topic={topic.key} href={external || (group.key === 'concert' ? concertPageHref(lang) : sectionHref(topic.section, lang, isHome))} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{copy[topic.key]}</a></li>;
    })}</ul>
   </nav>)}
  </div>

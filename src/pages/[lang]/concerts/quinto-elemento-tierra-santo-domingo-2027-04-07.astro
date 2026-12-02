@@ -1,0 +1,9 @@
+---
+import ConcertPage from '../../../components/ConcertPage.astro';
+import { locales } from '../../../data/locales';
+export function getStaticPaths() {
+ return locales.map(({code}) => ({params: {lang: code}, props: {lang: code}}));
+}
+const { lang } = Astro.props;
+---
+<ConcertPage lang={lang} />
