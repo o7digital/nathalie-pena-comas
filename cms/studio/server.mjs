@@ -177,6 +177,7 @@ export function createStudioServer(options = {}) {
   const response = await fetch(base.replace(/\/$/,'') + path, { method, headers, body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data), signal: AbortSignal.timeout(60000), redirect: 'error' });
   const payload = response.status === 204 ? null : await response.json().catch(() => null);
   if(!response.ok && base===config.crm && path.startsWith('/social') && [400,403,404,409,422,429,503].includes(response.status)){const message=Array.isArray(payload?.message)?payload.message.join(' · '):payload?.message;if(typeof message==='string'&&message.length<1500)throw new ApiError(response.status,message);}
+  if(response.status===401&&path==='/auth/login')throw new ApiError(401,'El usuario o la contraseña no son correctos. Revisa tus datos e inténtalo de nuevo.');
   if (!response.ok) throw new ApiError(response.status === 401 ? 401 : response.status === 403 ? 403 : 502, response.status === 401 ? 'Tu sesión ha terminado. Vuelve a entrar.' : response.status === 403 ? 'Tu cuenta no tiene permiso para esta acción.' : 'El servicio no pudo completar la solicitud. Inténtalo de nuevo.');
   return payload;
  }

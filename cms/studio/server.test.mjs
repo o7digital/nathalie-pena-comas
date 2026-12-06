@@ -16,8 +16,10 @@ async function setup(t, overrides = {}) {
   const body=Buffer.concat(chunks).toString();
   calls.push({path:req.url,method:req.method,authorization:req.headers.authorization,accountToken:req.headers['x-studio-account-token'],body});
   res.setHeader('Content-Type','application/json');
+  if(req.url==='/auth/login'&&overrides.invalidLogin){res.statusCode=401;return res.end(JSON.stringify({errors:[{extensions:{code:'INVALID_CREDENTIALS'}}]}));}
   if(req.url==='/auth/login')return res.end(JSON.stringify({data:{access_token:'private-access',refresh_token:'private-refresh',expires:900000}}));
   if(req.url==='/studio-account-password'&&req.method==='POST'){res.statusCode=204;return res.end();}
+  if(req.url.startsWith('/users/me')&&overrides.expiredProfile){res.statusCode=401;return res.end(JSON.stringify({errors:[{extensions:{code:'TOKEN_EXPIRED'}}]}));}
   if(req.url.startsWith('/users/me')&&overrides.cmsLimitedProfile)return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner'}}));
   if(req.url.startsWith('/users/me'))return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner',email:overrides.cmsEmail || 'owner@example.test',first_name:overrides.cmsFirstName||'Owner',last_name:overrides.cmsLastName||''}}));
   if(req.url==='/permissions/me')return res.end(JSON.stringify({data:Object.fromEntries(['gallery','albums','videos','concerts','site_images','site_texts','studio_reporting'].map(collection=>[collection,{read:{access:overrides.reportingReadDenied&&collection==='studio_reporting'?'none':'full',fields:['*']},create:{access:overrides.readOnly?'none':'full',fields:['*']},update:{access:overrides.readOnly?'none':'full',fields:['*']}}]))}));
@@ -103,6 +105,14 @@ test('login stores encrypted HttpOnly cookies and only whitelisted content can b
  assert.equal((await write({title:'No',tenantId:'another-customer'})).status,400);
  assert.equal((await request('/api/content/directus_users',{method:'POST',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:'{}'})).status,404);
  assert(calls.some(call=>call.method==='PATCH'&&call.body.includes('A real edit')));
+});
+
+test('invalid login credentials are distinguished from an expired authenticated session',async t=>{
+ const invalid=await setup(t,{invalidLogin:true});const rejected=await invalid.login();
+ assert.equal(rejected.response.status,401);assert.equal(rejected.cookie,undefined);
+ const message=(await rejected.response.json()).error;assert.match(message,/usuario o la contraseña no son correctos/);assert.doesNotMatch(message,/sesión ha terminado|private-password/);
+ const expired=await setup(t,{expiredProfile:true});const stale=await expired.login();
+ assert.equal(stale.response.status,401);assert.match((await stale.response.json()).error,/sesión ha terminado/);
 });
 
 test('content can load a single language while the default contract retains every language',async t=>{

@@ -47,7 +47,7 @@ async function api(path,options={}){
  if(!response.ok){const error=new Error(data.error||'No se pudo completar la solicitud.');error.status=response.status;if(data.savedContactId)error.savedContactId=data.savedContactId;throw error;}if(data.publication)publicationUI.saved(data.publication);return data;
 }
 function resetLocales(){contentGeneration++;localeRequests.clear();loadedLocales.clear();loadedLocales.add('es');}
-function showLogin(error=''){mindmapUI?.destroy();mindmapUI=null;mindmapDirty=false;publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
+function showLogin(error=''){hideLoginPassword();mindmapUI?.destroy();mindmapUI=null;mindmapDirty=false;publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
 function acceptContent(result){resetLocales();state.data=result.content;for(const row of state.data.site_texts)loadedLocales.add(row.locale);state.seoRules=result.seoRules||[];}
 async function reload(){acceptContent(await api('/api/content?locale=es'));renderNavigation();render();}
 function renderNavigation(){
@@ -407,8 +407,11 @@ $('#editor-form').addEventListener('submit',saveEditor);
 $('#close-editor').onclick=$('#cancel-editor').onclick=()=>$('#editor').close();
 $('#editor').addEventListener('close',()=>{editorPhotoController?.abort();editorPhotoController=null;editorPhotoBusy=false;videoUploadUI.reset();});
 $('#editor').addEventListener('cancel',event=>{if(editorSaving)event.preventDefault();});
+function hideLoginPassword(){const input=$('#login-password'),button=$('#login-password-toggle');input.type='password';button.textContent='Mostrar';button.setAttribute('aria-pressed','false');}
+$('#login-password-toggle').onclick=()=>{const input=$('#login-password'),button=$('#login-password-toggle'),visible=input.type==='password';input.type=visible?'text':'password';button.textContent=visible?'Ocultar':'Mostrar';button.setAttribute('aria-pressed',String(visible));};
 $('#login-form').addEventListener('submit',async event=>{
  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;$('#login-error').textContent='';
+ hideLoginPassword();
  try{await api('/api/login',{method:'POST',body:Object.fromEntries(new FormData(form))});form.reset();await startSession();}catch(error){$('#login-error').textContent=error.message;}finally{button.disabled=false;}
 });
 document.addEventListener('submit',event=>{if(event.target.matches('[data-section-form]'))return saveSection(event);});

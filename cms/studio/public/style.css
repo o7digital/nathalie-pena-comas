@@ -255,3 +255,5 @@ main{padding:29px 36px 32px;max-width:1640px}
 .social-toolbar button.tab{font-weight:800;color:#284b8c}.social-toolbar button.tab.active{background:#285cf1;border-color:#285cf1;color:#fff;box-shadow:0 3px 12px #285cf122}
 
 .account-security{max-width:760px}.account-security h2{font-size:22px}.account-security p{line-height:1.8;overflow-wrap:anywhere}.account-security form{display:grid;gap:18px;margin-top:22px}.account-security label{display:grid;gap:8px;font-size:15px;font-weight:700}.account-security input{min-height:46px;padding:12px;border:1px solid var(--line);border-radius:7px;font-size:16px;width:100%}.account-message{color:#21623b}.account-security .button{justify-self:start;white-space:normal}
+
+.login-copy label[for="login-password"]{margin-bottom:0}.login-password-field{position:relative;margin:8px 0 18px}.login-password-field input{margin-top:0;padding-right:90px}.login-password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#614b27;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:7px}.login-password-toggle:focus-visible{outline:2px solid #614b27;outline-offset:2px}
