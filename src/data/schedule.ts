@@ -11,10 +11,10 @@ const loadedSchedule: ConcertEvent[] = cmsConcerts === null ? localSchedule : cm
  if (!row.date || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) throw new Error('Published concerts need a valid date.');
  return { id: row.id, date: row.date, title: row.title, ensemble: row.ensemble || '', venue: row.venue || '', city: row.city || '', url: row.url ? externalLink(row.url) : '', ticket_status: row.ticket_status || 'none' };
 });
-// Replace the old placeholder even when an older CMS entry is still published.
+// Published CMS records are authoritative, including cleared links and tickets
+// marked as coming soon. The official schedule is only the no-CMS fallback.
 const confirmedConcert = localSchedule.find(event => event.id === 'concert-2027-04-07')!;
-export const schedule = loadedSchedule.map(event => event.id === confirmedConcert.id && (!event.url || event.ticket_status === 'soon' || /^https:\/\/www\.tuboleta\.com\.do\/?$/.test(event.url))
- ? {...event, url:confirmedConcert.url, ticket_status:confirmedConcert.ticket_status} : event);
+export const schedule = loadedSchedule;
 const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const featuredConcert = schedule.find(event => event.id === confirmedConcert.id && event.date >= today);
 export function concertText(event: ConcertEvent, field: 'title' | 'ensemble' | 'venue' | 'city', lang: Locale) {

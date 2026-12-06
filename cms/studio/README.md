@@ -238,7 +238,9 @@ Dans le Studio, Agenda suit Inicio et s’ouvre sur un vrai calendrier mensuel, 
 
 `node cms/import-official-schedule.mjs` prépare un bilan sans écrire ; `--apply` sauvegarde les contenus concernés hors Git dans un dossier privé puis importe uniquement dans Directus dev. Variables privées : `DIRECTUS_URL`, `ADMIN_TOKEN`, `OPENAI_API_KEY` et éventuellement `TRANSLATION_MODEL`. Il préserve les identifiants existants et refuse de publier implicitement un événement auparavant en brouillon/archivé. Il ne déploie jamais en production. Une republication de l’aperçu est nécessaire après les modifications du CMS.
 
-Validation : `tests/schedule.spec.ts`, `node cms/studio/calendar-browser-check.mjs` (création et modification isolées, changement d’année, année bissextile, erreur conservée, clavier et mobile), tests Studio et vérification Astro.
+Les fiches CMS publiées font autorité, y compris pour le concert du 7 avril : un lien effacé ou modifié et les états de billetterie ne sont jamais remplacés par les anciennes valeurs locales. Le bouton de réservation du menu et du concert mis en avant apparaît seulement lorsque les entrées sont disponibles et qu'un lien est renseigné.
+
+Validation : `tests/schedule.spec.ts`, `node cms/studio/calendar-browser-check.mjs` (création et modification isolées, changement d’année, année bissextile, erreur conservée, clavier et mobile), `node cms/studio/calendar-cms-build-check.mjs` (vrais builds avec CMS isolé, dates/textes/liens édités et quatre états de billetterie, espagnol/anglais), tests Studio et vérification Astro.
 
 ## Provisionnement de l’accès personnel
 

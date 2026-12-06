@@ -281,6 +281,20 @@
           "auxiliary": false
         },
         {
+          "key": "copy:Tickets coming soon",
+          "source": "Entradas próximamente",
+          "english": "Tickets coming soon",
+          "label": "Descripción",
+          "auxiliary": false
+        },
+        {
+          "key": "copy:Free admission",
+          "source": "Entrada libre",
+          "english": "Free admission",
+          "label": "Descripción",
+          "auxiliary": false
+        },
+        {
           "key": "copy:View full schedule",
           "source": "Ver agenda completa",
           "english": "View full schedule",
@@ -313,20 +327,6 @@
           "source": "Programa anunciado en el sitio oficial. Fechas sujetas a actualización.",
           "english": "Programme announced on the official website. Dates subject to updates.",
           "label": "Descripción",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:Free admission",
-          "source": "Entrada libre",
-          "english": "Free admission",
-          "label": "Texto",
-          "auxiliary": false
-        },
-        {
-          "key": "copy:Tickets coming soon",
-          "source": "Entradas próximamente",
-          "english": "Tickets coming soon",
-          "label": "Texto",
           "auxiliary": false
         },
         {
