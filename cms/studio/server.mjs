@@ -650,7 +650,6 @@ export function createStudioServer(options = {}) {
  }));
  server.once('listening',()=>publication?.resume?.().catch(()=>{}));
  server.once('close',()=>publication?.stop?.());
- if(publication){server.once('listening',()=>publication.resume?.().catch(()=>{}));server.once('close',()=>publication.stop?.());}
  server.requestTimeout=15*60*1000;return server;
 }
 
