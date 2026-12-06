@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-06T02:36:18.130Z",
+  "localDate": "2026-12-05",
+  "timezone": "America/Mexico_City",
+  "repository": "o7digital/nathalie-pena-comas",
+  "baseCommit": "31e79d9d9f7f7a9b31c19bac1ab8122d391a56f8",
+  "previousBackupHead": "ce6203043b0b54ff19ba345b544a53e03ca3bca8",
+  "production": {
+    "url": "https://www.nathaliepenacomas.net",
+    "manifest": {
+      "schemaVersion": 1,
+      "revision": "1b1413242ff02dfb7423389c13a458ee6fb041a59404aae1b49fd516e8487862",
+      "builtAt": "2026-12-06T02:24:51.667Z",
+      "deployment": "nathalie-pena-comas-ljkjykdfc-olivier-steineur.vercel.app"
+    },
+    "sourceTree": "f0f41b2f6165738ec08ed251b331cf9aea65a8ff",
+    "sourceFiles": 362,
+    "patch": "source.patch",
+    "patchSha256": "fc06c8bd779bf15892f4043ccd0a64095a8015a57c0df4a477ceca86a12dc20a",
+    "reconstructionVerified": true,
+    "actualRestorationVerified": true
+  },
+  "studio": {
+    "url": "https://studio-dev-4236.up.railway.app",
+    "sourceCommit": "8d1447fb7bc2ea559bf73a95b4023fa92a1c515f",
+    "railwayDeployment": "42093ab7-f3fa-4efb-82be-6006db876f90",
+    "environment": "dev",
+    "status": "SUCCESS"
+  },
+  "verification": {
+    "realArtistLogin": true,
+    "calendarDraftCreateEditReloadAndCleanup": true,
+    "photoUploadReplacementReloadAndCleanup": true,
+    "mobileAndGuide": true,
+    "isolatedPublicationAndCalendarFirefox": true,
+    "syntaxCheck": true,
+    "studioTests": {
+      "passed": 141,
+      "total": 142,
+      "knownFailure": "site-map.test.mjs: static hero sound status OFF is outside the editable copy catalogue"
+    },
+    "customerPublishedContentModified": false
+  },
+  "excludes": [
+    "Directus database contents",
+    "Railway media volumes",
+    "account passwords",
+    "private environment variables"
+  ]
+}

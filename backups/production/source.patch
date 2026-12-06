@@ -1,0 +1,1352 @@
+diff --git a/cms/studio/Dockerfile b/cms/studio/Dockerfile
+index 080ec8a5cbb040ecb8acdac4a6bfcb5897852052..a85fae60d1f53b613dbe43dce5dbdfa4899c0b4c 100644
+--- a/cms/studio/Dockerfile
++++ b/cms/studio/Dockerfile
+@@ -1,13 +1,12 @@
+ FROM node:24-alpine
+ ENV NODE_ENV=production
+-WORKDIR /app/cms/studio
++WORKDIR /app
+ COPY cms/studio/package*.json ./
+ RUN npm ci --omit=dev --ignore-scripts
+ COPY --chown=node:node cms/studio/server.mjs cms/studio/preview.mjs cms/studio/seo.mjs cms/studio/seo-access.mjs cms/studio/site-media.mjs ./
+ COPY --chown=node:node cms/studio/arm.mjs cms/studio/social-media.mjs cms/studio/reporting.mjs cms/studio/translations.mjs cms/studio/site-map.json ./
+ COPY --chown=node:node cms/studio/private-records.mjs cms/studio/olivia-mail.mjs cms/studio/account-security.mjs cms/studio/account-mail.mjs ./
+ COPY --chown=node:node cms/studio/publication.mjs cms/studio/publication-data.mjs ./
+-COPY --chown=node:node src/data/concert-details.json /app/src/data/concert-details.json
+ COPY --chown=node:node cms/studio/public/ ./public/
+ COPY --chown=node:node cms/studio/docs/Guia-Nathalie-Studio-ES.pdf ./docs/Guia-Nathalie-Studio-ES.pdf
+ COPY --chown=node:node public/fonts/ ./public/fonts/
+diff --git a/cms/studio/README.md b/cms/studio/README.md
+index 64b1f944458a9c45aff469bdf663f272c4636244..aba49c2b56051fab266aa9474eb3ea1eed99804c 100644
+--- a/cms/studio/README.md
++++ b/cms/studio/README.md
+@@ -10,12 +10,10 @@ Activation serveur : `STUDIO_AUTO_PUBLISH=true`, `STUDIO_VERCEL_TOKEN` (jeton d
+ 
+ Initialiser la collection privée additive avec `railway run --no-local --service directus --environment dev -- node cms/studio/provision-publication.mjs`. La file persistée dans `studio_publication` reprend les publications après redémarrage. Les sauvegardes rapprochées sont regroupées ; les brouillons et les données ARM, comptes et messages n'entraînent pas de déploiement.
+ 
+-Le serveur reconstruit exclusivement le déploiement actuellement en production via `deploymentId`, `target: production` et `withLatestCommit: false` : une sauvegarde de contenu ne publie pas le code de travail sur `dev`. La source est résolue depuis l'alias du domaine public configuré, puis ses identifiants de projet, environnement et état READY sont vérifiés. Ne pas utiliser `project.targets.production` pour choisir la source : une tentative échouée peut y remplacer la version qui reste réellement servie, et bloquer toutes les publications suivantes. Les traductions et règles SEO sont vérifiées avant de lancer le build. Le hook de preview actualise aussi l'éditeur visuel. L'alias de branche `nathalie-pena-comas-git-dev-olivier-steineur.vercel.app` doit rester géré automatiquement : une affectation manuelle le fixe à une version et empêche son suivi. Pour rétablir ce suivi, supprimer uniquement cet alias de preview, relancer le hook de `dev`, puis vérifier sa recréation et son déplacement au build suivant.
++Le serveur reconstruit exclusivement le déploiement actuellement en production via `deploymentId`, `target: production` et `withLatestCommit: false` : une sauvegarde de contenu ne publie pas le code de travail sur `dev`. Les traductions et règles SEO sont vérifiées avant de lancer le build. Le hook de preview actualise aussi l'éditeur visuel. L'alias de branche `nathalie-pena-comas-git-dev-olivier-steineur.vercel.app` doit rester géré automatiquement : une affectation manuelle le fixe à une version et empêche son suivi. Pour rétablir ce suivi, supprimer uniquement cet alias de preview, relancer le hook de `dev`, puis vérifier sa recréation et son déplacement au build suivant.
+ 
+ Le build expose `/site-version.json` : empreinte des seuls contenus publiés, date du build et identifiant public du déploiement, sans texte privé ni identifiant d'accès. L'avis vert n'apparaît que lorsque Vercel annonce le build prêt **et** que le domaine officiel sert ce déploiement avec l'empreinte attendue. Une modification pendant le build reste en attente jusqu'à sa propre confirmation. Un échec, un blocage, un délai dépassé ou une ancienne version encore servie ne sont jamais présentés comme une réussite ; l'utilisateur peut relancer sans ressaisir ses contenus.
+ 
+-Si une sauvegarde plus récente arrive pendant un build qui échoue, est annulé, bloqué ou dépasse le délai, la file reprend automatiquement les dernières corrections. Cela couvre notamment un build qui lit les traductions et leur source de part et d'autre d'une sauvegarde. Un échec de la dernière demande conserve le bouton de reprise manuelle ; il ne déclenche pas de boucle de déploiements. Les espaces et la casse participent à l'empreinte du contenu.
+-
+ Avant d'activer cette automatisation, livrer une fois le code vérifié qui génère `/site-version.json` sur le site public. Vérifications : `npm --prefix cms/studio test`, `node cms/studio/publication-browser-check.mjs` (Firefox, fournisseurs simulés), puis contrôler une publication réelle et son manifeste sur le domaine officiel. Les simulations ne modifient aucun contenu client et n'envoient aucun courrier.
+ 
+ ## Utilisation
+@@ -240,9 +238,7 @@ Dans le Studio, Agenda suit Inicio et s’ouvre sur un vrai calendrier mensuel,
+ 
+ `node cms/import-official-schedule.mjs` prépare un bilan sans écrire ; `--apply` sauvegarde les contenus concernés hors Git dans un dossier privé puis importe uniquement dans Directus dev. Variables privées : `DIRECTUS_URL`, `ADMIN_TOKEN`, `OPENAI_API_KEY` et éventuellement `TRANSLATION_MODEL`. Il préserve les identifiants existants et refuse de publier implicitement un événement auparavant en brouillon/archivé. Il ne déploie jamais en production. Une republication de l’aperçu est nécessaire après les modifications du CMS.
+ 
+-Les fiches CMS publiées font autorité, y compris pour le concert du 7 avril : un lien effacé ou modifié et les états de billetterie ne sont jamais remplacés par les anciennes valeurs locales. Le bouton de réservation du menu et du concert mis en avant apparaît seulement lorsque les entrées sont disponibles et qu'un lien est renseigné.
+-
+-Validation : `tests/schedule.spec.ts`, `node cms/studio/calendar-browser-check.mjs` (création et modification isolées, changement d’année, année bissextile, erreur conservée, clavier et mobile), `node cms/studio/calendar-cms-build-check.mjs` (vrais builds avec CMS isolé, dates/textes/liens édités et quatre états de billetterie, espagnol/anglais), tests Studio et vérification Astro.
++Validation : `tests/schedule.spec.ts`, `node cms/studio/calendar-browser-check.mjs` (création et modification isolées, changement d’année, année bissextile, erreur conservée, clavier et mobile), tests Studio et vérification Astro.
+ 
+ ## Provisionnement de l’accès personnel
+ 
+diff --git a/cms/studio/build-preview.mjs b/cms/studio/build-preview.mjs
+index aa7ea7a7dba3a615b30955ae8b27cd4abdc4e8cb..5aed488271be47291759f9e59cd85dad5790b2c2 100644
+--- a/cms/studio/build-preview.mjs
++++ b/cms/studio/build-preview.mjs
+@@ -1,14 +1,13 @@
+ import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
+ import {annotatePreview,previewPath} from './preview.mjs';
+ import siteMap from './site-map.json' with {type:'json'};
+-import concertDetails from '../../src/data/concert-details.json' with {type:'json'};
+ const snapshot=JSON.parse(await readFile('dist/studio-snapshot.json','utf8'));
+ await mkdir('dist/_studio/pages',{recursive:true});
+ let count=0;
+-for(const locale of snapshot.locales)for(const [path,initialSection] of [['','settings'],['privacy/','privacy'],[concertDetails.path,'concert']]){
+- const page=`/${locale}/${path}`;
++for(const locale of snapshot.locales)for(const privacy of [false,true]){
++ const page=`/${locale}/${privacy?'privacy/':''}`;
+  const html=await readFile(`dist${page}index.html`,'utf8');
+- const preview=annotatePreview(html,{texts:snapshot.texts[locale],images:snapshot.images,sections:siteMap.sections,initialSection});
++ const preview=annotatePreview(html,{texts:snapshot.texts[locale],images:snapshot.images,sections:siteMap.sections,initialSection:privacy?'privacy':'settings'});
+  await writeFile(`dist${previewPath(page)}`,JSON.stringify({version:1,page,html:preview}));count++;
+ }
+ await rm('dist/studio-snapshot.json');
+diff --git a/cms/studio/build-site-map.mjs b/cms/studio/build-site-map.mjs
+index 97703d404b99688a358fac7fce62829415e8062c..5e27c6d81eb9cea18749e5c0676bd9bed5c013f3 100644
+--- a/cms/studio/build-site-map.mjs
++++ b/cms/studio/build-site-map.mjs
+@@ -5,11 +5,8 @@ import officialLinks from '../../src/data/official-links.json' with {type:'json'
+ import {biographyCopy,biographyLabels} from '../../src/data/biography-copy.mjs';
+ import contactCopy from '../../src/data/contact-copy.json' with {type:'json'};
+ import footerCopy from '../../src/data/footer-discovery-copy.json' with {type:'json'};
+-import concertCopy from '../../src/data/concert-page-copy.json' with {type:'json'};
+-import concertDetails from '../../src/data/concert-details.json' with {type:'json'};
+ const specs=[
+  ['home','Inicio','home','home','Hero','hero'],['concerts','Agenda','calendar','schedule','Schedule,ConcertRow',null,'concerts'],['about','La artista','photo','about','Story,Biography,BiographyProse','story'],
+- ['concert','Concierto · Santo Domingo','calendar','concert-details','ConcertPage',null,null,concertDetails.path],
+  ['voice','Trayectoria','briefcase','voice','International'],['albums','Discografía','album','music','Releases,ListeningDialog',null,'albums'],
+  ['repertorio','Repertorio clásico','album','repertorio','Repertoire'],
+  ['contemporary','Contemporáneo','album','contemporain','Contemporary'],
+@@ -56,10 +53,6 @@ for(const [id,title,icon,anchor,components,image,collection,page='home']of specs
+   fields.set('contact:'+key,{key:'contact:'+key,source,english:contactCopy.en[key],label:'Formulario · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(contactCopy).map(([locale,values])=>[locale,values[key]]))});
+  }
+  if(id==='contact')for(const [key,source]of Object.entries(footerCopy.es))fields.set('footer:'+key,{key:'footer:'+key,source,english:footerCopy.en[key],label:'Pie de página · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(footerCopy).map(([locale,values])=>[locale,values[key]]))});
+- if(id==='concert'||id==='concerts')for(const [key,source]of Object.entries(concertCopy.es)){
+-  if(id==='concerts'&&!['intro','heading'].includes(key))continue;
+-  fields.set('concertPage:'+key,{key:'concertPage:'+key,source,english:concertCopy.en[key],label:'Concierto · '+key,auxiliary:false,localizations:Object.fromEntries(Object.entries(concertCopy).map(([locale,values])=>[locale,values[key]]))});
+- }
+  if(id==='settings') {
+   for(const row of navigation)if(!fields.has('copy:'+row.en))fields.set('copy:'+row.en,{key:'copy:'+row.en,source:row.es,english:row.en,label:'Navegación · '+row.es,auxiliary:false});
+   for(const row of profiles)fields.set('copy:'+row.name,{key:'copy:'+row.name,source:row.name,english:row.name,label:'Nombre de la red social',auxiliary:false});
+diff --git a/cms/studio/calendar-cms-build-check.mjs b/cms/studio/calendar-cms-build-check.mjs
+deleted file mode 100644
+index 8e80997cc7db4be5ec648fe44df74711a73acc4f..0000000000000000000000000000000000000000
+--- a/cms/studio/calendar-cms-build-check.mjs
++++ /dev/null
+@@ -1,48 +0,0 @@
+-// Isolated CMS fixtures: build the real pages without touching customer data.
+-import http from 'node:http';
+-import {once} from 'node:events';
+-import {mkdtemp,readFile,rm} from 'node:fs/promises';
+-import {tmpdir} from 'node:os';
+-import {join} from 'node:path';
+-import {fileURLToPath} from 'node:url';
+-import {execFile} from 'node:child_process';
+-import {promisify} from 'node:util';
+-import assert from 'node:assert/strict';
+-import {parse} from 'parse5';
+-import sharp from 'sharp';
+-
+-const root=process.env.CALENDAR_BUILD_ROOT||fileURLToPath(new URL('../../',import.meta.url)),output=await mkdtemp(join(tmpdir(),'nathalie-calendar-cms-'));
+-const image=await sharp(await readFile(join(root,'src/assets/esclavo-cover.jpg'))).resize({width:320}).webp().toBuffer();
+-const album={id:'fixture-album',status:'published',sort:0,title:'Álbum de prueba',detail:'Fixture',category:'contemporary',url:'https://music.example/album',image:{id:'aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa',width:1200,height:1200,type:'image/jpeg'}};
+-let event;
+-const fixture=http.createServer((req,res)=>{
+- assert.equal(req.headers.authorization,'Bearer isolated-calendar-build');
+- const path=new URL(req.url,'http://fixture.test').pathname;
+- if(path.startsWith('/assets/')){res.setHeader('Content-Type','image/webp');res.end(image);return;}
+- const translations=['title','ensemble','venue','city'].map((field,index)=>({id:'fixture-'+field,status:'published',sort:index,locale:'en',key:`content:concerts:${event.id}:${field}`,value:event[field]}));
+- res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data:path==='/items/concerts'?[event]:path==='/items/albums'?[album]:path==='/items/site_texts'?translations:[]}));
+-});
+-fixture.listen(0,'127.0.0.1');await once(fixture,'listening');
+-const nodes=node=>[node,...(node.childNodes||[]).flatMap(nodes)];
+-const attr=(node,key)=>node.attrs?.find(row=>row.name===key)?.value;
+-const hasClass=(node,value)=>(attr(node,'class')||'').split(/\s+/).includes(value);
+-const text=node=>node.nodeName==='#text'?node.value:(node.childNodes||[]).map(text).join('');
+-try{
+- for(const [status,url]of [['soon','https://tickets.example/edited'],['none',''],['free',''],['available','https://tickets.example/new-booking']]){
+-  event={id:'concert-2027-04-07',status:'published',sort:0,title:'Actuación editada en Studio',date:'2031-04-09',ensemble:'Ensemble editado',venue:'Teatro editado',city:'Ciudad editada',url,ticket_status:status};
+-  await promisify(execFile)(process.execPath,[join(root,'node_modules/astro/astro.js'),'build','--outDir',output],{cwd:root,env:{...process.env,DIRECTUS_URL:'http://127.0.0.1:'+fixture.address().port,DIRECTUS_READ_TOKEN:'isolated-calendar-build'},timeout:120000,maxBuffer:4*1024*1024});
+-  for(const locale of ['es','en']){
+-   const page=nodes(parse(await readFile(join(output,locale,'index.html'),'utf8')));
+-   const row=page.find(node=>hasClass(node,'concert'));assert(row);assert.equal(attr(row,'data-concert-date'),event.date);
+-   const rowNodes=nodes(row);assert.equal(text(rowNodes.find(node=>node.tagName==='h3')),event.title);
+-   assert(text(row).includes(event.venue));assert(text(row).includes(event.city));
+-   const ticketLinks=rowNodes.filter(node=>node.tagName==='a');
+-   const headerLinks=page.filter(node=>hasClass(node,'booking-link'));
+-   const featured=nodes(page.find(node=>hasClass(node,'concert-spotlight'))).filter(node=>hasClass(node,'btn-gold'));
+-   for(const links of [ticketLinks,headerLinks,featured])assert.deepEqual(links.map(node=>attr(node,'href')),status==='available'?[url]:[]);
+-   if(status==='soon')assert(text(row).includes(locale==='es'?'Entradas próximamente':'Tickets coming soon'));
+-   if(status==='free')assert(text(row).includes(locale==='es'?'Entrada libre':'Free admission'));
+-  }
+- }
+- console.log(JSON.stringify({cmsCalendarBuild:'passed',statuses:['soon','none','free','available'],editedDatesAndCopy:true,clearedAndChangedTicketLinks:true,headerAndFeaturedRespectAvailability:true,locales:['es','en'],customerWrites:0}));
+-}finally{fixture.closeAllConnections();fixture.close();await rm(output,{recursive:true,force:true});}
+diff --git a/cms/studio/container.test.mjs b/cms/studio/container.test.mjs
+deleted file mode 100644
+index 529629f17e8c50da680ce539e2531f1c03e7323a..0000000000000000000000000000000000000000
+--- a/cms/studio/container.test.mjs
++++ /dev/null
+@@ -1,51 +0,0 @@
+-import test from 'node:test';
+-import assert from 'node:assert/strict';
+-import {readFile,mkdtemp,cp,mkdir,rm,symlink,stat,glob} from 'node:fs/promises';
+-import {tmpdir} from 'node:os';
+-import {resolve,join,basename,posix} from 'node:path';
+-import {fileURLToPath} from 'node:url';
+-import {execFile} from 'node:child_process';
+-import {promisify} from 'node:util';
+-
+-test('the files packaged by Docker boot the Studio, serve health and resume publication once',async t=>{
+- const root=fileURLToPath(new URL('../../',import.meta.url));
+- const image=await mkdtemp(join(tmpdir(),'nathalie-studio-container-'));
+- t.after(()=>rm(image,{recursive:true,force:true}));
+- const dockerfile=await readFile(new URL('./Dockerfile',import.meta.url),'utf8');
+- let workdir='/';
+- for(const line of dockerfile.split('\n')){
+-  const [instruction,...args]=line.trim().split(/\s+/);
+-  if(instruction==='WORKDIR')workdir=posix.resolve(workdir,args[0]);
+-  if(instruction!=='COPY')continue;
+-  const sources=args.filter(arg=>!arg.startsWith('--chown=')),destination=sources.pop();
+-  const target=join(image,posix.resolve(workdir,destination).slice(1));
+-  for(const pattern of sources){
+-   let count=0;
+-   for await(const source of glob(pattern,{cwd:root})){
+-    count++;const input=resolve(root,source),directory=(await stat(input)).isDirectory();
+-    const output=directory||!destination.endsWith('/')?target:join(target,basename(source));
+-    await mkdir(resolve(output,'..'),{recursive:true});await cp(input,output,{recursive:true});
+-   }
+-   assert(count,`Docker COPY source is missing: ${pattern}`);
+-  }
+- }
+- const packaged=join(image,workdir.slice(1));
+- // Dependencies are installed separately by npm ci in the image. Keep the
+- // application files isolated so imports cannot fall back to the checkout.
+- await symlink(join(root,'node_modules'),join(packaged,'node_modules'),'dir');
+- await promisify(execFile)(process.execPath,['--input-type=module','-e',`
+-  import assert from 'node:assert/strict';
+-  import {once} from 'node:events';
+-  import {createStudioServer} from './server.mjs';
+-  let resumes=0;
+-  const server=createStudioServer({cms:'http://unused.test',secret:'isolated-container-health-secret-32-characters',publication:{resume:async()=>{resumes++;},stop(){}}});
+-  server.listen(0,'127.0.0.1');await once(server,'listening');
+-  try{
+-   const base='http://127.0.0.1:'+server.address().port;
+-   assert.deepEqual(await(await fetch(base+'/health')).json(),{ok:true});
+-   assert.equal((await fetch(base+'/')).status,200);
+-   assert.equal((await fetch(base+'/calendar.js')).status,200);
+-   assert.equal(resumes,1);
+-  }finally{server.closeAllConnections();server.close();}
+- `],{cwd:packaged,env:{PATH:process.env.PATH},timeout:15000});
+-});
+diff --git a/cms/studio/preview.mjs b/cms/studio/preview.mjs
+index 12d7515aed278d3af8009784a1bedc7bc0bbafb9..5f16a3c1fc538e25c647b6c40ac26d484c09cb7c 100644
+--- a/cms/studio/preview.mjs
++++ b/cms/studio/preview.mjs
+@@ -1,12 +1,11 @@
+ import {parse, parseFragment, serialize} from 'parse5';
+-import concertDetails from '../../src/data/concert-details.json' with {type:'json'};
+ 
+ export class PreviewError extends Error {
+  constructor(status,message){super(message);this.status=status;}
+ }
+ const localePattern='(?:es|en|de|fr|it|sv|hu|hr|ru|zh-TW|ja)';
+ export function previewPath(page){
+- if(typeof page!=='string'||!new RegExp(`^/${localePattern}/(?:privacy/|${concertDetails.path})?$`).test(page))throw new PreviewError(400,'Selecciona una página del sitio.');
++ if(typeof page!=='string'||!new RegExp(`^/${localePattern}/(?:privacy/)?$`).test(page))throw new PreviewError(400,'Selecciona una página del sitio.');
+  return `/_studio/pages/${page.slice(1,-1).replaceAll('/','__')}.json`;
+ }
+ const attr=(node,name)=>node.attrs?.find(a=>a.name===name)?.value;
+diff --git a/cms/studio/preview.test.mjs b/cms/studio/preview.test.mjs
+index ddf518fbd8b365ae094d5fb56320dd5da3b0ce9f..7faebc10307461ee022b08020a6a7744de392f4d 100644
+--- a/cms/studio/preview.test.mjs
++++ b/cms/studio/preview.test.mjs
+@@ -5,7 +5,6 @@ import {once} from 'node:events';
+ import {parse} from 'parse5';
+ import {annotatePreview,previewDocument,previewPath,assetPath,proxyCss} from './preview.mjs';
+ import {createStudioServer} from './server.mjs';
+-import concertDetails from '../../src/data/concert-details.json' with {type:'json'};
+ const nodes=html=>{const result=[];const walk=n=>{result.push(n);for(const child of n.childNodes||[])walk(child);};walk(parse(html));return result;};
+ const attribute=(node,key)=>node.attrs?.find(a=>a.name===key)?.value;
+ 
+@@ -33,8 +32,6 @@ test('preview retains design resources, strips executable content, navigation si
+  assert(all.some(node=>node.tagName==='meta'&&attribute(node,'name')==='nathalie-preview'));
+  for(const page of ['https://other.test','//other.test','/../secret','/es/../api/','/en/%2e%2e/','/admin/','/es/?token=x',null])assert.throws(()=>previewPath(page));
+  assert.equal(previewPath('/fr/privacy/'),'/_studio/pages/fr__privacy.json');
+- assert.equal(previewPath(`/es/${concertDetails.path}`),`/_studio/pages/es__${concertDetails.path.slice(0,-1).replaceAll('/','__')}.json`);
+- for(const path of ['/es/concerts/other/','/es/'+concertDetails.path+'?token=x','/es/'+concertDetails.path+'../'])assert.throws(()=>previewPath(path));
+  assert.throws(()=>previewDocument({page:'/en/',html},'/es/','https://preview.test'));
+ });
+ test('adjacent text expressions and punctuation remain separately editable without matching inside words',()=>{
+diff --git a/cms/studio/public/app.js b/cms/studio/public/app.js
+index 17e2ac6f4fdd899270e646fcdd2aaa8980789e88..3c70850b613f48eb76e34443ccfbb1a0ecd35167 100644
+--- a/cms/studio/public/app.js
++++ b/cms/studio/public/app.js
+@@ -47,7 +47,7 @@ async function api(path,options={}){
+  if(!response.ok){const error=new Error(data.error||'No se pudo completar la solicitud.');error.status=response.status;if(data.savedContactId)error.savedContactId=data.savedContactId;throw error;}if(data.publication)publicationUI.saved(data.publication);return data;
+ }
+ function resetLocales(){contentGeneration++;localeRequests.clear();loadedLocales.clear();loadedLocales.add('es');}
+-function showLogin(error=''){hideLoginPassword();mindmapUI?.destroy();mindmapUI=null;mindmapDirty=false;publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
++function showLogin(error=''){mindmapUI?.destroy();mindmapUI=null;mindmapDirty=false;publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
+ function acceptContent(result){resetLocales();state.data=result.content;for(const row of state.data.site_texts)loadedLocales.add(row.locale);state.seoRules=result.seoRules||[];}
+ async function reload(){acceptContent(await api('/api/content?locale=es'));renderNavigation();render();}
+ function renderNavigation(){
+@@ -407,11 +407,8 @@ $('#editor-form').addEventListener('submit',saveEditor);
+ $('#close-editor').onclick=$('#cancel-editor').onclick=()=>$('#editor').close();
+ $('#editor').addEventListener('close',()=>{editorPhotoController?.abort();editorPhotoController=null;editorPhotoBusy=false;videoUploadUI.reset();});
+ $('#editor').addEventListener('cancel',event=>{if(editorSaving)event.preventDefault();});
+-function hideLoginPassword(){const input=$('#login-password'),button=$('#login-password-toggle');input.type='password';button.textContent='Mostrar';button.setAttribute('aria-pressed','false');}
+-$('#login-password-toggle').onclick=()=>{const input=$('#login-password'),button=$('#login-password-toggle'),visible=input.type==='password';input.type=visible?'text':'password';button.textContent=visible?'Ocultar':'Mostrar';button.setAttribute('aria-pressed',String(visible));};
+ $('#login-form').addEventListener('submit',async event=>{
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type=submit]');button.disabled=true;$('#login-error').textContent='';
+- hideLoginPassword();
+  try{await api('/api/login',{method:'POST',body:Object.fromEntries(new FormData(form))});form.reset();await startSession();}catch(error){$('#login-error').textContent=error.message;}finally{button.disabled=false;}
+ });
+ document.addEventListener('submit',event=>{if(event.target.matches('[data-section-form]'))return saveSection(event);});
+diff --git a/cms/studio/public/index.html b/cms/studio/public/index.html
+index 56cfe63f9aad8c1ebfb5f345a72398b790d1cbe1..3172a045d3842f11e336174d5f379bc19b7dde8a 100644
+--- a/cms/studio/public/index.html
++++ b/cms/studio/public/index.html
+@@ -4,7 +4,7 @@
+ </head>
+ <body>
+  <div id="login-view" class="login-view">
+-  <section class="login-panel"><a class="wordmark" href="/"><span class="monogram">np</span><span>Nathalie Peña-Comas<small>STUDIO · ESPACIO PRIVADO</small></span></a><div class="login-copy"><span class="eyebrow">EL ARTE DE CREAR</span><h1>Tu universo.<br><em>En tus manos.</em></h1><p>Un espacio para cuidar tu imagen, compartir tu música y dar vida a lo que viene.</p><form id="login-form"><label>Usuario o correo electrónico<input name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="nathalie o tu@correo.com"></label><label for="login-password">Contraseña</label><div class="login-password-field"><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"><button type="button" id="login-password-toggle" class="login-password-toggle" aria-controls="login-password" aria-pressed="false">Mostrar</button></div><label id="login-mode-label" hidden>Cuenta<select name="mode"><option value="cms">Studio · Contenido</option><option value="arm">ARM · Gestión artística</option></select></label><p id="login-error" class="form-error" role="alert"></p><button class="button primary wide" type="submit">Entrar a mi Studio <span aria-hidden="true">↗</span></button></form><small class="login-note">Un lugar privado para ti y tu equipo.</small></div><footer>Una vida dedicada al arte de la voz.<span>O7 · Artist management</span></footer></section>
++  <section class="login-panel"><a class="wordmark" href="/"><span class="monogram">np</span><span>Nathalie Peña-Comas<small>STUDIO · ESPACIO PRIVADO</small></span></a><div class="login-copy"><span class="eyebrow">EL ARTE DE CREAR</span><h1>Tu universo.<br><em>En tus manos.</em></h1><p>Un espacio para cuidar tu imagen, compartir tu música y dar vida a lo que viene.</p><form id="login-form"><label>Usuario o correo electrónico<input name="email" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="nathalie o tu@correo.com"></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña"></label><label id="login-mode-label" hidden>Cuenta<select name="mode"><option value="cms">Studio · Contenido</option><option value="arm">ARM · Gestión artística</option></select></label><p id="login-error" class="form-error" role="alert"></p><button class="button primary wide" type="submit">Entrar a mi Studio <span aria-hidden="true">↗</span></button></form><small class="login-note">Un lugar privado para ti y tu equipo.</small></div><footer>Una vida dedicada al arte de la voz.<span>O7 · Artist management</span></footer></section>
+   <aside class="login-photo"><img src="/artist.webp" alt="Nathalie Peña-Comas — retrato oficial"><div><span>SOPRANO · ACTRIZ</span><p>El escenario cambia.<br>La esencia permanece.</p></div></aside>
+  </div>
+  <div id="studio-view" class="studio" hidden>
+diff --git a/cms/studio/public/style.css b/cms/studio/public/style.css
+index c2170176b28c4dad20edc256459d224ab10cd580..b0dcbf3ceb9a15c0748f0bd2992b566445686de6 100644
+--- a/cms/studio/public/style.css
++++ b/cms/studio/public/style.css
+@@ -255,5 +255,3 @@ main{padding:29px 36px 32px;max-width:1640px}
+ .social-toolbar button.tab{font-weight:800;color:#284b8c}.social-toolbar button.tab.active{background:#285cf1;border-color:#285cf1;color:#fff;box-shadow:0 3px 12px #285cf122}
+ 
+ .account-security{max-width:760px}.account-security h2{font-size:22px}.account-security p{line-height:1.8;overflow-wrap:anywhere}.account-security form{display:grid;gap:18px;margin-top:22px}.account-security label{display:grid;gap:8px;font-size:15px;font-weight:700}.account-security input{min-height:46px;padding:12px;border:1px solid var(--line);border-radius:7px;font-size:16px;width:100%}.account-message{color:#21623b}.account-security .button{justify-self:start;white-space:normal}
+-
+-.login-copy label[for="login-password"]{margin-bottom:0}.login-password-field{position:relative;margin:8px 0 18px}.login-password-field input{margin-top:0;padding-right:90px}.login-password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#614b27;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:7px}.login-password-toggle:focus-visible{outline:2px solid #614b27;outline-offset:2px}
+diff --git a/cms/studio/public/visual-editor.js b/cms/studio/public/visual-editor.js
+index 536846b303240e626dde3eadccf2dc3b5584d48f..3900b38a050c5c51ca398d9cf8d4d97883113f90 100644
+--- a/cms/studio/public/visual-editor.js
++++ b/cms/studio/public/visual-editor.js
+@@ -36,7 +36,7 @@ export function mountVisualEditor(root,{section,rows,photos,valueOf,photoOf,onTe
+  const htmlOf=(row,value)=>row.rich?safeHtml(value):esc(value);
+  const anyEditable=()=>rows.some(row=>canEdit(row.target))||photos.some(row=>canEdit(row));
+  const targets=new Map(),imageNodes=new Map();
+- const pageFor=(section,prefs)=>`/${prefs.locale||'es'}/${section.page==='privacy'?'privacy/':section.page&&section.page!=='home'?section.page:''}`;
++ const pageFor=(section,prefs)=>`/${prefs.locale||'es'}/${section.page==='privacy'?'privacy/':''}`;
+  const sourcePage=pageFor(section,prefs),welcome=inspector.innerHTML;
+  const listeners=[],frameListeners=[],originalAttributes=new Map();
+  const attributes=['contenteditable','role','aria-label','aria-multiline','aria-readonly','spellcheck','title','tabindex','data-studio-editable','data-studio-photo','data-studio-selected','data-studio-kind','data-studio-locked'];
+diff --git a/cms/studio/publication.mjs b/cms/studio/publication.mjs
+index 0f1882d432f9c3e04be5b3daeb3e757999cafa98..88e15322b6fc91977c4ec3455c98d6a3ab723ce9 100644
+--- a/cms/studio/publication.mjs
++++ b/cms/studio/publication.mjs
+@@ -56,15 +56,8 @@ export function createPublication({store,prepare,token,project,team,site,preview
+     if(!state.force&&live?.revision===content.revision){
+      await update({phase:'published',revision:content.revision,publishedAt:live.builtAt,error:null});return;
+     }
+-    // A failed production attempt can replace targets.production while the public
+-    // domain still serves the previous release. Resolve that domain explicitly.
+-    const unavailable='No se encontró una versión pública disponible para actualizar. Tus cambios están guardados.';
+-    const released=await api(`/v9/projects/${project}`),hostname=new URL(site).hostname;
+-    if(released.id!==project)throw Error(unavailable);
+-    const alias=await api(`/v4/aliases/${encodeURIComponent(hostname)}`);
+-    if(alias.alias!==hostname||alias.projectId!==project||!alias.deploymentId)throw Error(unavailable);
+-    const source=await api(`/v13/deployments/${encodeURIComponent(alias.deploymentId)}`);
+-    if(source.id!==alias.deploymentId||source.projectId!==project||source.target!=='production'||source.readyState!=='READY')throw Error(unavailable);
++    const released=await api(`/v9/projects/${project}`),source=released.targets?.production;
++    if(released.id!==project||!source?.id||source.readyState!=='READY')throw Error('No se encontró una versión pública disponible para actualizar. Tus cambios están guardados.');
+     const job=await api('/v13/deployments',{name:released.name,project,deploymentId:source.id,target:'production',withLatestCommit:false});
+     if(!job.id||!job.url)throw Error('No se confirmó el inicio de la publicación. Tus cambios están guardados.');
+     await update({phase:'building',job:{id:job.id,url:job.url,sequence,revision:content.revision,startedAt:now()},force:false,error:null});
+@@ -72,15 +65,8 @@ export function createPublication({store,prepare,token,project,team,site,preview
+     if(previewHook)await fetcher(previewHook,{method:'POST',signal:AbortSignal.timeout(20000),redirect:'error'}).catch(()=>{});
+    }else{
+     const job=state.job;
+-    const superseded=()=>state.sequence!==job.sequence;
+-    const queueLatest=()=>update({phase:'queued',job:null,error:null});
+-    // A save can replace translations while an older build is reading the CMS.
+-    // That build may fail its consistency check. Keep the newer save queued;
+-    // only failures of the latest request should require a manual retry.
+-    if(now()-job.startedAt>timeoutMs&&superseded()){await queueLatest();return;}
+     if(now()-job.startedAt>timeoutMs)throw Error('La publicación tarda más de lo previsto y todavía no está confirmada. Tus cambios están guardados. Pulsa Reintentar publicación.');
+     const deployment=await api(`/v13/deployments/${job.id}`);
+-    if(['ERROR','CANCELED','BLOCKED'].includes(deployment.readyState)&&superseded()){await queueLatest();return;}
+     if(['ERROR','CANCELED','BLOCKED'].includes(deployment.readyState))throw Error('No se pudo publicar el sitio. Tus cambios están guardados. Pulsa Reintentar publicación.');
+     if(deployment.readyState==='READY'){
+      await update({phase:'verifying'});
+diff --git a/cms/studio/publication.test.mjs b/cms/studio/publication.test.mjs
+index 240af648e2336079fcb2160b7e71b638b3254c47..70fef19e666473e326c8bd67b7fd69acef899e29 100644
+--- a/cms/studio/publication.test.mjs
++++ b/cms/studio/publication.test.mjs
+@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
+ import {createPublication} from './publication.mjs';
+ import {publicationRevision} from './publication-data.mjs';
+ 
+-function fixture(t,{persisted=null,productionTarget={id:'already-reviewed-release',readyState:'READY'},alias={},source={}}={}){
++function fixture(t,{persisted=null}={}){
+  let stored=structuredClone(persisted),revision='revision-one',live=null,readyState='BUILDING',clock=Date.parse('2026-11-29T22:00:00Z');
+  const calls=[];let number=0;
+  const options={token:'private-project-token',project:'project-one',team:'team-one',site:'https://artist.example/es/',previewHook:'https://hooks.example/private-preview',autoRun:false,
+@@ -15,9 +15,7 @@ function fixture(t,{persisted=null,productionTarget={id:'already-reviewed-releas
+    if(url.hostname==='artist.example')return live?Response.json(live):new Response(null,{status:404});
+    if(url.hostname==='hooks.example')return Response.json({job:{state:'PENDING'}});
+    assert.equal(url.searchParams.get('teamId'),'team-one');assert.equal(options.headers.Authorization,'Bearer private-project-token');
+-   if(url.pathname==='/v9/projects/project-one')return Response.json({id:'project-one',name:'artist',targets:{production:productionTarget}});
+-   if(url.pathname==='/v4/aliases/artist.example')return Response.json({alias:'artist.example',projectId:'project-one',deploymentId:'already-reviewed-release',...alias});
+-   if(url.pathname==='/v13/deployments/already-reviewed-release')return Response.json({id:'already-reviewed-release',projectId:'project-one',target:'production',readyState:'READY',...source});
++   if(url.pathname==='/v9/projects/project-one')return Response.json({id:'project-one',name:'artist',targets:{production:{id:'already-reviewed-release',readyState:'READY'}}});
+    if(url.pathname==='/v13/deployments'){number++;return Response.json({id:'build-'+number,url:`build-${number}.vercel.app`});}
+    if(url.pathname.startsWith('/v13/deployments/build-'))return Response.json({readyState});
+    throw Error('Unexpected provider request');
+@@ -32,7 +30,7 @@ test('website revision follows published copy, dates, order and asset replacemen
+  const initial=publicationRevision(data);
+  assert.equal(initial,publicationRevision({...data,concerts:[...data.concerts,{id:'draft',status:'draft',title:'Private'}],studio_publication:[{secret:'never public'}]}));
+  assert.equal(initial,publicationRevision({...data,gallery:[{...data.gallery[0],image:'image-1'}]}));
+- for(const change of [{date:'2026-12-08'},{title:'New recital'},{title:'recital'},{title:'Recital '},{sort:2},{status:'archived'}])assert.notEqual(initial,publicationRevision({...data,concerts:[{...data.concerts[0],...change}]}));
++ for(const change of [{date:'2026-12-08'},{title:'New recital'},{sort:2},{status:'archived'}])assert.notEqual(initial,publicationRevision({...data,concerts:[{...data.concerts[0],...change}]}));
+  assert.notEqual(initial,publicationRevision({...data,gallery:[{...data.gallery[0],image:'image-2'}]}));
+ });
+ 
+@@ -46,30 +44,6 @@ test('rapid saves form a durable queue and redeploy only the released source wit
+  assert.doesNotMatch(JSON.stringify(await f.publisher.status()),/private-project-token|already-reviewed-release/);
+ });
+ 
+-for(const readyState of ['ERROR','CANCELED','BLOCKED','BUILDING','READY'])test(`the public domain selects the released source even when the latest production attempt is ${readyState}`,async t=>{
+- const f=fixture(t,{productionTarget:{id:'newer-production-attempt',readyState}});
+- await f.publisher.enqueue();await f.publisher.run();
+- assert.equal(f.builds,1);assert.equal((await f.publisher.status()).phase,'building');
+- const request=f.calls.find(call=>new URL(call.url).pathname==='/v13/deployments'&&call.method==='POST');
+- assert.equal(JSON.parse(request.body).deploymentId,'already-reviewed-release');
+- assert(f.calls.some(call=>new URL(call.url).pathname==='/v4/aliases/artist.example'));
+-});
+-
+-for(const [name,options]of [
+- ['another alias',{alias:{alias:'another.example'}}],
+- ['an alias in another project',{alias:{projectId:'another-project'}}],
+- ['a missing release',{alias:{deploymentId:null}}],
+- ['a mismatched release',{source:{id:'another-release'}}],
+- ['a release in another project',{source:{projectId:'another-project'}}],
+- ['a preview release',{source:{target:null}}],
+- ['a failed release',{source:{readyState:'ERROR'}}],
+-])test(`publication refuses ${name} without starting a deployment`,async t=>{
+- const f=fixture(t,options);await f.publisher.enqueue();await f.publisher.run();
+- assert.equal(f.builds,0);assert.equal((await f.publisher.status()).phase,'error');
+- assert.match((await f.publisher.status()).message,/Tus cambios están guardados/);
+- assert(!f.calls.some(call=>call.method==='POST'));
+-});
+-
+ test('a ready build stays pending until the public domain serves that build and its complete content revision',async t=>{
+  const f=fixture(t);await f.publisher.enqueue();await f.publisher.run();f.ready='READY';
+  f.live={schemaVersion:1,revision:'revision-one',deployment:'older-build.vercel.app'};
+@@ -101,25 +75,6 @@ for(const failure of ['ERROR','CANCELED','BLOCKED'])test(`a ${failure} deploymen
+  await f.publisher.enqueue({force:true});await f.publisher.run();assert.equal(f.builds,2);
+ });
+ 
+-for(const failure of ['ERROR','CANCELED','BLOCKED','timeout'])test(`a superseded ${failure} build automatically publishes the latest saved corrections`,async t=>{
+- const f=fixture(t);await f.publisher.enqueue();await f.publisher.run();
+- f.revision='corrected-spaces-and-capitals';await f.publisher.enqueue();
+- if(failure==='timeout')f.advance(61000);else f.ready=failure;
+- await f.publisher.run();
+- const waiting=await f.publisher.status();assert.equal(waiting.phase,'queued');assert.equal(waiting.pending,true);assert.equal(waiting.canRetry,false);
+- assert.equal(f.stored.job,null);assert.equal(f.builds,1);
+- await f.publisher.run();assert.equal(f.builds,2);assert.equal(f.stored.job.revision,'corrected-spaces-and-capitals');
+- f.confirm();await f.publisher.run();assert.equal((await f.publisher.status()).phase,'published');
+-});
+-
+-test('a replacement build failure without another save stops instead of retrying indefinitely',async t=>{
+- const f=fixture(t);await f.publisher.enqueue();await f.publisher.run();
+- f.revision='latest-corrections';await f.publisher.enqueue();f.ready='ERROR';
+- await f.publisher.run();await f.publisher.run();assert.equal(f.builds,2);
+- await f.publisher.run();assert.equal((await f.publisher.status()).phase,'error');
+- await f.publisher.run();assert.equal(f.builds,2);
+-});
+-
+ test('an unconfirmed domain switch times out without claiming publication',async t=>{
+  const f=fixture(t);await f.publisher.enqueue();await f.publisher.run();f.advance(61000);await f.publisher.run();assert.equal((await f.publisher.status()).phase,'error');assert.equal(f.stored.job,null);
+ });
+diff --git a/cms/studio/server.mjs b/cms/studio/server.mjs
+index 788723ee94127e341f710a7e94a42d75d1a20c9c..874cad41c6b68ee1a2c25897a6095e2f81c4d4ed 100644
+--- a/cms/studio/server.mjs
++++ b/cms/studio/server.mjs
+@@ -177,7 +177,6 @@ export function createStudioServer(options = {}) {
+   const response = await fetch(base.replace(/\/$/,'') + path, { method, headers, body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data), signal: AbortSignal.timeout(60000), redirect: 'error' });
+   const payload = response.status === 204 ? null : await response.json().catch(() => null);
+   if(!response.ok && base===config.crm && path.startsWith('/social') && [400,403,404,409,422,429,503].includes(response.status)){const message=Array.isArray(payload?.message)?payload.message.join(' · '):payload?.message;if(typeof message==='string'&&message.length<1500)throw new ApiError(response.status,message);}
+-  if(response.status===401&&path==='/auth/login')throw new ApiError(401,'El usuario o la contraseña no son correctos. Revisa tus datos e inténtalo de nuevo.');
+   if (!response.ok) throw new ApiError(response.status === 401 ? 401 : response.status === 403 ? 403 : 502, response.status === 401 ? 'Tu sesión ha terminado. Vuelve a entrar.' : response.status === 403 ? 'Tu cuenta no tiene permiso para esta acción.' : 'El servicio no pudo completar la solicitud. Inténtalo de nuevo.');
+   return payload;
+  }
+@@ -651,6 +650,7 @@ export function createStudioServer(options = {}) {
+  }));
+  server.once('listening',()=>publication?.resume?.().catch(()=>{}));
+  server.once('close',()=>publication?.stop?.());
++ if(publication){server.once('listening',()=>publication.resume?.().catch(()=>{}));server.once('close',()=>publication.stop?.());}
+  server.requestTimeout=15*60*1000;return server;
+ }
+ 
+diff --git a/cms/studio/server.test.mjs b/cms/studio/server.test.mjs
+index 573a78090418d0bc1ace151431d4435945eab984..20c308657d4094c9a526a93ebf7352dbba944d83 100644
+--- a/cms/studio/server.test.mjs
++++ b/cms/studio/server.test.mjs
+@@ -16,10 +16,8 @@ async function setup(t, overrides = {}) {
+   const body=Buffer.concat(chunks).toString();
+   calls.push({path:req.url,method:req.method,authorization:req.headers.authorization,accountToken:req.headers['x-studio-account-token'],body});
+   res.setHeader('Content-Type','application/json');
+-  if(req.url==='/auth/login'&&overrides.invalidLogin){res.statusCode=401;return res.end(JSON.stringify({errors:[{extensions:{code:'INVALID_CREDENTIALS'}}]}));}
+   if(req.url==='/auth/login')return res.end(JSON.stringify({data:{access_token:'private-access',refresh_token:'private-refresh',expires:900000}}));
+   if(req.url==='/studio-account-password'&&req.method==='POST'){res.statusCode=204;return res.end();}
+-  if(req.url.startsWith('/users/me')&&overrides.expiredProfile){res.statusCode=401;return res.end(JSON.stringify({errors:[{extensions:{code:'TOKEN_EXPIRED'}}]}));}
+   if(req.url.startsWith('/users/me')&&overrides.cmsLimitedProfile)return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner'}}));
+   if(req.url.startsWith('/users/me'))return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner',email:overrides.cmsEmail || 'owner@example.test',first_name:overrides.cmsFirstName||'Owner',last_name:overrides.cmsLastName||''}}));
+   if(req.url==='/permissions/me')return res.end(JSON.stringify({data:Object.fromEntries(['gallery','albums','videos','concerts','site_images','site_texts','studio_reporting'].map(collection=>[collection,{read:{access:overrides.reportingReadDenied&&collection==='studio_reporting'?'none':'full',fields:['*']},create:{access:overrides.readOnly?'none':'full',fields:['*']},update:{access:overrides.readOnly?'none':'full',fields:['*']}}]))}));
+@@ -107,14 +105,6 @@ test('login stores encrypted HttpOnly cookies and only whitelisted content can b
+  assert(calls.some(call=>call.method==='PATCH'&&call.body.includes('A real edit')));
+ });
+ 
+-test('invalid login credentials are distinguished from an expired authenticated session',async t=>{
+- const invalid=await setup(t,{invalidLogin:true});const rejected=await invalid.login();
+- assert.equal(rejected.response.status,401);assert.equal(rejected.cookie,undefined);
+- const message=(await rejected.response.json()).error;assert.match(message,/usuario o la contraseña no son correctos/);assert.doesNotMatch(message,/sesión ha terminado|private-password/);
+- const expired=await setup(t,{expiredProfile:true});const stale=await expired.login();
+- assert.equal(stale.response.status,401);assert.match((await stale.response.json()).error,/sesión ha terminado/);
+-});
+-
+ test('content can load a single language while the default contract retains every language',async t=>{
+  const {request,login,calls}=await setup(t);const {cookie}=await login();
+  const headers={Cookie:cookie};
+diff --git a/cms/studio/site-map.json b/cms/studio/site-map.json
+index 7dba761529bd9eb61b4ba4194a9dca1c245687cb..ec25624ed0535990ec77759342e357a4f84ea59f 100644
+--- a/cms/studio/site-map.json
++++ b/cms/studio/site-map.json
+@@ -231,6 +231,13 @@
+           "label": "Texto del enlace",
+           "auxiliary": false
+         },
++        {
++          "key": "copy:Book tickets",
++          "source": "Reservar entradas",
++          "english": "Book tickets",
++          "label": "Texto",
++          "auxiliary": true
++        },
+         {
+           "key": "copy:Featured concert",
+           "source": "Concierto destacado",
+@@ -273,13 +280,6 @@
+           "label": "Texto",
+           "auxiliary": false
+         },
+-        {
+-          "key": "copy:Book tickets",
+-          "source": "Reservar entradas",
+-          "english": "Book tickets",
+-          "label": "Texto del enlace",
+-          "auxiliary": false
+-        },
+         {
+           "key": "copy:Tickets coming soon",
+           "source": "Entradas próximamente",
+@@ -335,46 +335,6 @@
+           "english": "Information & tickets",
+           "label": "Texto del enlace",
+           "auxiliary": false
+-        },
+-        {
+-          "key": "concertPage:heading",
+-          "source": "Concierto en Santo Domingo · 7 de abril de 2027",
+-          "english": "Concert in Santo Domingo · 7 April 2027",
+-          "label": "Concierto · heading",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "Concierto en Santo Domingo · 7 de abril de 2027",
+-            "en": "Concert in Santo Domingo · 7 April 2027",
+-            "de": "Konzert in Santo Domingo · 7. April 2027",
+-            "fr": "Concert à Saint-Domingue · 7 avril 2027",
+-            "it": "Concerto a Santo Domingo · 7 aprile 2027",
+-            "sv": "Konsert i Santo Domingo · 7 april 2027",
+-            "hu": "Koncert Santo Domingóban · 2027. április 7.",
+-            "hr": "Koncert u Santo Domingu · 7. travnja 2027.",
+-            "ru": "Концерт в Санто-Доминго · 7 апреля 2027 года",
+-            "zh-TW": "聖多明哥音樂會 · 2027年4月7日",
+-            "ja": "サントドミンゴ公演 · 2027年4月7日"
+-          }
+-        },
+-        {
+-          "key": "concertPage:intro",
+-          "source": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+-          "english": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+-          "label": "Concierto · intro",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+-            "en": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+-            "de": "Am 7. April 2027 präsentiert Nathalie Peña-Comas Quinto Elemento: Tierra in der Sala Carlos Piantini des Teatro Nacional Eduardo Brito in Santo Domingo, Dominikanische Republik. Das Konzert beginnt um 20:30 Uhr Ortszeit.",
+-            "fr": "Le 7 avril 2027, Nathalie Peña-Comas présente Quinto Elemento: Tierra à la Sala Carlos Piantini du Teatro Nacional Eduardo Brito, à Saint-Domingue, en République dominicaine. Le concert commence à 20 h 30, heure locale.",
+-            "it": "Il 7 aprile 2027 Nathalie Peña-Comas presenta Quinto Elemento: Tierra alla Sala Carlos Piantini del Teatro Nacional Eduardo Brito, a Santo Domingo, nella Repubblica Dominicana. Il concerto inizia alle 20:30, ora locale.",
+-            "sv": "Den 7 april 2027 presenterar Nathalie Peña-Comas Quinto Elemento: Tierra i Sala Carlos Piantini på Teatro Nacional Eduardo Brito i Santo Domingo, Dominikanska republiken. Konserten börjar kl. 20:30 lokal tid.",
+-            "hu": "Nathalie Peña-Comas 2027. április 7-én mutatja be a Quinto Elemento: Tierra című koncertet a Dominikai Köztársaság fővárosában, Santo Domingóban, a Teatro Nacional Eduardo Brito Sala Carlos Piantini termében. A koncert helyi idő szerint 20:30-kor kezdődik.",
+-            "hr": "Nathalie Peña-Comas 7. travnja 2027. predstavlja Quinto Elemento: Tierra u dvorani Sala Carlos Piantini kazališta Teatro Nacional Eduardo Brito u Santo Domingu, Dominikanska Republika. Koncert počinje u 20:30 po lokalnom vremenu.",
+-            "ru": "7 апреля 2027 года Nathalie Peña-Comas представит Quinto Elemento: Tierra в зале Sala Carlos Piantini театра Teatro Nacional Eduardo Brito в Санто-Доминго, Доминиканская Республика. Начало концерта в 20:30 по местному времени.",
+-            "zh-TW": "2027年4月7日，Nathalie Peña-Comas 將在多明尼加共和國聖多明哥的 Teatro Nacional Eduardo Brito 國家劇院 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。音樂會於當地時間20:30開始。",
+-            "ja": "2027年4月7日、Nathalie Peña-Comas がドミニカ共和国サントドミンゴの Teatro Nacional Eduardo Brito、Sala Carlos Piantini で Quinto Elemento: Tierra を上演します。開演は現地時間20:30です。"
+-          }
+         }
+       ]
+     },
+@@ -942,211 +902,6 @@
+         }
+       ]
+     },
+-    {
+-      "id": "concert",
+-      "title": "Concierto · Santo Domingo",
+-      "icon": "calendar",
+-      "anchor": "concert-details",
+-      "page": "concerts/quinto-elemento-tierra-santo-domingo-2027-04-07/",
+-      "image": null,
+-      "collection": null,
+-      "fields": [
+-        {
+-          "key": "copy:Book tickets",
+-          "source": "Reservar entradas",
+-          "english": "Book tickets",
+-          "label": "Texto del enlace",
+-          "auxiliary": false
+-        },
+-        {
+-          "key": "copy:Schedule",
+-          "source": "Agenda",
+-          "english": "Schedule",
+-          "label": "Texto del enlace",
+-          "auxiliary": false
+-        },
+-        {
+-          "key": "concertPage:title",
+-          "source": "Concierto Santo Domingo · 7 abril 2027 | Nathalie Peña-Comas",
+-          "english": "Santo Domingo concert · 7 April 2027 | Nathalie Peña-Comas",
+-          "label": "Concierto · title",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "Concierto Santo Domingo · 7 abril 2027 | Nathalie Peña-Comas",
+-            "en": "Santo Domingo concert · 7 April 2027 | Nathalie Peña-Comas",
+-            "de": "Konzert Santo Domingo · 7. April 2027 | Nathalie Peña-Comas",
+-            "fr": "Concert Saint-Domingue · 7 avril 2027 | Nathalie Peña-Comas",
+-            "it": "Concerto Santo Domingo · 7 aprile 2027 | Nathalie Peña-Comas",
+-            "sv": "Konsert Santo Domingo · 7 april 2027 | Nathalie Peña-Comas",
+-            "hu": "Santo Domingo-i koncert · 2027. április 7. | Nathalie Peña-Comas",
+-            "hr": "Koncert Santo Domingo · 7. travnja 2027. | Nathalie Peña-Comas",
+-            "ru": "Концерт в Санто-Доминго · 7 апреля 2027 | Nathalie Peña-Comas",
+-            "zh-TW": "聖多明哥音樂會 · 2027年4月7日 | Nathalie Peña-Comas",
+-            "ja": "サントドミンゴ公演 · 2027年4月7日 | Nathalie Peña-Comas"
+-          }
+-        },
+-        {
+-          "key": "concertPage:heading",
+-          "source": "Concierto en Santo Domingo · 7 de abril de 2027",
+-          "english": "Concert in Santo Domingo · 7 April 2027",
+-          "label": "Concierto · heading",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "Concierto en Santo Domingo · 7 de abril de 2027",
+-            "en": "Concert in Santo Domingo · 7 April 2027",
+-            "de": "Konzert in Santo Domingo · 7. April 2027",
+-            "fr": "Concert à Saint-Domingue · 7 avril 2027",
+-            "it": "Concerto a Santo Domingo · 7 aprile 2027",
+-            "sv": "Konsert i Santo Domingo · 7 april 2027",
+-            "hu": "Koncert Santo Domingóban · 2027. április 7.",
+-            "hr": "Koncert u Santo Domingu · 7. travnja 2027.",
+-            "ru": "Концерт в Санто-Доминго · 7 апреля 2027 года",
+-            "zh-TW": "聖多明哥音樂會 · 2027年4月7日",
+-            "ja": "サントドミンゴ公演 · 2027年4月7日"
+-          }
+-        },
+-        {
+-          "key": "concertPage:description",
+-          "source": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra el 7 de abril de 2027 a las 20:30 en la Sala Carlos Piantini, Santo Domingo. Información y boletas.",
+-          "english": "Nathalie Peña-Comas presents Quinto Elemento: Tierra on 7 April 2027 at 20:30 at Sala Carlos Piantini, Santo Domingo. Concert information and tickets.",
+-          "label": "Concierto · description",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra el 7 de abril de 2027 a las 20:30 en la Sala Carlos Piantini, Santo Domingo. Información y boletas.",
+-            "en": "Nathalie Peña-Comas presents Quinto Elemento: Tierra on 7 April 2027 at 20:30 at Sala Carlos Piantini, Santo Domingo. Concert information and tickets.",
+-            "de": "Nathalie Peña-Comas präsentiert Quinto Elemento: Tierra am 7. April 2027 um 20:30 Uhr in der Sala Carlos Piantini, Santo Domingo. Informationen und Karten.",
+-            "fr": "Nathalie Peña-Comas présente Quinto Elemento: Tierra le 7 avril 2027 à 20 h 30, Sala Carlos Piantini, Saint-Domingue. Informations et billetterie.",
+-            "it": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra il 7 aprile 2027 alle 20:30 alla Sala Carlos Piantini, Santo Domingo. Informazioni e biglietti.",
+-            "sv": "Nathalie Peña-Comas presenterar Quinto Elemento: Tierra den 7 april 2027 kl. 20:30 i Sala Carlos Piantini, Santo Domingo. Information och biljetter.",
+-            "hu": "Nathalie Peña-Comas: Quinto Elemento: Tierra, 2027. április 7., 20:30, Sala Carlos Piantini, Santo Domingo. Koncertinformációk és jegyek.",
+-            "hr": "Nathalie Peña-Comas predstavlja Quinto Elemento: Tierra 7. travnja 2027. u 20:30 u dvorani Sala Carlos Piantini, Santo Domingo. Informacije i ulaznice.",
+-            "ru": "Nathalie Peña-Comas представляет Quinto Elemento: Tierra 7 апреля 2027 года в 20:30, Sala Carlos Piantini, Санто-Доминго. Информация и билеты.",
+-            "zh-TW": "Nathalie Peña-Comas 將於2027年4月7日20:30，在聖多明哥 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。查看音樂會資訊與門票。",
+-            "ja": "Nathalie Peña-Comas が2027年4月7日20:30、サントドミンゴの Sala Carlos Piantini で Quinto Elemento: Tierra を上演。公演情報とチケット。"
+-          }
+-        },
+-        {
+-          "key": "concertPage:intro",
+-          "source": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+-          "english": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+-          "label": "Concierto · intro",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+-            "en": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+-            "de": "Am 7. April 2027 präsentiert Nathalie Peña-Comas Quinto Elemento: Tierra in der Sala Carlos Piantini des Teatro Nacional Eduardo Brito in Santo Domingo, Dominikanische Republik. Das Konzert beginnt um 20:30 Uhr Ortszeit.",
+-            "fr": "Le 7 avril 2027, Nathalie Peña-Comas présente Quinto Elemento: Tierra à la Sala Carlos Piantini du Teatro Nacional Eduardo Brito, à Saint-Domingue, en République dominicaine. Le concert commence à 20 h 30, heure locale.",
+-            "it": "Il 7 aprile 2027 Nathalie Peña-Comas presenta Quinto Elemento: Tierra alla Sala Carlos Piantini del Teatro Nacional Eduardo Brito, a Santo Domingo, nella Repubblica Dominicana. Il concerto inizia alle 20:30, ora locale.",
+-            "sv": "Den 7 april 2027 presenterar Nathalie Peña-Comas Quinto Elemento: Tierra i Sala Carlos Piantini på Teatro Nacional Eduardo Brito i Santo Domingo, Dominikanska republiken. Konserten börjar kl. 20:30 lokal tid.",
+-            "hu": "Nathalie Peña-Comas 2027. április 7-én mutatja be a Quinto Elemento: Tierra című koncertet a Dominikai Köztársaság fővárosában, Santo Domingóban, a Teatro Nacional Eduardo Brito Sala Carlos Piantini termében. A koncert helyi idő szerint 20:30-kor kezdődik.",
+-            "hr": "Nathalie Peña-Comas 7. travnja 2027. predstavlja Quinto Elemento: Tierra u dvorani Sala Carlos Piantini kazališta Teatro Nacional Eduardo Brito u Santo Domingu, Dominikanska Republika. Koncert počinje u 20:30 po lokalnom vremenu.",
+-            "ru": "7 апреля 2027 года Nathalie Peña-Comas представит Quinto Elemento: Tierra в зале Sala Carlos Piantini театра Teatro Nacional Eduardo Brito в Санто-Доминго, Доминиканская Республика. Начало концерта в 20:30 по местному времени.",
+-            "zh-TW": "2027年4月7日，Nathalie Peña-Comas 將在多明尼加共和國聖多明哥的 Teatro Nacional Eduardo Brito 國家劇院 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。音樂會於當地時間20:30開始。",
+-            "ja": "2027年4月7日、Nathalie Peña-Comas がドミニカ共和国サントドミンゴの Teatro Nacional Eduardo Brito、Sala Carlos Piantini で Quinto Elemento: Tierra を上演します。開演は現地時間20:30です。"
+-          }
+-        },
+-        {
+-          "key": "concertPage:programmeHeading",
+-          "source": "Quinto Elemento: Tierra en vivo",
+-          "english": "Quinto Elemento: Tierra live",
+-          "label": "Concierto · programmeHeading",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "Quinto Elemento: Tierra en vivo",
+-            "en": "Quinto Elemento: Tierra live",
+-            "de": "Quinto Elemento: Tierra live",
+-            "fr": "Quinto Elemento: Tierra en concert",
+-            "it": "Quinto Elemento: Tierra dal vivo",
+-            "sv": "Quinto Elemento: Tierra live",
+-            "hu": "Quinto Elemento: Tierra élőben",
+-            "hr": "Quinto Elemento: Tierra uživo",
+-            "ru": "Quinto Elemento: Tierra в концерте",
+-            "zh-TW": "Quinto Elemento: Tierra 現場演出",
+-            "ja": "Quinto Elemento: Tierra ライブ"
+-          }
+-        },
+-        {
+-          "key": "concertPage:programme",
+-          "source": "El concierto lleva al escenario el universo del álbum Quinto Elemento: Tierra. Su propuesta recorre el cancionero mexicano e hispanoamericano y combina la voz de soprano con la técnica clásica, el jazz y los ritmos latinoamericanos.",
+-          "english": "The concert brings the musical world of the album Quinto Elemento: Tierra to the stage. It explores Mexican and Hispanic American songs, combining a soprano voice with classical technique, jazz and Latin American rhythms.",
+-          "label": "Concierto · programme",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "El concierto lleva al escenario el universo del álbum Quinto Elemento: Tierra. Su propuesta recorre el cancionero mexicano e hispanoamericano y combina la voz de soprano con la técnica clásica, el jazz y los ritmos latinoamericanos.",
+-            "en": "The concert brings the musical world of the album Quinto Elemento: Tierra to the stage. It explores Mexican and Hispanic American songs, combining a soprano voice with classical technique, jazz and Latin American rhythms.",
+-            "de": "Das Konzert bringt die musikalische Welt des Albums Quinto Elemento: Tierra auf die Bühne. Mexikanische und hispanoamerikanische Lieder verbinden sich mit einer Sopranstimme, klassischer Gesangstechnik, Jazz und lateinamerikanischen Rhythmen.",
+-            "fr": "Le concert porte à la scène l’univers musical de l’album Quinto Elemento: Tierra. Il explore la chanson mexicaine et hispano-américaine, en associant la voix de soprano à la technique classique, au jazz et aux rythmes latino-américains.",
+-            "it": "Il concerto porta sul palco l’universo musicale dell’album Quinto Elemento: Tierra. Esplora il repertorio messicano e ispanoamericano, unendo la voce di soprano alla tecnica classica, al jazz e ai ritmi latinoamericani.",
+-            "sv": "Konserten tar albumet Quinto Elemento: Tierras musikaliska värld till scenen. Mexikanska och spanskamerikanska sånger förenar sopranröst och klassisk sångteknik med jazz och latinamerikanska rytmer.",
+-            "hu": "A koncert a Quinto Elemento: Tierra album zenei világát viszi színpadra. A mexikói és spanyol-amerikai dalokban a szopránhang és a klasszikus énektechnika a jazz és a latin-amerikai ritmusok elemeivel találkozik.",
+-            "hr": "Koncert na pozornicu donosi glazbeni svijet albuma Quinto Elemento: Tierra. Meksičke i hispanoameričke pjesme spajaju sopranski glas i klasičnu vokalnu tehniku s jazzom i latinoameričkim ritmovima.",
+-            "ru": "Концерт переносит на сцену музыкальный мир альбома Quinto Elemento: Tierra. Мексиканские и испаноамериканские песни объединяют голос сопрано и классическую вокальную технику с джазом и латиноамериканскими ритмами.",
+-            "zh-TW": "這場音樂會將專輯 Quinto Elemento: Tierra 的音樂世界帶上舞台，探索墨西哥與西語美洲歌曲，結合女高音、古典聲樂技巧、爵士樂及拉丁美洲節奏。",
+-            "ja": "アルバム Quinto Elemento: Tierra の音楽世界を舞台へ届ける公演です。メキシコとスペイン語圏アメリカの歌曲を取り上げ、ソプラノの声とクラシックの歌唱技術に、ジャズやラテンアメリカのリズムを融合させます。"
+-          }
+-        },
+-        {
+-          "key": "concertPage:ticketsHeading",
+-          "source": "Boletas para el concierto de Santo Domingo",
+-          "english": "Tickets for the Santo Domingo concert",
+-          "label": "Concierto · ticketsHeading",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "Boletas para el concierto de Santo Domingo",
+-            "en": "Tickets for the Santo Domingo concert",
+-            "de": "Karten für das Konzert in Santo Domingo",
+-            "fr": "Billets pour le concert de Saint-Domingue",
+-            "it": "Biglietti per il concerto di Santo Domingo",
+-            "sv": "Biljetter till konserten i Santo Domingo",
+-            "hu": "Jegyek a Santo Domingo-i koncertre",
+-            "hr": "Ulaznice za koncert u Santo Domingu",
+-            "ru": "Билеты на концерт в Санто-Доминго",
+-            "zh-TW": "聖多明哥音樂會門票",
+-            "ja": "サントドミンゴ公演のチケット"
+-          }
+-        },
+-        {
+-          "key": "concertPage:ticketsInfo",
+-          "source": "La compra de boletas y la información actualizada sobre localidades y precios están disponibles en TuBoleta.",
+-          "english": "Tickets and current information about seating and prices are available from TuBoleta.",
+-          "label": "Concierto · ticketsInfo",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "La compra de boletas y la información actualizada sobre localidades y precios están disponibles en TuBoleta.",
+-            "en": "Tickets and current information about seating and prices are available from TuBoleta.",
+-            "de": "Karten und aktuelle Informationen zu Sitzplätzen und Preisen sind bei TuBoleta erhältlich.",
+-            "fr": "La réservation et les informations à jour sur les places et les tarifs sont disponibles sur TuBoleta.",
+-            "it": "I biglietti e le informazioni aggiornate sui posti e sui prezzi sono disponibili su TuBoleta.",
+-            "sv": "Biljetter och aktuell information om platser och priser finns hos TuBoleta.",
+-            "hu": "Jegyek, valamint az ülőhelyekkel és árakkal kapcsolatos aktuális információk a TuBoleta oldalán érhetők el.",
+-            "hr": "Ulaznice i aktualne informacije o mjestima i cijenama dostupne su na platformi TuBoleta.",
+-            "ru": "Билеты и актуальная информация о местах и ценах доступны на TuBoleta.",
+-            "zh-TW": "門票及最新座位、票價資訊請至 TuBoleta 查詢。",
+-            "ja": "チケットの購入および座席・料金の最新情報は TuBoleta でご確認ください。"
+-          }
+-        },
+-        {
+-          "key": "concertPage:listen",
+-          "source": "Escuchar la música de Quinto Elemento: Tierra",
+-          "english": "Listen to the music of Quinto Elemento: Tierra",
+-          "label": "Concierto · listen",
+-          "auxiliary": false,
+-          "localizations": {
+-            "es": "Escuchar la música de Quinto Elemento: Tierra",
+-            "en": "Listen to the music of Quinto Elemento: Tierra",
+-            "de": "Die Musik von Quinto Elemento: Tierra hören",
+-            "fr": "Écouter la musique de Quinto Elemento: Tierra",
+-            "it": "Ascolta la musica di Quinto Elemento: Tierra",
+-            "sv": "Lyssna på musiken från Quinto Elemento: Tierra",
+-            "hu": "Hallgassa meg a Quinto Elemento: Tierra zenéjét",
+-            "hr": "Poslušajte glazbu albuma Quinto Elemento: Tierra",
+-            "ru": "Послушать музыку Quinto Elemento: Tierra",
+-            "zh-TW": "聆聽 Quinto Elemento: Tierra 的音樂",
+-            "ja": "Quinto Elemento: Tierra の音楽を聴く"
+-          }
+-        }
+-      ]
+-    },
+     {
+       "id": "voice",
+       "title": "Trayectoria",
+diff --git a/src/components/ConcertPage.astro b/src/components/ConcertPage.astro
+deleted file mode 100644
+index 27d3feb56e99e28671e98dc531965b6266c92f53..0000000000000000000000000000000000000000
+--- a/src/components/ConcertPage.astro
++++ /dev/null
+@@ -1,82 +0,0 @@
+----
+-import { getImage } from 'astro:assets';
+-import Base from '../layouts/Base.astro';
+-import Header from './Header.astro';
+-import Footer from './Footer.astro';
+-import Dialogs from './Dialogs.astro';
+-import Image from './ContentImage.astro';
+-import poster from '../assets/official/quinto-elemento-concert.jpg';
+-import details from '../data/concert-details.json';
+-import official from '../../cms/schedule-official-2026-11-08.json';
+-import { concertPageCopy, concertPageHref } from '../data/concert-page';
+-import { schedule, concertText } from '../data/schedule';
+-import { artist } from '../data/music';
+-import { localizer } from '../data/locales';
+-import type { Locale } from '../data/translations';
+-interface Props {lang: Locale}
+-const { lang } = Astro.props;
+-const copy = concertPageCopy(lang), l = localizer(lang);
+-const event = schedule.find(event => event.id === details.id) ?? official.events.find(event => event.id === details.id)!;
+-const startDate = `${event.date}T${details.time}:00${details.utcOffset}`;
+-const date = new Intl.DateTimeFormat(lang, {day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(event.date));
+-const origin = Astro.site ?? new URL('https://www.nathaliepenacomas.net');
+-const canonical = new URL(concertPageHref(lang), origin).href;
+-const image = await getImage({src:poster,width:1200,format:'webp',quality:90});
+-const socialImage = {src:image.src,width:1200,height:Math.round(1200 * poster.height / poster.width),type:'image/webp'};
+-const booking = event.ticket_status === 'available' && event.url;
+-const eventSchema = {
+- '@type': 'MusicEvent', '@id': `${canonical}#event`, url: canonical, name: event.title,
+- description: copy.intro, startDate, inLanguage: lang,
+- eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+- image: [new URL(image.src, origin).href],
+- location: {'@type':'Place',name:details.venue,address:{'@type':'PostalAddress',streetAddress:details.streetAddress,addressLocality:details.addressLocality,addressCountry:details.addressCountry}},
+- performer: {'@type':'Person','@id':new URL('/#artist', origin).href,name:artist},
+- ...(booking ? {offers:{'@type':'Offer',url:booking,availability:'https://schema.org/InStock'}} : {}),
+-};
+----
+-<Base lang={lang} pagePath={details.path} pageTitle={copy.title} pageDescription={copy.description} pageImage={socialImage} structuredData={[eventSchema]}>
+- <Header lang={lang} />
+- <main id="main" class="concert-page">
+-  <section id="concert-details" aria-labelledby="concert-heading">
+-   <p class="kicker">{artist}</p>
+-   <h1 id="concert-heading">{copy.heading}</h1>
+-   <div class="concert-page-grid">
+-    <Image src={poster} width={1200} widths={[480,800,1200]} sizes="(max-width:780px) 90vw, 42vw" alt={`${event.title} — ${artist}`} loading="eager" fetchpriority="high" />
+-    <div class="concert-page-copy">
+-     <h2>{event.title}</h2>
+-     <p>{copy.intro}</p>
+-     <p class="concert-page-date"><time datetime={startDate}>{date} · {details.time}</time></p>
+-     <address>{details.venue}<br/>{details.streetAddress}<br/>{concertText(event,'city',lang)}</address>
+-     {booking && <a class="btn-gold" href={booking} target="_blank" rel="noopener noreferrer">{l('Reservar entradas','Book tickets')}</a>}
+-     <a class="concert-agenda-link" href={`/${lang}/#schedule`}>{l('Agenda','Schedule')}</a>
+-    </div>
+-   </div>
+-   <div class="concert-page-body">
+-    <h2>{copy.programmeHeading}</h2><p>{copy.programme}</p>
+-    <a href={`/${lang}/#contemporain`}>{copy.listen}</a>
+-    <h2 id="tickets">{copy.ticketsHeading}</h2><p>{copy.ticketsInfo}</p>
+-    {booking && <a href={booking} target="_blank" rel="noopener noreferrer">{l('Reservar entradas','Book tickets')}</a>}
+-   </div>
+-  </section>
+- </main>
+- <Footer lang={lang} /><Dialogs lang={lang} />
+-</Base>
+-
+-<style>
+- .concert-page{max-width:1280px;margin:auto;padding:160px 5% 90px;color:var(--ink)}
+- .concert-page .kicker{color:#745326}
+- .concert-page h1{max-width:1050px;margin:20px 0 44px;font:clamp(36px,5vw,66px)/1.14 var(--serif);color:#745326;overflow-wrap:anywhere}
+- .concert-page-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+- .concert-page-grid :global(img){width:100%;height:auto}
+- .concert-page h2{margin:0 0 22px;font:clamp(28px,3.3vw,46px)/1.16 var(--serif);overflow-wrap:anywhere}
+- .concert-page p,.concert-page address{font:18px/1.8 var(--sans);color:#4e4944;margin:0 0 24px;overflow-wrap:anywhere}
+- .concert-page .concert-page-date{font-weight:600;color:var(--ink)}
+- .concert-page address{font-style:normal}
+- .concert-page a{font-size:17px;line-height:1.6;text-underline-offset:5px;overflow-wrap:anywhere}
+- .concert-page .btn-gold{color:var(--ink);background:var(--gold);white-space:normal;text-align:center}
+- .concert-agenda-link{display:block;margin-top:22px;color:#745326;text-decoration:underline}
+- .concert-page-body{max-width:820px;margin:60px auto 0}
+- .concert-page-body h2{font-size:clamp(28px,3vw,38px);margin-top:44px}
+- .concert-page-body a{color:#745326;text-decoration:underline}
+- @media(max-width:780px){.concert-page{padding:130px 24px 64px}.concert-page-grid{grid-template-columns:1fr;gap:32px}.concert-page h1{margin-bottom:30px}.concert-page-body{margin-top:40px}}
+-</style>
+diff --git a/src/components/FooterDiscovery.astro b/src/components/FooterDiscovery.astro
+index 870ca69e1bd81512249517f037ecde9c9dea7b6a..e0079c5bdb7fbe4dc0e81bfc01cb53e7b333e026 100644
+--- a/src/components/FooterDiscovery.astro
++++ b/src/components/FooterDiscovery.astro
+@@ -2,7 +2,6 @@
+ import { footerDiscoveryCopy, footerDiscoveryGroups } from '../data/footer-discovery';
+ import { sectionHref } from '../data/navigation';
+ import { featuredConcert } from '../data/schedule';
+-import { concertPageHref } from '../data/concert-page';
+ import type { Locale } from '../data/translations';
+ interface Props { lang: Locale; isHome: boolean }
+ const { lang, isHome } = Astro.props;
+@@ -16,7 +15,7 @@ const booking = featuredConcert?.ticket_status === 'available' ? featuredConcert
+    <h3 id={`footer-discovery-${group.key}`}>{copy[group.key]}</h3>
+    <ul>{group.topics.map(topic => {
+     const external = topic.key === 'tickets' && booking;
+-    return <li><a data-footer-topic={topic.key} href={external || (group.key === 'concert' ? concertPageHref(lang) : sectionHref(topic.section, lang, isHome))} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{copy[topic.key]}</a></li>;
++    return <li><a data-footer-topic={topic.key} href={external || sectionHref(topic.section, lang, isHome)} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{copy[topic.key]}</a></li>;
+    })}</ul>
+   </nav>)}
+  </div>
+diff --git a/src/components/Header.astro b/src/components/Header.astro
+index e9920e903f0e6384371d96dff778a0659f31dd74..e356b408414b874ef8c36f77db2037a51dd310c4 100644
+--- a/src/components/Header.astro
++++ b/src/components/Header.astro
+@@ -8,12 +8,11 @@ interface Props { lang: Locale }
+ const { lang } = Astro.props;const l = localizer(lang);
+ const t = translations[lang];
+ const isHome = Astro.url.pathname === `/${lang}/`;
+-const pagePath = Astro.url.pathname.slice(`/${lang}/`.length);
+ ---
+ <header class="nav" id="site-header">
+   <a class="brand official-brand" href={sectionHref('home',lang,isHome)} aria-label={`Nathalie Peña-Comas — ${l("Inicio", "Home")}`}><img src="/logo-npc.png" alt="Nathalie Peña Comas — NPC" width="529" height="330" /></a>
+   <nav class="navlinks" id="navlinks" aria-label={t.navLabel}>
+     {navigation.map(({id,...labels}) => <a href={sectionHref(id,lang,isHome)} aria-current={isHome && id==='home'?'location':undefined}>{l(labels.es, labels.en)}</a>)}
+   </nav>
+-  <div class="navright">{featuredConcert?.ticket_status === 'available' && featuredConcert.url && <a class="booking-link" href={featuredConcert.url} target="_blank" rel="noopener noreferrer" aria-label={l('Reservar entradas','Book tickets')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V7Z"/><path d="M15 7v3m0 2v2m0 2v3"/></svg><span>{l('Reservar entradas','Book tickets')}</span></a>}<details class="language-switch"><summary aria-label={l('Idioma', 'Language')}>{lang.toUpperCase()} ▾</summary><div class="language-options">{locales.map(locale => <a href={`/${locale.code}/${pagePath}`} lang={locale.code} hreflang={locale.code} aria-current={lang === locale.code ? 'page' : undefined}>{locale.name}</a>)}</div></details><button class="hamburger" id="menu-btn" aria-controls="navlinks" aria-expanded="false" aria-label={t.menu}>☰</button></div>
++  <div class="navright">{featuredConcert?.ticket_status === 'available' && featuredConcert.url && <a class="booking-link" href={featuredConcert.url} target="_blank" rel="noopener noreferrer" aria-label={l('Reservar entradas','Book tickets')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V7Z"/><path d="M15 7v3m0 2v2m0 2v3"/></svg><span>{l('Reservar entradas','Book tickets')}</span></a>}<details class="language-switch"><summary aria-label={l('Idioma', 'Language')}>{lang.toUpperCase()} ▾</summary><div class="language-options">{locales.map(locale => <a href={`/${locale.code}/${isHome ? '' : 'privacy/'}`} lang={locale.code} hreflang={locale.code} aria-current={lang === locale.code ? 'page' : undefined}>{locale.name}</a>)}</div></details><button class="hamburger" id="menu-btn" aria-controls="navlinks" aria-expanded="false" aria-label={t.menu}>☰</button></div>
+ </header>
+diff --git a/src/components/Schedule.astro b/src/components/Schedule.astro
+index a2d3a4e2e08c7b916d06ea5ec906b9c8ae50c9ac..d7f77a0a14023df3ba091f8ceaba47da597aab32 100644
+--- a/src/components/Schedule.astro
++++ b/src/components/Schedule.astro
+@@ -6,10 +6,8 @@ import concertPoster from '../assets/official/quinto-elemento-concert.jpg';
+ import '../styles/schedule.css';
+ import ConcertRow from './ConcertRow.astro';
+ import type { Locale } from '../data/translations';
+-import { concertPageCopy, concertPageHref } from '../data/concert-page';
+ interface Props { lang: Locale }
+ const {lang} = Astro.props, l = localizer(lang);
+-const concertCopy = concertPageCopy(lang);
+ const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const upcoming = schedule.filter(event => event.date >= today).sort((a,b) => a.date.localeCompare(b.date));
+ const first = upcoming.slice(0,4), remaining = upcoming.slice(4);
+@@ -18,8 +16,8 @@ const past = schedule.filter(event => event.date < today && event.url).sort((a,b
+ <section class="agenda section" id="schedule">
+  <div class="section-top"><div><div class="kicker">{l("Agenda / En el escenario", "Schedule / On stage")}</div><h2 class="section-title">{l("Próximas", "Upcoming")}<br/><em>{l("actuaciones.", "performances.")}</em></h2></div><a href="#contact" class="text-link">{l("Consultar sobre conciertos", "Concert enquiries")} ↗</a></div>
+  {featuredConcert && featuredConcert.date >= today && <article class="concert-spotlight" aria-labelledby="featured-concert-title">
+-  <a class="concert-spotlight-art" href={concertPageHref(lang)} aria-label={concertCopy.heading}><Image src={concertPoster} width={1200} widths={[480,800,1200]} sizes="(max-width:780px) 85vw, 43vw" alt="Quinto Elemento: Tierra — Nathalie Peña-Comas" loading="lazy" /></a>
+-  <div class="concert-spotlight-copy"><span class="kicker">{l('Concierto destacado','Featured concert')}</span><h3 id="featured-concert-title">{l('Quinto Elemento:')} <em>{l('Tierra')}</em></h3><p class="concert-spotlight-artist">{l('Nathalie Peña-Comas')}</p><p><time datetime="2027-04-07T20:30:00-04:00">{new Intl.DateTimeFormat(lang,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(featuredConcert.date))} · 20:30</time><br/>{l('Sala Carlos Piantini · Teatro Nacional Eduardo Brito')}<br/>{l('Santo Domingo')}</p><p>{concertCopy.intro}</p>{featuredConcert.ticket_status === 'available' && featuredConcert.url ? <a class="btn-gold" href={featuredConcert.url} target="_blank" rel="noopener noreferrer">{l('Reservar entradas','Book tickets')}</a> : featuredConcert.ticket_status === 'soon' ? <p class="concert-ticket-note">{l('Entradas próximamente','Tickets coming soon')}</p> : featuredConcert.ticket_status === 'free' ? <p class="concert-ticket-note">{l('Entrada libre','Free admission')}</p> : null}<a class="concert-details-link" href={concertPageHref(lang)}>{concertCopy.heading}</a></div>
++  <a class="concert-spotlight-art" href={featuredConcert.ticket_status === 'available' ? featuredConcert.url : undefined} target="_blank" rel="noopener noreferrer" aria-label={`Quinto Elemento: Tierra — ${l('Reservar entradas','Book tickets')}`}><Image src={concertPoster} width={1200} widths={[480,800,1200]} sizes="(max-width:780px) 85vw, 43vw" alt="Quinto Elemento: Tierra — Nathalie Peña-Comas" loading="lazy" /></a>
++  <div class="concert-spotlight-copy"><span class="kicker">{l('Concierto destacado','Featured concert')}</span><h3 id="featured-concert-title">{l('Quinto Elemento:')} <em>{l('Tierra')}</em></h3><p class="concert-spotlight-artist">{l('Nathalie Peña-Comas')}</p><p><time datetime="2027-04-07T20:30:00-04:00">{new Intl.DateTimeFormat(lang,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(featuredConcert.date))} · 20:30</time><br/>{l('Sala Carlos Piantini · Teatro Nacional Eduardo Brito')}<br/>{l('Santo Domingo')}</p>{featuredConcert.ticket_status === 'available' && featuredConcert.url ? <a class="btn-gold" href={featuredConcert.url} target="_blank" rel="noopener noreferrer">{l('Reservar entradas','Book tickets')}</a> : featuredConcert.ticket_status === 'soon' ? <p class="concert-ticket-note">{l('Entradas próximamente','Tickets coming soon')}</p> : featuredConcert.ticket_status === 'free' ? <p class="concert-ticket-note">{l('Entrada libre','Free admission')}</p> : null}</div>
+  </article>}
+  <div class="concert-list">{first.map(event => <ConcertRow event={event} lang={lang}/>)}</div>
+  {remaining.length > 0 && <details class="concert-more"><summary><span class="concert-more-closed">{l("Ver agenda completa", "View full schedule")}</span><span class="concert-more-open">{l("Ver menos fechas", "Show fewer dates")}</span><small>+ {remaining.length}</small><span class="concert-more-icon" aria-hidden="true">＋</span></summary><div class="concert-list">{remaining.map(event => <ConcertRow event={event} lang={lang}/>)}</div></details>}
+diff --git a/src/data/concert-details.json b/src/data/concert-details.json
+deleted file mode 100644
+index 05612146186c7fb986d9ecf18fedb976b70f853b..0000000000000000000000000000000000000000
+--- a/src/data/concert-details.json
++++ /dev/null
+@@ -1,14 +0,0 @@
+-{
+-  "id": "concert-2027-04-07",
+-  "path": "concerts/quinto-elemento-tierra-santo-domingo-2027-04-07/",
+-  "time": "20:30",
+-  "utcOffset": "-04:00",
+-  "venue": "Sala Carlos Piantini · Teatro Nacional Eduardo Brito",
+-  "streetAddress": "Avenida Máximo Gómez 35, Plaza de la Cultura, Gazcue",
+-  "addressLocality": "Santo Domingo",
+-  "addressCountry": "DO",
+-  "sources": [
+-    "https://www.tuboleta.com.do/nathaliepe%C3%B1a-comas",
+-    "https://teatronacional.gob.do/terminos-de-uso/"
+-  ]
+-}
+diff --git a/src/data/concert-page-copy.json b/src/data/concert-page-copy.json
+deleted file mode 100644
+index ec69854b7b3613795c4459e75aebd8f5a811cacd..0000000000000000000000000000000000000000
+--- a/src/data/concert-page-copy.json
++++ /dev/null
+@@ -1,123 +0,0 @@
+-{
+-  "es": {
+-    "title": "Concierto Santo Domingo · 7 abril 2027 | Nathalie Peña-Comas",
+-    "heading": "Concierto en Santo Domingo · 7 de abril de 2027",
+-    "description": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra el 7 de abril de 2027 a las 20:30 en la Sala Carlos Piantini, Santo Domingo. Información y boletas.",
+-    "intro": "El 7 de abril de 2027, Nathalie Peña-Comas presenta Quinto Elemento: Tierra en la Sala Carlos Piantini del Teatro Nacional Eduardo Brito, en Santo Domingo, República Dominicana. El concierto comienza a las 20:30, hora local.",
+-    "programmeHeading": "Quinto Elemento: Tierra en vivo",
+-    "programme": "El concierto lleva al escenario el universo del álbum Quinto Elemento: Tierra. Su propuesta recorre el cancionero mexicano e hispanoamericano y combina la voz de soprano con la técnica clásica, el jazz y los ritmos latinoamericanos.",
+-    "ticketsHeading": "Boletas para el concierto de Santo Domingo",
+-    "ticketsInfo": "La compra de boletas y la información actualizada sobre localidades y precios están disponibles en TuBoleta.",
+-    "listen": "Escuchar la música de Quinto Elemento: Tierra"
+-  },
+-  "en": {
+-    "title": "Santo Domingo concert · 7 April 2027 | Nathalie Peña-Comas",
+-    "heading": "Concert in Santo Domingo · 7 April 2027",
+-    "description": "Nathalie Peña-Comas presents Quinto Elemento: Tierra on 7 April 2027 at 20:30 at Sala Carlos Piantini, Santo Domingo. Concert information and tickets.",
+-    "intro": "On 7 April 2027, Nathalie Peña-Comas presents Quinto Elemento: Tierra at Sala Carlos Piantini in the Teatro Nacional Eduardo Brito, Santo Domingo, Dominican Republic. The concert starts at 20:30 local time.",
+-    "programmeHeading": "Quinto Elemento: Tierra live",
+-    "programme": "The concert brings the musical world of the album Quinto Elemento: Tierra to the stage. It explores Mexican and Hispanic American songs, combining a soprano voice with classical technique, jazz and Latin American rhythms.",
+-    "ticketsHeading": "Tickets for the Santo Domingo concert",
+-    "ticketsInfo": "Tickets and current information about seating and prices are available from TuBoleta.",
+-    "listen": "Listen to the music of Quinto Elemento: Tierra"
+-  },
+-  "de": {
+-    "title": "Konzert Santo Domingo · 7. April 2027 | Nathalie Peña-Comas",
+-    "heading": "Konzert in Santo Domingo · 7. April 2027",
+-    "description": "Nathalie Peña-Comas präsentiert Quinto Elemento: Tierra am 7. April 2027 um 20:30 Uhr in der Sala Carlos Piantini, Santo Domingo. Informationen und Karten.",
+-    "intro": "Am 7. April 2027 präsentiert Nathalie Peña-Comas Quinto Elemento: Tierra in der Sala Carlos Piantini des Teatro Nacional Eduardo Brito in Santo Domingo, Dominikanische Republik. Das Konzert beginnt um 20:30 Uhr Ortszeit.",
+-    "programmeHeading": "Quinto Elemento: Tierra live",
+-    "programme": "Das Konzert bringt die musikalische Welt des Albums Quinto Elemento: Tierra auf die Bühne. Mexikanische und hispanoamerikanische Lieder verbinden sich mit einer Sopranstimme, klassischer Gesangstechnik, Jazz und lateinamerikanischen Rhythmen.",
+-    "ticketsHeading": "Karten für das Konzert in Santo Domingo",
+-    "ticketsInfo": "Karten und aktuelle Informationen zu Sitzplätzen und Preisen sind bei TuBoleta erhältlich.",
+-    "listen": "Die Musik von Quinto Elemento: Tierra hören"
+-  },
+-  "fr": {
+-    "title": "Concert Saint-Domingue · 7 avril 2027 | Nathalie Peña-Comas",
+-    "heading": "Concert à Saint-Domingue · 7 avril 2027",
+-    "description": "Nathalie Peña-Comas présente Quinto Elemento: Tierra le 7 avril 2027 à 20 h 30, Sala Carlos Piantini, Saint-Domingue. Informations et billetterie.",
+-    "intro": "Le 7 avril 2027, Nathalie Peña-Comas présente Quinto Elemento: Tierra à la Sala Carlos Piantini du Teatro Nacional Eduardo Brito, à Saint-Domingue, en République dominicaine. Le concert commence à 20 h 30, heure locale.",
+-    "programmeHeading": "Quinto Elemento: Tierra en concert",
+-    "programme": "Le concert porte à la scène l’univers musical de l’album Quinto Elemento: Tierra. Il explore la chanson mexicaine et hispano-américaine, en associant la voix de soprano à la technique classique, au jazz et aux rythmes latino-américains.",
+-    "ticketsHeading": "Billets pour le concert de Saint-Domingue",
+-    "ticketsInfo": "La réservation et les informations à jour sur les places et les tarifs sont disponibles sur TuBoleta.",
+-    "listen": "Écouter la musique de Quinto Elemento: Tierra"
+-  },
+-  "it": {
+-    "title": "Concerto Santo Domingo · 7 aprile 2027 | Nathalie Peña-Comas",
+-    "heading": "Concerto a Santo Domingo · 7 aprile 2027",
+-    "description": "Nathalie Peña-Comas presenta Quinto Elemento: Tierra il 7 aprile 2027 alle 20:30 alla Sala Carlos Piantini, Santo Domingo. Informazioni e biglietti.",
+-    "intro": "Il 7 aprile 2027 Nathalie Peña-Comas presenta Quinto Elemento: Tierra alla Sala Carlos Piantini del Teatro Nacional Eduardo Brito, a Santo Domingo, nella Repubblica Dominicana. Il concerto inizia alle 20:30, ora locale.",
+-    "programmeHeading": "Quinto Elemento: Tierra dal vivo",
+-    "programme": "Il concerto porta sul palco l’universo musicale dell’album Quinto Elemento: Tierra. Esplora il repertorio messicano e ispanoamericano, unendo la voce di soprano alla tecnica classica, al jazz e ai ritmi latinoamericani.",
+-    "ticketsHeading": "Biglietti per il concerto di Santo Domingo",
+-    "ticketsInfo": "I biglietti e le informazioni aggiornate sui posti e sui prezzi sono disponibili su TuBoleta.",
+-    "listen": "Ascolta la musica di Quinto Elemento: Tierra"
+-  },
+-  "sv": {
+-    "title": "Konsert Santo Domingo · 7 april 2027 | Nathalie Peña-Comas",
+-    "heading": "Konsert i Santo Domingo · 7 april 2027",
+-    "description": "Nathalie Peña-Comas presenterar Quinto Elemento: Tierra den 7 april 2027 kl. 20:30 i Sala Carlos Piantini, Santo Domingo. Information och biljetter.",
+-    "intro": "Den 7 april 2027 presenterar Nathalie Peña-Comas Quinto Elemento: Tierra i Sala Carlos Piantini på Teatro Nacional Eduardo Brito i Santo Domingo, Dominikanska republiken. Konserten börjar kl. 20:30 lokal tid.",
+-    "programmeHeading": "Quinto Elemento: Tierra live",
+-    "programme": "Konserten tar albumet Quinto Elemento: Tierras musikaliska värld till scenen. Mexikanska och spanskamerikanska sånger förenar sopranröst och klassisk sångteknik med jazz och latinamerikanska rytmer.",
+-    "ticketsHeading": "Biljetter till konserten i Santo Domingo",
+-    "ticketsInfo": "Biljetter och aktuell information om platser och priser finns hos TuBoleta.",
+-    "listen": "Lyssna på musiken från Quinto Elemento: Tierra"
+-  },
+-  "hu": {
+-    "title": "Santo Domingo-i koncert · 2027. április 7. | Nathalie Peña-Comas",
+-    "heading": "Koncert Santo Domingóban · 2027. április 7.",
+-    "description": "Nathalie Peña-Comas: Quinto Elemento: Tierra, 2027. április 7., 20:30, Sala Carlos Piantini, Santo Domingo. Koncertinformációk és jegyek.",
+-    "intro": "Nathalie Peña-Comas 2027. április 7-én mutatja be a Quinto Elemento: Tierra című koncertet a Dominikai Köztársaság fővárosában, Santo Domingóban, a Teatro Nacional Eduardo Brito Sala Carlos Piantini termében. A koncert helyi idő szerint 20:30-kor kezdődik.",
+-    "programmeHeading": "Quinto Elemento: Tierra élőben",
+-    "programme": "A koncert a Quinto Elemento: Tierra album zenei világát viszi színpadra. A mexikói és spanyol-amerikai dalokban a szopránhang és a klasszikus énektechnika a jazz és a latin-amerikai ritmusok elemeivel találkozik.",
+-    "ticketsHeading": "Jegyek a Santo Domingo-i koncertre",
+-    "ticketsInfo": "Jegyek, valamint az ülőhelyekkel és árakkal kapcsolatos aktuális információk a TuBoleta oldalán érhetők el.",
+-    "listen": "Hallgassa meg a Quinto Elemento: Tierra zenéjét"
+-  },
+-  "hr": {
+-    "title": "Koncert Santo Domingo · 7. travnja 2027. | Nathalie Peña-Comas",
+-    "heading": "Koncert u Santo Domingu · 7. travnja 2027.",
+-    "description": "Nathalie Peña-Comas predstavlja Quinto Elemento: Tierra 7. travnja 2027. u 20:30 u dvorani Sala Carlos Piantini, Santo Domingo. Informacije i ulaznice.",
+-    "intro": "Nathalie Peña-Comas 7. travnja 2027. predstavlja Quinto Elemento: Tierra u dvorani Sala Carlos Piantini kazališta Teatro Nacional Eduardo Brito u Santo Domingu, Dominikanska Republika. Koncert počinje u 20:30 po lokalnom vremenu.",
+-    "programmeHeading": "Quinto Elemento: Tierra uživo",
+-    "programme": "Koncert na pozornicu donosi glazbeni svijet albuma Quinto Elemento: Tierra. Meksičke i hispanoameričke pjesme spajaju sopranski glas i klasičnu vokalnu tehniku s jazzom i latinoameričkim ritmovima.",
+-    "ticketsHeading": "Ulaznice za koncert u Santo Domingu",
+-    "ticketsInfo": "Ulaznice i aktualne informacije o mjestima i cijenama dostupne su na platformi TuBoleta.",
+-    "listen": "Poslušajte glazbu albuma Quinto Elemento: Tierra"
+-  },
+-  "ru": {
+-    "title": "Концерт в Санто-Доминго · 7 апреля 2027 | Nathalie Peña-Comas",
+-    "heading": "Концерт в Санто-Доминго · 7 апреля 2027 года",
+-    "description": "Nathalie Peña-Comas представляет Quinto Elemento: Tierra 7 апреля 2027 года в 20:30, Sala Carlos Piantini, Санто-Доминго. Информация и билеты.",
+-    "intro": "7 апреля 2027 года Nathalie Peña-Comas представит Quinto Elemento: Tierra в зале Sala Carlos Piantini театра Teatro Nacional Eduardo Brito в Санто-Доминго, Доминиканская Республика. Начало концерта в 20:30 по местному времени.",
+-    "programmeHeading": "Quinto Elemento: Tierra в концерте",
+-    "programme": "Концерт переносит на сцену музыкальный мир альбома Quinto Elemento: Tierra. Мексиканские и испаноамериканские песни объединяют голос сопрано и классическую вокальную технику с джазом и латиноамериканскими ритмами.",
+-    "ticketsHeading": "Билеты на концерт в Санто-Доминго",
+-    "ticketsInfo": "Билеты и актуальная информация о местах и ценах доступны на TuBoleta.",
+-    "listen": "Послушать музыку Quinto Elemento: Tierra"
+-  },
+-  "zh-TW": {
+-    "title": "聖多明哥音樂會 · 2027年4月7日 | Nathalie Peña-Comas",
+-    "heading": "聖多明哥音樂會 · 2027年4月7日",
+-    "description": "Nathalie Peña-Comas 將於2027年4月7日20:30，在聖多明哥 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。查看音樂會資訊與門票。",
+-    "intro": "2027年4月7日，Nathalie Peña-Comas 將在多明尼加共和國聖多明哥的 Teatro Nacional Eduardo Brito 國家劇院 Sala Carlos Piantini 演出 Quinto Elemento: Tierra。音樂會於當地時間20:30開始。",
+-    "programmeHeading": "Quinto Elemento: Tierra 現場演出",
+-    "programme": "這場音樂會將專輯 Quinto Elemento: Tierra 的音樂世界帶上舞台，探索墨西哥與西語美洲歌曲，結合女高音、古典聲樂技巧、爵士樂及拉丁美洲節奏。",
+-    "ticketsHeading": "聖多明哥音樂會門票",
+-    "ticketsInfo": "門票及最新座位、票價資訊請至 TuBoleta 查詢。",
+-    "listen": "聆聽 Quinto Elemento: Tierra 的音樂"
+-  },
+-  "ja": {
+-    "title": "サントドミンゴ公演 · 2027年4月7日 | Nathalie Peña-Comas",
+-    "heading": "サントドミンゴ公演 · 2027年4月7日",
+-    "description": "Nathalie Peña-Comas が2027年4月7日20:30、サントドミンゴの Sala Carlos Piantini で Quinto Elemento: Tierra を上演。公演情報とチケット。",
+-    "intro": "2027年4月7日、Nathalie Peña-Comas がドミニカ共和国サントドミンゴの Teatro Nacional Eduardo Brito、Sala Carlos Piantini で Quinto Elemento: Tierra を上演します。開演は現地時間20:30です。",
+-    "programmeHeading": "Quinto Elemento: Tierra ライブ",
+-    "programme": "アルバム Quinto Elemento: Tierra の音楽世界を舞台へ届ける公演です。メキシコとスペイン語圏アメリカの歌曲を取り上げ、ソプラノの声とクラシックの歌唱技術に、ジャズやラテンアメリカのリズムを融合させます。",
+-    "ticketsHeading": "サントドミンゴ公演のチケット",
+-    "ticketsInfo": "チケットの購入および座席・料金の最新情報は TuBoleta でご確認ください。",
+-    "listen": "Quinto Elemento: Tierra の音楽を聴く"
+-  }
+-}
+diff --git a/src/data/concert-page.ts b/src/data/concert-page.ts
+deleted file mode 100644
+index 8d4242ab491e14aa3d19910ff76d9e8d44ddf942..0000000000000000000000000000000000000000
+--- a/src/data/concert-page.ts
++++ /dev/null
+@@ -1,9 +0,0 @@
+-import copy from './concert-page-copy.json';
+-import details from './concert-details.json';
+-import { textOverride } from '../lib/cms';
+-import type { Locale } from './translations';
+-
+-export const concertPageHref = (lang: Locale) => `/${lang}/${details.path}`;
+-export function concertPageCopy(lang: Locale) {
+- return Object.fromEntries(Object.entries(copy[lang]).map(([key, value]) => [key, textOverride(`concertPage:${key}`, lang) ?? value])) as Record<keyof typeof copy.es, string>;
+-}
+diff --git a/src/layouts/Base.astro b/src/layouts/Base.astro
+index 9259e71685c6e456dff678fe97f8e538457fda14..94f8a5cc227c8d523e0727504890eb44ee9dca28 100644
+--- a/src/layouts/Base.astro
++++ b/src/layouts/Base.astro
+@@ -10,43 +10,35 @@ import { sectionImage, heroImageSizes } from '../lib/cms';
+ import { translations, type Locale } from '../data/translations';
+ import { locales, localizer } from '../data/locales';
+ import { artist, recordings } from '../data/music';
+-interface Props {
+- lang: Locale; privacy?: boolean; pagePath?: string; pageTitle?: string; pageDescription?: string;
+- pageImage?: { src: string; width: number; height: number; type: string };
+- structuredData?: Record<string, unknown>[];
+-}
+-const { lang, privacy = false, pagePath, pageTitle, pageDescription, pageImage, structuredData = [] } = Astro.props;
++interface Props { lang: Locale; privacy?: boolean }
++const { lang, privacy = false } = Astro.props;
+ const t = translations[lang];
+ const l = localizer(lang);
+-const path = pagePath ?? (privacy ? 'privacy/' : '');
+-const isHome = path === '';
+ const heroWidths = [640, 800, 960, 1440, 1920, 2560];
+-const heroPhoto = isHome ? await sectionImage('hero', hero) : hero;
++const heroPhoto = privacy ? hero : await sectionImage('hero', hero);
+ const heroSizes = heroImageSizes(heroPhoto);
+-const heroImages = !isHome || 'cms' in heroPhoto ? [] : await Promise.all(heroWidths.map(width => getImage({src:hero,width,format:'webp',quality:90})));
++const heroImages = privacy || 'cms' in heroPhoto ? [] : await Promise.all(heroWidths.map(width => getImage({src:hero,width,format:'webp',quality:90})));
+ const heroSrcset = heroImages.map((image,i) => `${image.src} ${heroWidths[i]}w`).join(', ');
+ const origin = Astro.site ?? new URL('https://www.nathaliepenacomas.net');
++const path = privacy ? 'privacy/' : '';
+ const canonical = new URL(`/${lang}/${path}`, origin);
+-const title = pageTitle ?? (privacy ? `${t.privacy} — ${artist}` : `${artist} — ${l('Soprano y actriz', 'Soprano & actress')}`);
+-const description = pageDescription ?? (privacy ? l('Este sitio presenta la música de Nathalie Peña-Comas y dirige a los visitantes hacia plataformas externas.', 'This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.') : t.storyP1);
++const title = privacy ? `${t.privacy} — ${artist}` : `${artist} — ${l('Soprano y actriz', 'Soprano & actress')}`;
++const description = privacy ? l('Este sitio presenta la música de Nathalie Peña-Comas y dirige a los visitantes hacia plataformas externas.', 'This site presents Nathalie Peña-Comas’s music and directs visitors to external platforms.') : t.storyP1;
+ const artistId = new URL('/#artist', origin).href;
+ const websiteId = new URL('/#website', origin).href;
+-const socialImage = new URL(pageImage?.src ?? '/social-v3.jpg', origin).href;
+-const socialWidth = pageImage?.width ?? 1200;
+-const socialHeight = pageImage?.height ?? 630;
++const socialImage = new URL('/social-v3.jpg', origin).href;
+ const graph = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'WebSite', '@id': websiteId, url: new URL('/es/', origin).href, name: artist, inLanguage: locales.map(locale => locale.code), publisher: { '@id': artistId } },
+- { '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href, name: title, description, inLanguage: lang, isPartOf: { '@id': websiteId }, about: { '@id': artistId }, ...(structuredData[0]?.['@id'] ? {mainEntity: {'@id': structuredData[0]['@id']}} : {}), primaryImageOfPage: { '@type': 'ImageObject', url: socialImage, width: socialWidth, height: socialHeight } },
++ { '@type': 'WebPage', '@id': canonical.href + '#webpage', url: canonical.href, name: title, description, inLanguage: lang, isPartOf: { '@id': websiteId }, about: { '@id': artistId }, primaryImageOfPage: { '@type': 'ImageObject', url: socialImage, width: 1200, height: 630 } },
+  { '@type': 'Person', '@id': artistId, name: artist, url: new URL('/es/', origin).href, image: socialImage, jobTitle: l('Soprano y actriz', 'Soprano & actress'), sameAs: ['https://music.apple.com/us/artist/nathalie-pe%C3%B1a-comas/1223241299'], description: t.storyP1 },
+- ...(isHome ? recordings.map(song => ({ '@type': 'MusicRecording', name: song.name, byArtist: { '@id': artistId }, duration: song.duration, datePublished: song.date, url: song.url })) : []),
+- ...structuredData,
++ ...(!privacy ? recordings.map(song => ({ '@type': 'MusicRecording', name: song.name, byArtist: { '@id': artistId }, duration: song.duration, datePublished: song.date, url: song.url })) : []),
+ ] };
+ ---
+ <!doctype html>
+ <html lang={lang}>
+ <head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#141619" />
+- {isHome && <script is:inline>
++ {!privacy && <script is:inline>
+   // Decide before the first paint so loading YouTube never exposes the slideshow.
+   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData && (!location.hash || location.hash === '#home')) {
+    document.documentElement.dataset.heroIntro = 'true';
+@@ -56,10 +48,10 @@ const graph = { '@context': 'https://schema.org', '@graph': [
+  {locales.map(locale => <link rel="alternate" hreflang={locale.code} href={new URL(`/${locale.code}/${path}`, origin)} />)}<link rel="alternate" hreflang="x-default" href={new URL(`/es/${path}`, origin)} />
+  <meta property="og:type" content="website" /><meta property="og:site_name" content={artist} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
+  <meta property="og:locale" content={locales.find(locale => locale.code === lang)?.og} />{locales.filter(locale => locale.code !== lang).map(locale => <meta property="og:locale:alternate" content={locale.og} />)}
+- <meta property="og:image" content={socialImage} /><meta property="og:image:alt" content={title} /><meta property="og:image:width" content={String(socialWidth)} /><meta property="og:image:height" content={String(socialHeight)} /><meta property="og:image:type" content={pageImage?.type ?? 'image/jpeg'} />
++ <meta property="og:image" content={socialImage} /><meta property="og:image:alt" content={title} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:type" content="image/jpeg" />
+  <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content={title} /><meta name="twitter:description" content={description} /><meta name="twitter:image" content={socialImage} /><meta name="twitter:image:alt" content={title} />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+- {isHome && <link rel="preload" as="image" imagesrcset={'cms' in heroPhoto ? heroPhoto.srcset : heroSrcset} imagesizes={heroSizes} fetchpriority="high" />}
++ {!privacy && <link rel="preload" as="image" imagesrcset={'cms' in heroPhoto ? heroPhoto.srcset : heroSrcset} imagesizes={heroSizes} fetchpriority="high" />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\u003c')} />
+ </head>
+diff --git a/src/pages/[lang]/concerts/quinto-elemento-tierra-santo-domingo-2027-04-07.astro b/src/pages/[lang]/concerts/quinto-elemento-tierra-santo-domingo-2027-04-07.astro
+deleted file mode 100644
+index 5512824bdc3aecddf790ffa4df59e3efb1f1ea8d..0000000000000000000000000000000000000000
+--- a/src/pages/[lang]/concerts/quinto-elemento-tierra-santo-domingo-2027-04-07.astro
++++ /dev/null
+@@ -1,9 +0,0 @@
+----
+-import ConcertPage from '../../../components/ConcertPage.astro';
+-import { locales } from '../../../data/locales';
+-export function getStaticPaths() {
+- return locales.map(({code}) => ({params: {lang: code}, props: {lang: code}}));
+-}
+-const { lang } = Astro.props;
+----
+-<ConcertPage lang={lang} />
+diff --git a/src/pages/sitemap.xml.ts b/src/pages/sitemap.xml.ts
+index de9d801eba3974c82ea9a331a3450ff20528c958..4d02b25a7b650e902968023b37571ccfd4bcf3b1 100644
+--- a/src/pages/sitemap.xml.ts
++++ b/src/pages/sitemap.xml.ts
+@@ -1,8 +1,7 @@
+ import { locales } from '../data/locales';
+ import type { APIRoute } from 'astro';
+-import concertDetails from '../data/concert-details.json';
+ export const GET: APIRoute = ({ site }) => {
+  const origin = site?.href.replace(/\/$/, '') ?? 'https://www.nathaliepenacomas.net';
+- const urls = ['', 'privacy/', concertDetails.path].flatMap(path => locales.map(({code:lang}) => `<url><loc>${origin}/${lang}/${path}</loc>${locales.map(({code}) => `<xhtml:link rel="alternate" hreflang="${code}" href="${origin}/${code}/${path}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/es/${path}"/></url>`)).join('');
++ const urls = ['', 'privacy/'].flatMap(path => locales.map(({code:lang}) => `<url><loc>${origin}/${lang}/${path}</loc>${locales.map(({code}) => `<xhtml:link rel="alternate" hreflang="${code}" href="${origin}/${code}/${path}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/es/${path}"/></url>`)).join('');
+  return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`, { headers: { 'Content-Type': 'application/xml' } });
+ };
+diff --git a/src/pages/studio-snapshot.json.ts b/src/pages/studio-snapshot.json.ts
+index 13b1ec5163f95726af6c07b5570da8729e63cf10..29bb0954a4d164b26109be1f90a8eecaa42aec5f 100644
+--- a/src/pages/studio-snapshot.json.ts
++++ b/src/pages/studio-snapshot.json.ts
+@@ -3,7 +3,6 @@ import {locales,localizer} from '../data/locales';
+ import {translations,type Locale} from '../data/translations';
+ import siteMap from '../../cms/studio/site-map.json';
+ import {footerDiscoveryCopy} from '../data/footer-discovery';
+-import {concertPageCopy} from '../data/concert-page';
+ 
+ // Build-time intermediate, consumed and removed by build-preview.mjs.
+ export async function GET(){
+@@ -11,8 +10,8 @@ export async function GET(){
+  const content:Record<string,Awaited<ReturnType<typeof readContent>>>={};
+  for(const collection of ['gallery','albums','videos','concerts','site_images'])content[collection]=await readContent(collection);
+  for(const {code} of locales){
+-  const l=localizer(code),t=translations[code],footer=footerDiscoveryCopy(code),concert=concertPageCopy(code);
+-  texts[code]=siteMap.sections.flatMap(section=>section.fields.map(field=>({section:section.id,value:field.key.startsWith('translation:')?t[field.key.slice(12) as keyof typeof t]:field.key.startsWith('concertPage:')?concert[field.key.slice(12) as keyof typeof concert]:field.key.startsWith('footer:')?footer[field.key.slice(7) as keyof typeof footer]:field.key.startsWith('biography:')?biographyText(field.key.slice(10),code):l(field.source,field.english),target:{key:field.key}})));
++  const l=localizer(code),t=translations[code],footer=footerDiscoveryCopy(code);
++  texts[code]=siteMap.sections.flatMap(section=>section.fields.map(field=>({section:section.id,value:field.key.startsWith('translation:')?t[field.key.slice(12) as keyof typeof t]:field.key.startsWith('footer:')?footer[field.key.slice(7) as keyof typeof footer]:field.key.startsWith('biography:')?biographyText(field.key.slice(10),code):l(field.source,field.english),target:{key:field.key}})));
+   for(const collection of ['gallery','albums','videos','concerts'])for(const row of content[collection]||[]){
+    for(const field of ['title','detail','credit','ensemble','venue','city'])if(row[field as keyof typeof row])texts[code].push({section:collection,value:localizedRecord(collection,row.id,field,code as Locale,String(row[field as keyof typeof row])),target:{collection,id:row.id,field}});
+    if(['albums','videos'].includes(collection))for(const section of ['repertorio',...(collection==='albums'?['contemporary']:[])])for(const field of ['title','detail'])if(row[field as keyof typeof row])texts[code].push({section,value:localizedRecord(collection,row.id,field,code as Locale,String(row[field as keyof typeof row])),target:{collection,id:row.id,field}});
+diff --git a/src/styles/repertoire.css b/src/styles/repertoire.css
+index 35ea228321ceef49bb720ed3a828baa9b0a07e63..e6ee6e43e3d67004ed3f98061ca41facb9ba613b 100644
+--- a/src/styles/repertoire.css
++++ b/src/styles/repertoire.css
+@@ -140,7 +140,7 @@
+  .repertoire-listening>header { display:block; }
+  .repertoire-listening h3 { margin:15px 0 20px; font-size:34px; }
+  .repertoire-listening-grid { grid-template-columns:1fr; gap:25px; }
+- .repertoire-next { gap:clamp(10px,3.8vw,15px); }
++ .repertoire-next { gap:15px; }
+  .repertoire-next>span { font-size:12px; max-width:75px; }
+  .repertoire-next>strong { font-size:26px; }
+  .contemporary-section { padding:60px 24px 70px; }
+diff --git a/src/styles/schedule.css b/src/styles/schedule.css
+index 6daa7d525a78a260e36c542773820dc0e9186959..65c455a1a20559713f1cd191a71a9dd831945735 100644
+--- a/src/styles/schedule.css
++++ b/src/styles/schedule.css
+@@ -7,7 +7,6 @@
+ .concert-spotlight p { margin:0 0 22px; font-size:16px; line-height:1.7; }
+ .concert-spotlight .concert-spotlight-artist { font-size:19px; margin-bottom:14px; }
+ .concert-spotlight .btn-gold { color:var(--ink); background:var(--gold); font-weight:600; }
+-.concert-details-link { display:block; margin-top:20px; color:var(--gold2); font-size:17px; line-height:1.6; text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
+ .booking-link { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; padding:11px 14px; background:#442332; color:#fff; font-size:14px; line-height:1.4; white-space:nowrap; }
+ .booking-link svg { display:none; }
+ .official-link-archive { margin-top:40px; border-top:1px solid currentColor; padding-top:20px; }
+diff --git a/tests/concert-page.spec.ts b/tests/concert-page.spec.ts
+deleted file mode 100644
+index 92b6be8e6a37011a69dc51c02fb9742bdc2ae4a1..0000000000000000000000000000000000000000
+--- a/tests/concert-page.spec.ts
++++ /dev/null
+@@ -1,62 +0,0 @@
+-import {test, expect} from '@playwright/test';
+-import {parse} from 'parse5';
+-import details from '../src/data/concert-details.json' with {type:'json'};
+-const languages=['es','en','de','fr','it','sv','hu','hr','ru','zh-TW','ja'];
+-const origin=process.env.TEST_CANONICAL_ORIGIN||'https://www.nathaliepenacomas.net';
+-type Element={tagName?:string;attrs?:{name:string;value:string}[];childNodes?:Element[];value?:string};
+-const nodes=(node:Element):Element[]=>[node,...(node.childNodes||[]).flatMap(nodes)];
+-const attr=(node:Element|undefined,name:string)=>node?.attrs?.find(a=>a.name===name)?.value;
+-const text=(node:Element):string=>node.value||node.childNodes?.map(text).join('')||'';
+-
+-test('all concert pages expose local event content, metadata and one consistent MusicEvent before JavaScript',async({request})=>{
+- for(const lang of languages){
+-  const path=`/${lang}/${details.path}`,response=await request.get(path);
+-  expect(response.status(),path).toBe(200);
+-  const all=nodes(parse(await response.text()) as Element),meta=(key:string)=>attr(all.find(node=>node.tagName==='meta'&&(attr(node,'name')===key||attr(node,'property')===key)),'content');
+-  const title=text(all.find(node=>node.tagName==='title')!),h1=all.filter(node=>node.tagName==='h1');
+-  expect(h1).toHaveLength(1);expect(title).toContain('2027');expect(text(h1[0])).toContain('2027');
+-  expect(title).toMatch(/Santo Domingo|Saint-Domingue|Санто-Доминго|聖多明哥|サントドミンゴ/);
+-  expect(title).toContain('Nathalie Peña-Comas');
+-  expect(meta('description')).toContain('Sala Carlos Piantini');
+-  expect(meta('og:title')).toBe(title);expect(meta('twitter:title')).toBe(title);
+-  expect(attr(all.find(node=>attr(node,'rel')==='canonical'),'href')).toBe(origin+path);
+-  expect(meta('og:url')).toBe(origin+path);
+-  expect(all.filter(node=>attr(node,'hreflang')&&node.tagName==='link')).toHaveLength(12);
+-  for(const code of languages)expect(attr(all.find(node=>node.tagName==='link'&&attr(node,'hreflang')===code),'href')).toBe(`${origin}/${code}/${details.path}`);
+-  expect(attr(all.find(node=>node.tagName==='link'&&attr(node,'hreflang')==='x-default'),'href')).toBe(`${origin}/es/${details.path}`);
+-  const main=all.find(node=>node.tagName==='main')!,content=text(main);
+-  for(const phrase of ['Nathalie Peña-Comas','Quinto Elemento: Tierra','Sala Carlos Piantini','Teatro Nacional Eduardo Brito','Máximo Gómez 35','TuBoleta'])expect(content).toContain(phrase);
+-  expect(attr(nodes(main).find(node=>node.tagName==='time'),'datetime')).toBe('2027-04-07T20:30:00-04:00');
+-  const graph=JSON.parse(text(all.find(node=>node.tagName==='script'&&attr(node,'type')==='application/ld+json')!))['@graph'];
+-  const events=graph.filter((node:Record<string,unknown>)=>node['@type']==='MusicEvent');expect(events).toHaveLength(1);
+-  expect(events[0]).toMatchObject({name:'Quinto Elemento: Tierra',url:origin+path,startDate:'2027-04-07T20:30:00-04:00',location:{name:details.venue,address:{streetAddress:details.streetAddress,addressLocality:'Santo Domingo',addressCountry:'DO'}},offers:{url:'https://www.tuboleta.com.do/nathaliepe%C3%B1a-comas'}});
+-  expect(graph.find((node:Record<string,unknown>)=>node['@type']==='WebPage').mainEntity['@id']).toBe(events[0]['@id']);
+-  expect(all.find(node=>attr(node,'data-hero-intro')!==undefined)).toBeUndefined();
+-  const bundle=await(await request.get(`/_studio/pages/${lang}__${details.path.slice(0,-1).replaceAll('/','__')}.json`)).json();
+-  expect(bundle.page).toBe(path);
+-  const targets=nodes(parse(bundle.html) as Element).map(node=>attr(node,'data-studio-text')).filter(Boolean).map(value=>JSON.parse(value!).key);
+-  for(const key of ['heading','intro','programme','ticketsInfo'])expect(targets).toContain(`concertPage:${key}`);
+- }
+- const sitemap=await(await request.get('/sitemap.xml')).text();
+- for(const lang of languages)expect(sitemap).toContain(`<loc>${origin}/${lang}/${details.path}</loc>`);
+-});
+-
+-for(const lang of ['es','fr'])test(`${lang}: concert discovery, booking and language switch work on mobile`,async({page})=>{
+- await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:390,height:844});
+- await page.goto(`/${lang}/#schedule`);
+- await page.locator('.concert-details-link').click();
+- await expect(page).toHaveURL(new RegExp(`/${lang}/${details.path}$`));
+- await expect(page.locator('h1')).toBeVisible();
+- expect(await page.evaluate(()=>document.documentElement.dataset.heroIntro)).toBeUndefined();
+- await expect(page.locator('main .btn-gold')).toHaveAttribute('href','https://www.tuboleta.com.do/nathaliepe%C3%B1a-comas');
+- const image=page.locator('main img');await expect(image).toBeVisible();expect(await image.evaluate((image:HTMLImageElement)=>image.complete&&image.naturalWidth>0)).toBe(true);
+- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+- await page.locator('.language-switch summary').click();
+- const target=lang==='es'?'fr':'es';await page.locator(`.language-options a[lang="${target}"]`).click();
+- await expect(page).toHaveURL(new RegExp(`/${target}/${details.path}$`));
+- await expect(page.locator('html')).toHaveAttribute('lang',target);
+- await page.locator('main').screenshot({path:`test-results/concert-${target}-mobile.png`});
+- await page.setViewportSize({width:1440,height:1000});
+- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+- await page.locator('main').screenshot({path:`test-results/concert-${target}-desktop.png`});
+-});
+diff --git a/tests/footer-discovery.spec.ts b/tests/footer-discovery.spec.ts
+index c2a9737ce90565f1aae506558b0a55ba8ef3fc30..73c9e4272edbe2c367e7cf4356c0b2944f84b5db 100644
+--- a/tests/footer-discovery.spec.ts
++++ b/tests/footer-discovery.spec.ts
+@@ -1,7 +1,6 @@
+ import { test, expect } from '@playwright/test';
+ import { parse } from 'parse5';
+ import { readFileSync } from 'node:fs';
+-import concertDetails from '../src/data/concert-details.json' with {type:'json'};
+ const copy = JSON.parse(readFileSync(new URL('../src/data/footer-discovery-copy.json', import.meta.url), 'utf8')) as Record<string, Record<string, string>>;
+ 
+ type Element = { tagName?: string; attrs?: { name: string; value: string }[]; childNodes?: Element[]; value?: string };
+@@ -35,13 +34,8 @@ test('all 22 public pages render 15 translated footer links with working destina
+     expect(text(link)).not.toMatch(/Nathalie|Peña[\s-]?Comas/i);
+     const destination = new URL(attr(link, 'href')!, `https://www.nathaliepenacomas.net/${lang}/${suffix}`);
+     if (destination.origin === 'https://www.nathaliepenacomas.net') {
+-     if (['live','santoDomingo','date','venue','tickets'].includes(key)) {
+-      expect(destination.pathname).toBe(`/${lang}/${concertDetails.path}`);
+-      expect((await request.get(destination.pathname)).status()).toBe(200);
+-     } else {
+-      expect(destination.pathname).toBe(`/${lang}/`);
+-      expect(homeIds.has(destination.hash.slice(1)), `${lang}: ${destination.hash}`).toBe(true);
+-     }
++     expect(destination.pathname).toBe(`/${lang}/`);
++     expect(homeIds.has(destination.hash.slice(1)), `${lang}: ${destination.hash}`).toBe(true);
+     } else {
+      expect(key).toBe('tickets');
+      expect(ticket, 'Ticket link must match the published concert in the agenda').toBeDefined();
+diff --git a/tests/seo.spec.ts b/tests/seo.spec.ts
+index dfdf63d1f74ad358584eda7ff99b779d6c6cbfc4..0c9471d1520cd9e82d03a92cea1487349e2c9cdb 100644
+--- a/tests/seo.spec.ts
++++ b/tests/seo.spec.ts
+@@ -26,7 +26,7 @@ test('every language has consistent custom-domain canonical, alternates, social
+ });
+ test('robots and sitemap use the official domain and omit private content and printable CVs',async({request})=>{
+  const robots=await request.get('/robots.txt');expect(await robots.text()).toContain(`Sitemap: ${canonicalOrigin}/sitemap.xml`);
+- const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);const xml=await sitemap.text(),locations=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);expect(locations).toHaveLength(33);expect(new Set(locations).size).toBe(33);
++ const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);const xml=await sitemap.text(),locations=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);expect(locations).toHaveLength(22);expect(new Set(locations).size).toBe(22);
+  for(const location of locations)expect(location.startsWith(canonicalOrigin+'/')).toBe(true);
+  expect(xml).not.toMatch(/vercel\.app|\/cv\/|_studio|studio-snapshot/);
+  const cv=await request.get('/es/cv/');expect(await cv.text()).toMatch(/name="robots" content="noindex, follow"/);
