@@ -32,7 +32,7 @@ try{
  assert.equal(await page.locator('[data-text-key]').count(),section.fields.length);
  const field=section.fields.find(row=>!row.auxiliary),input=page.locator(`[data-text-key=${JSON.stringify(field.key)}]`);
  assert.equal(await input.inputValue(),field.source);
- assert.equal(await input.evaluate(node=>getComputedStyle(node).color),'rgb(155, 37, 45)');
+ assert.equal(await input.evaluate(node=>getComputedStyle(node).color),'rgb(33, 98, 59)');
  assert.equal(await page.locator('[data-preview-locale]').count(),11);
  assert.equal(await page.locator('[data-preview-locale=fr]').getAttribute('href'),preview.replace('/es/','/fr/')+'#about');
  const value='Una artista que conecta culturas.';await input.fill(value);
@@ -49,6 +49,13 @@ try{
  assert.equal(await page.locator('.section-copy-panel').getAttribute('open'),'');assert.equal(await page.getByRole('button',{name:'Traducir a 10 idiomas ↗',exact:true}).isVisible(),true);
  await page.locator('#navigation a[href="#privacy"]').click();await page.locator('.studio-text-fields>summary').click();await page.locator('[data-section-form=privacy]').waitFor();
  assert.equal(await page.locator('[data-preview-locale=de]').getAttribute('href'),'https://preview.example.test/de/privacy/');
+ await page.locator('#navigation a[href="#concert"]').click();await page.locator('.studio-text-fields>summary').click();await page.locator('[data-section-form=concert]').waitFor();
+ const concert=siteMap.sections.find(row=>row.id==='concert');
+ for(const locale of ['es','fr','zh-TW']){
+  const url=new URL(await page.locator(`[data-preview-locale="${locale}"]`).getAttribute('href'));
+  assert.equal(url.origin,origin);assert.equal(url.pathname,'/api/preview');assert.equal(url.searchParams.get('page'),`/${locale}/${concert.page}`);assert.equal(url.searchParams.get('view'),'1');assert.equal(url.hash,'#'+concert.anchor);
+ }
+ assert.match(await page.locator('.language-intro p').textContent(),/Vista previa/);
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:'/tmp/npc-editable-studio-mobile.png',fullPage:true});
  assert.deepEqual(errors,[]);console.log('Content Studio UX passed: original text, red SEO and green editable fields, explicit Translate, unsaved input translation, error recovery, 11 language links, read-only review, media sections, privacy pages and mobile.');
 }finally{await browser.close();server.closeAllConnections();server.close();}

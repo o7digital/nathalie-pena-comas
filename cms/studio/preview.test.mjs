@@ -61,7 +61,7 @@ test('visual preview requires a session and never forwards CMS credentials to th
   res.setHeader('Content-Type','application/json');
   if(req.url==='/auth/login')return res.end(JSON.stringify({data:{access_token:'private-access',refresh_token:'private-refresh',expires:900000}}));
   if(req.url.startsWith('/users/me'))return res.end(JSON.stringify({data:{id:'editor',email:'editor@example.test'}}));
-  if(req.url===previewPath('/es/')){requests++;assert.equal(req.headers.authorization,undefined);assert.equal(req.headers.cookie,undefined);assert.equal(req.headers['x-vercel-protection-bypass'],'private-preview-bypass');return res.end(JSON.stringify({page:'/es/',html:'<html><head><link rel="stylesheet" href="/_astro/site.css"></head><body><h1>Nathalie</h1><script>bad()</script></body></html>'}));}
+  if(req.url===previewPath('/es/')){requests++;assert.equal(req.headers.authorization,undefined);assert.equal(req.headers.cookie,undefined);assert.equal(req.headers['x-vercel-protection-bypass'],'private-preview-bypass');return res.end(JSON.stringify({page:'/es/',html:'<html><head><link rel="stylesheet" href="/_astro/site.css"></head><body><h1>Nathalie</h1><img src="/_cms/portrait.webp" width="800" height="600"><script>bad()</script></body></html>'}));}
   if(req.url==='/_astro/site.css'){assert.equal(req.headers.authorization,undefined);assert.equal(req.headers.cookie,undefined);assert.equal(req.headers['x-vercel-protection-bypass'],'private-preview-bypass');res.setHeader('Content-Type','text/css');return res.end('@font-face{src:url(/fonts/manrope.ttf)}');}
   res.statusCode=404;res.end('{}');
  });
@@ -81,6 +81,11 @@ test('visual preview requires a session and never forwards CMS credentials to th
  const css=await fetch(origin+'/api/preview-asset?path=/_astro/site.css',{headers:{Cookie:cookie}});assert.equal(css.status,200);assert((await css.text()).includes(origin+'/api/preview-asset?path=%2Ffonts%2Fmanrope.ttf'));
  assert.equal((await fetch(origin+'/api/preview-asset?path=/_astro/private.js',{headers:{Cookie:cookie}})).status,400);
  assert.equal((await fetch(origin+'/api/preview?page=https://other.test',{headers:{Cookie:cookie}})).status,400);assert.equal(requests,1);
+ assert.equal((await fetch(origin+'/api/preview?page=/es/&view=1')).status,401);
+ const standalone=await fetch(origin+'/api/preview?page=/es/&view=1',{headers:{Cookie:cookie}});assert.equal(standalone.status,200);
+ const standaloneHtml=await standalone.text(),photo=nodes(standaloneHtml).find(node=>node.tagName==='img');
+ assert.match(attribute(photo,'src'),/\/api\/preview-asset\?path=%2F_cms%2Fportrait.webp/);assert.equal(attribute(photo,'data-studio-src'),undefined);
+ assert(!standaloneHtml.includes('<script'));assert(!standaloneHtml.includes('private-preview-bypass'));assert.equal(requests,2);
 });
 
 test('asset proxy permits only published design assets and rewrites CSS fonts without exposing protection secrets',()=>{

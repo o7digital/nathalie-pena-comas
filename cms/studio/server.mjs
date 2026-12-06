@@ -375,7 +375,7 @@ export function createStudioServer(options = {}) {
     const raw=await response.text();if(raw.length>5_000_000)throw new ApiError(502,'La página supera el tamaño de vista previa.');
     let html;
     const assetOrigin=config.origin||`http://${req.headers.host}`;
-    try{html=previewDocument(JSON.parse(raw),url.searchParams.get('page'),config.preview,{assetOrigin,deferImages:true});}catch(error){throw new ApiError(error instanceof PreviewError?error.status:502,'No se pudo preparar la página visual.');}
+    try{html=previewDocument(JSON.parse(raw),url.searchParams.get('page'),config.preview,{assetOrigin,deferImages:url.searchParams.get('view')!=='1'});}catch(error){throw new ApiError(error instanceof PreviewError?error.status:502,'No se pudo preparar la página visual.');}
     const siteOrigin=new URL(config.preview).origin;
     res.setHeader('X-Frame-Options','SAMEORIGIN');
     res.setHeader('Content-Security-Policy',`default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline' ${siteOrigin}; img-src 'self' blob: data: ${siteOrigin}; font-src 'self' data: ${siteOrigin}; frame-ancestors 'self'; form-action 'none'; base-uri ${siteOrigin}; sandbox allow-same-origin`);

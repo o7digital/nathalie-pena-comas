@@ -122,12 +122,17 @@ function dashboard(){
 function spanishValue(field){return state.data.site_texts.find(row=>row.key===field.key&&row.locale==='es')?.value??field.source;}
 function previewUrl(locale,section){
  if(!Object.hasOwn(language,locale))return '';
+ const page=section?.page||'home';
+ if(!['home','privacy'].includes(page)){
+  const url=new URL('/api/preview',location.origin);url.searchParams.set('page',`/${locale}/${page}`);url.searchParams.set('view','1');url.hash=section?.anchor||'';return url.href;
+ }
  const url=new URL(state.config.publication?.enabled?state.config.publication.url:state.config.preview,location.origin);
- url.pathname=`/${locale}/${section?.page==='privacy'?'privacy/':''}`;url.search='';url.hash=section?.anchor||'';
+ url.pathname=`/${locale}/${page==='privacy'?'privacy/':''}`;url.search='';url.hash=section?.anchor||'';
  return url.href;
 }
 function languagePages(section){
- return `<section class="panel language-pages" aria-label="Páginas del sitio en otros idiomas"><div class="language-intro"><span class="language-symbol">${icon('globe')}</span><div><span class="eyebrow">TU SITIO EN 11 IDIOMAS</span><h2>${section?'Versiones de esta página':'Tu sitio, sin fronteras'}</h2></div><p>El original en español.<br>Diez maneras más de compartirlo.</p></div><nav aria-label="Ver páginas por idioma">${Object.entries(language).map(([locale,name])=>`<a href="${escapeHtml(previewUrl(locale,section))}" data-preview-locale="${locale}" target="_blank" rel="noopener noreferrer" class="language-page ${locale==='es'?'source-page':''}" lang="${locale}"><span>${locale==='zh-TW'?'ZH':locale.toUpperCase()}</span>${name}<small>${locale==='es'?'Original':'↗'}</small></a>`).join('')}</nav></section>`;
+ const privatePage=section?.page&&!['home','privacy'].includes(section.page);
+ return `<section class="panel language-pages" aria-label="Páginas del sitio en otros idiomas"><div class="language-intro"><span class="language-symbol">${icon('globe')}</span><div><span class="eyebrow">TU SITIO EN 11 IDIOMAS</span><h2>${section?'Versiones de esta página':'Tu sitio, sin fronteras'}</h2></div><p>${privatePage?'Vista previa de esta página.<br>Disponible desde tu sesión Studio.':'El original en español.<br>Diez maneras más de compartirlo.'}</p></div><nav aria-label="Ver páginas por idioma">${Object.entries(language).map(([locale,name])=>`<a href="${escapeHtml(previewUrl(locale,section))}" data-preview-locale="${locale}" target="_blank" rel="noopener noreferrer" class="language-page ${locale==='es'?'source-page':''}" lang="${locale}"><span>${locale==='zh-TW'?'ZH':locale.toUpperCase()}</span>${name}<small>${locale==='es'?'Original':'↗'}</small></a>`).join('')}</nav></section>`;
 }
 function sectionEditor(section,collapsed=false){
  const picture=section.image?state.data.site_images.find(row=>row.key===section.image):null;

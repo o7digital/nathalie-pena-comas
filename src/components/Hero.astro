@@ -34,7 +34,7 @@ const {lang}=Astro.props;const l = localizer(lang);const t = translations[lang];
     <button type="button" data-hero-select="1" aria-label={albums[0].title} aria-pressed="false">02</button>
     <button type="button" data-hero-pause data-pause-label={l("Pausar el carrusel", "Pause slideshow")} data-resume-label={l("Reanudar el carrusel", "Resume slideshow")} aria-label={l("Pausar el carrusel", "Pause slideshow")} aria-pressed="false">Ⅱ</button>
   </div>
-  <button type="button" class="hero-sound" data-hero-sound data-enable-label={l('Activar sonido', 'Enable sound')} data-mute-label={l('Silenciar', 'Mute sound')} aria-label={l('Activar sonido', 'Enable sound')} aria-pressed="false" hidden disabled>{l('Activar sonido', 'Enable sound')} · OFF</button>
+  <button type="button" class="hero-sound" data-hero-sound data-enable-label={l('Activar sonido', 'Enable sound')} data-mute-label={l('Silenciar', 'Mute sound')} aria-label={l('Activar sonido', 'Enable sound')} aria-pressed="false" hidden disabled>{l('Activar sonido', 'Enable sound')}</button>
   <button type="button" class="hero-skip" data-hero-skip hidden>{l("Ver las fotos", "View photos")} ↓</button>
   <div class="hero-bottom"><span>{l("NOMINADA AL LATIN GRAMMY", "LATIN GRAMMY NOMINEE")}</span><a class="hero-discover-secondary" href="#voice">{l("La artista y su mundo", "The artist & her world")} <span class="hero-scroll-cue" aria-hidden="true">↓</span></a><button data-video={heroVideo.id} data-title={heroVideo.title}>▷ {l('Ver el vídeo completo', 'Watch the full video')}</button></div>
 </section>

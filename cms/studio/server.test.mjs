@@ -355,6 +355,30 @@ test('whole-section translation is batched and keeps all eleven locales coherent
  for(const source of input){const bundle=texts.filter(row=>row.key===source.key);assert.equal(bundle.length,11);assert(bundle.every(row=>row.source_hash===sourceHash(source.value)));}
 });
 
+test('every section saves and reloads all its editorial fields with all ten current translations',async t=>{
+ const {request,login,origin,texts,calls}=await setup(t,{autoPublish:false});
+ const {cookie}=await login();const headers={Cookie:cookie,Origin:origin,'Content-Type':'application/json'};
+ const covered=new Set();
+ for(const section of siteMap.sections){
+  const sources=section.fields.map((field,index)=>({key:field.key,value:field.source.includes('@')&&!field.source.includes(' ')?`qa-${section.id}-${index}@example.test`:`${field.source} [Verificación ${section.id}]`}));
+  const saved=await request('/api/sections/'+section.id,{method:'POST',headers,body:JSON.stringify({texts:sources})});
+  assert.equal(saved.status,200,'Save '+section.id);const result=await saved.json();
+  assert.equal(result.changed,sources.length,section.id);assert.equal(result.translatedLanguages,10);assert.equal(result.publication,undefined);
+  const reloaded=await request('/api/content?locale=es',{headers:{Cookie:cookie}});assert.equal(reloaded.status,200);
+  const rows=(await reloaded.json()).content.site_texts;
+  for(const source of sources){
+   covered.add(source.key);assert.equal(rows.find(row=>row.locale==='es'&&row.key===source.key)?.value,source.value,section.id+': '+source.key);
+   const bundle=texts.filter(row=>row.key===source.key);assert.equal(bundle.length,11,source.key);
+   for(const locale of ['es',...targetLocales]){
+    const row=bundle.find(row=>row.locale===locale);assert.equal(row.source_hash,sourceHash(source.value),source.key+' '+locale);
+    assert.equal(row.value,locale==='es'?source.value:locale+': '+source.value);assert.equal(row.auto_translated,locale!=='es');
+   }
+  }
+ }
+ assert.equal(covered.size,new Set(siteMap.sections.flatMap(section=>section.fields.map(field=>field.key))).size);
+ assert(!calls.some(call=>call.path==='/hook'),'An isolated editorial audit must not publish');
+});
+
 test('a failure in the final translation batch never persists earlier batches or the new Spanish original',async t=>{
  let calls=0;
  const {request,login,origin,texts}=await setup(t,{seoUnlocked:true,translate:async sources=>{
