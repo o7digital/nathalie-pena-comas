@@ -56,8 +56,15 @@ export function createPublication({store,prepare,token,project,team,site,preview
     if(!state.force&&live?.revision===content.revision){
      await update({phase:'published',revision:content.revision,publishedAt:live.builtAt,error:null});return;
     }
-    const released=await api(`/v9/projects/${project}`),source=released.targets?.production;
-    if(released.id!==project||!source?.id||source.readyState!=='READY')throw Error('No se encontró una versión pública disponible para actualizar. Tus cambios están guardados.');
+    // A failed production attempt can replace targets.production while the public
+    // domain still serves the previous release. Resolve that domain explicitly.
+    const unavailable='No se encontró una versión pública disponible para actualizar. Tus cambios están guardados.';
+    const released=await api(`/v9/projects/${project}`),hostname=new URL(site).hostname;
+    if(released.id!==project)throw Error(unavailable);
+    const alias=await api(`/v4/aliases/${encodeURIComponent(hostname)}`);
+    if(alias.alias!==hostname||alias.projectId!==project||!alias.deploymentId)throw Error(unavailable);
+    const source=await api(`/v13/deployments/${encodeURIComponent(alias.deploymentId)}`);
+    if(source.id!==alias.deploymentId||source.projectId!==project||source.target!=='production'||source.readyState!=='READY')throw Error(unavailable);
     const job=await api('/v13/deployments',{name:released.name,project,deploymentId:source.id,target:'production',withLatestCommit:false});
     if(!job.id||!job.url)throw Error('No se confirmó el inicio de la publicación. Tus cambios están guardados.');
     await update({phase:'building',job:{id:job.id,url:job.url,sequence,revision:content.revision,startedAt:now()},force:false,error:null});

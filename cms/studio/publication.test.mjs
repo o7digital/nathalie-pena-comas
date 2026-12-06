@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createPublication} from './publication.mjs';
 import {publicationRevision} from './publication-data.mjs';
 
-function fixture(t,{persisted=null}={}){
+function fixture(t,{persisted=null,productionTarget={id:'already-reviewed-release',readyState:'READY'},alias={},source={}}={}){
  let stored=structuredClone(persisted),revision='revision-one',live=null,readyState='BUILDING',clock=Date.parse('2026-11-29T22:00:00Z');
  const calls=[];let number=0;
  const options={token:'private-project-token',project:'project-one',team:'team-one',site:'https://artist.example/es/',previewHook:'https://hooks.example/private-preview',autoRun:false,
@@ -15,7 +15,9 @@ function fixture(t,{persisted=null}={}){
    if(url.hostname==='artist.example')return live?Response.json(live):new Response(null,{status:404});
    if(url.hostname==='hooks.example')return Response.json({job:{state:'PENDING'}});
    assert.equal(url.searchParams.get('teamId'),'team-one');assert.equal(options.headers.Authorization,'Bearer private-project-token');
-   if(url.pathname==='/v9/projects/project-one')return Response.json({id:'project-one',name:'artist',targets:{production:{id:'already-reviewed-release',readyState:'READY'}}});
+   if(url.pathname==='/v9/projects/project-one')return Response.json({id:'project-one',name:'artist',targets:{production:productionTarget}});
+   if(url.pathname==='/v4/aliases/artist.example')return Response.json({alias:'artist.example',projectId:'project-one',deploymentId:'already-reviewed-release',...alias});
+   if(url.pathname==='/v13/deployments/already-reviewed-release')return Response.json({id:'already-reviewed-release',projectId:'project-one',target:'production',readyState:'READY',...source});
    if(url.pathname==='/v13/deployments'){number++;return Response.json({id:'build-'+number,url:`build-${number}.vercel.app`});}
    if(url.pathname.startsWith('/v13/deployments/build-'))return Response.json({readyState});
    throw Error('Unexpected provider request');
@@ -42,6 +44,30 @@ test('rapid saves form a durable queue and redeploy only the released source wit
  assert.deepEqual(body,{name:'artist',project:'project-one',deploymentId:'already-reviewed-release',target:'production',withLatestCommit:false});
  assert(!f.calls.find(call=>new URL(call.url).hostname==='hooks.example').headers);
  assert.doesNotMatch(JSON.stringify(await f.publisher.status()),/private-project-token|already-reviewed-release/);
+});
+
+for(const readyState of ['ERROR','CANCELED','BLOCKED','BUILDING','READY'])test(`the public domain selects the released source even when the latest production attempt is ${readyState}`,async t=>{
+ const f=fixture(t,{productionTarget:{id:'newer-production-attempt',readyState}});
+ await f.publisher.enqueue();await f.publisher.run();
+ assert.equal(f.builds,1);assert.equal((await f.publisher.status()).phase,'building');
+ const request=f.calls.find(call=>new URL(call.url).pathname==='/v13/deployments'&&call.method==='POST');
+ assert.equal(JSON.parse(request.body).deploymentId,'already-reviewed-release');
+ assert(f.calls.some(call=>new URL(call.url).pathname==='/v4/aliases/artist.example'));
+});
+
+for(const [name,options]of [
+ ['another alias',{alias:{alias:'another.example'}}],
+ ['an alias in another project',{alias:{projectId:'another-project'}}],
+ ['a missing release',{alias:{deploymentId:null}}],
+ ['a mismatched release',{source:{id:'another-release'}}],
+ ['a release in another project',{source:{projectId:'another-project'}}],
+ ['a preview release',{source:{target:null}}],
+ ['a failed release',{source:{readyState:'ERROR'}}],
+])test(`publication refuses ${name} without starting a deployment`,async t=>{
+ const f=fixture(t,options);await f.publisher.enqueue();await f.publisher.run();
+ assert.equal(f.builds,0);assert.equal((await f.publisher.status()).phase,'error');
+ assert.match((await f.publisher.status()).message,/Tus cambios están guardados/);
+ assert(!f.calls.some(call=>call.method==='POST'));
 });
 
 test('a ready build stays pending until the public domain serves that build and its complete content revision',async t=>{
