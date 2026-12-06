@@ -72,8 +72,15 @@ export function createPublication({store,prepare,token,project,team,site,preview
     if(previewHook)await fetcher(previewHook,{method:'POST',signal:AbortSignal.timeout(20000),redirect:'error'}).catch(()=>{});
    }else{
     const job=state.job;
+    const superseded=()=>state.sequence!==job.sequence;
+    const queueLatest=()=>update({phase:'queued',job:null,error:null});
+    // A save can replace translations while an older build is reading the CMS.
+    // That build may fail its consistency check. Keep the newer save queued;
+    // only failures of the latest request should require a manual retry.
+    if(now()-job.startedAt>timeoutMs&&superseded()){await queueLatest();return;}
     if(now()-job.startedAt>timeoutMs)throw Error('La publicación tarda más de lo previsto y todavía no está confirmada. Tus cambios están guardados. Pulsa Reintentar publicación.');
     const deployment=await api(`/v13/deployments/${job.id}`);
+    if(['ERROR','CANCELED','BLOCKED'].includes(deployment.readyState)&&superseded()){await queueLatest();return;}
     if(['ERROR','CANCELED','BLOCKED'].includes(deployment.readyState))throw Error('No se pudo publicar el sitio. Tus cambios están guardados. Pulsa Reintentar publicación.');
     if(deployment.readyState==='READY'){
      await update({phase:'verifying'});

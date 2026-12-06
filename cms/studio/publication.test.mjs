@@ -32,7 +32,7 @@ test('website revision follows published copy, dates, order and asset replacemen
  const initial=publicationRevision(data);
  assert.equal(initial,publicationRevision({...data,concerts:[...data.concerts,{id:'draft',status:'draft',title:'Private'}],studio_publication:[{secret:'never public'}]}));
  assert.equal(initial,publicationRevision({...data,gallery:[{...data.gallery[0],image:'image-1'}]}));
- for(const change of [{date:'2026-12-08'},{title:'New recital'},{sort:2},{status:'archived'}])assert.notEqual(initial,publicationRevision({...data,concerts:[{...data.concerts[0],...change}]}));
+ for(const change of [{date:'2026-12-08'},{title:'New recital'},{title:'recital'},{title:'Recital '},{sort:2},{status:'archived'}])assert.notEqual(initial,publicationRevision({...data,concerts:[{...data.concerts[0],...change}]}));
  assert.notEqual(initial,publicationRevision({...data,gallery:[{...data.gallery[0],image:'image-2'}]}));
 });
 
@@ -99,6 +99,25 @@ for(const failure of ['ERROR','CANCELED','BLOCKED'])test(`a ${failure} deploymen
  const f=fixture(t);await f.publisher.enqueue();await f.publisher.run();f.ready=failure;await f.publisher.run();
  const status=await f.publisher.status();assert.equal(status.phase,'error');assert.equal(status.canRetry,true);assert.match(status.message,/Tus cambios están guardados/);
  await f.publisher.enqueue({force:true});await f.publisher.run();assert.equal(f.builds,2);
+});
+
+for(const failure of ['ERROR','CANCELED','BLOCKED','timeout'])test(`a superseded ${failure} build automatically publishes the latest saved corrections`,async t=>{
+ const f=fixture(t);await f.publisher.enqueue();await f.publisher.run();
+ f.revision='corrected-spaces-and-capitals';await f.publisher.enqueue();
+ if(failure==='timeout')f.advance(61000);else f.ready=failure;
+ await f.publisher.run();
+ const waiting=await f.publisher.status();assert.equal(waiting.phase,'queued');assert.equal(waiting.pending,true);assert.equal(waiting.canRetry,false);
+ assert.equal(f.stored.job,null);assert.equal(f.builds,1);
+ await f.publisher.run();assert.equal(f.builds,2);assert.equal(f.stored.job.revision,'corrected-spaces-and-capitals');
+ f.confirm();await f.publisher.run();assert.equal((await f.publisher.status()).phase,'published');
+});
+
+test('a replacement build failure without another save stops instead of retrying indefinitely',async t=>{
+ const f=fixture(t);await f.publisher.enqueue();await f.publisher.run();
+ f.revision='latest-corrections';await f.publisher.enqueue();f.ready='ERROR';
+ await f.publisher.run();await f.publisher.run();assert.equal(f.builds,2);
+ await f.publisher.run();assert.equal((await f.publisher.status()).phase,'error');
+ await f.publisher.run();assert.equal(f.builds,2);
 });
 
 test('an unconfirmed domain switch times out without claiming publication',async t=>{

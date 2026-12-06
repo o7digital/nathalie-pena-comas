@@ -14,6 +14,8 @@ Le serveur reconstruit exclusivement le déploiement actuellement en production 
 
 Le build expose `/site-version.json` : empreinte des seuls contenus publiés, date du build et identifiant public du déploiement, sans texte privé ni identifiant d'accès. L'avis vert n'apparaît que lorsque Vercel annonce le build prêt **et** que le domaine officiel sert ce déploiement avec l'empreinte attendue. Une modification pendant le build reste en attente jusqu'à sa propre confirmation. Un échec, un blocage, un délai dépassé ou une ancienne version encore servie ne sont jamais présentés comme une réussite ; l'utilisateur peut relancer sans ressaisir ses contenus.
 
+Si une sauvegarde plus récente arrive pendant un build qui échoue, est annulé, bloqué ou dépasse le délai, la file reprend automatiquement les dernières corrections. Cela couvre notamment un build qui lit les traductions et leur source de part et d'autre d'une sauvegarde. Un échec de la dernière demande conserve le bouton de reprise manuelle ; il ne déclenche pas de boucle de déploiements. Les espaces et la casse participent à l'empreinte du contenu.
+
 Avant d'activer cette automatisation, livrer une fois le code vérifié qui génère `/site-version.json` sur le site public. Vérifications : `npm --prefix cms/studio test`, `node cms/studio/publication-browser-check.mjs` (Firefox, fournisseurs simulés), puis contrôler une publication réelle et son manifeste sur le domaine officiel. Les simulations ne modifient aucun contenu client et n'envoient aucun courrier.
 
 ## Utilisation
