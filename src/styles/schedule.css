@@ -14,13 +14,25 @@
 .official-link-archive summary { cursor:pointer; font-size:16px; padding:10px 0; }
 .official-link-archive ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 32px; list-style:none; padding:18px 0; margin:0; }
 .official-link-archive a { display:block; font-size:15px; line-height:1.6; text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
+.agenda .concert-program,.agenda .concert-place { min-width:0; overflow-wrap:anywhere; }
+.agenda .concert-program p { font-size:20px; line-height:1.55; }
+.agenda .concert-place span { font-size:19px; line-height:1.55; }
+.agenda .concert-place small { font-size:18px; line-height:1.55; margin-top:8px; }
+.agenda .concert time span { font-size:16px; line-height:1.5; }
+.agenda .concert-tickets .text-link,.agenda .concert-ticket-note { font-size:17px; line-height:1.6; letter-spacing:.02em; }
+.agenda .concert-spotlight p,.agenda .concert-details-link,.agenda .official-link-archive summary { font-size:18px; }
+.agenda .concert-spotlight .concert-spotlight-artist { font-size:21px; }
+.agenda .concert-more>summary,.agenda .concert-more>summary small,.agenda .source-note { font-size:16px; line-height:1.6; }
+.agenda .official-link-archive a { font-size:17px; }
 .journal-grid > * { min-width:0; }
 .press-feature h3,.news-list h3 { overflow-wrap:anywhere; hyphens:auto; }
 @media(max-width:1450px) and (min-width:1251px) { .nav { gap:14px; padding-inline:2%; } .navlinks { gap:14px; } .navlinks a { font-size:14px; } .navright { gap:12px; } .booking-link { padding:11px 10px; font-size:14px; } }
 @media(max-width:780px) {
+ .agenda .concert-program p,.agenda .concert-place span { font-size:18px; }
+ .agenda .concert-place small,.agenda .concert-tickets .text-link,.agenda .concert-ticket-note { font-size:17px; }
  .concert-spotlight { grid-template-columns:1fr; gap:26px; padding:24px; margin-bottom:32px; }
  .concert-spotlight-art { width:100%; }
- .concert-spotlight p { font-size:16px; }
+ .concert-spotlight p { font-size:18px; }
  .nav,.nav.scrolled { gap:10px; padding-inline:16px; }
  .navright { gap:6px; }
  .nav .official-brand img,.nav.scrolled .official-brand img { width:108px; }
