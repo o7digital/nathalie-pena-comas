@@ -17,6 +17,7 @@ import {createVideoUploadUI} from './video-upload.js';
 import {createAccountUI} from './account.js';
 import {videoSourceType} from './video-data.js';
 import {createPublicationUI} from './publication.js';
+import {createHistoryUI} from './history.js';
 export {};
 const $=s=>document.querySelector(s);
 const icons={home:'<path d="m3 10 9-7 9 7v10H3Z"/><path d="M9 20v-8h6v8"/>',photo:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h2m4 0h2"/>',album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 6a6 6 0 0 1 6 6"/>',text:'<path d="M4 5h16M12 5v15M8 20h8M5 12h4m6 0h4"/>',layout:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/>',people:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v2"/>',search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>',pin:'<path d="M19 10c0 6-7 11-7 11S5 16 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',check:'<path d="m5 12 4 4L19 6"/>',briefcase:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 13h18m-11 0v3h4v-3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>'};
@@ -34,7 +35,7 @@ const textToolsOpen={};
 const loadedLocales=new Set(),localeRequests=new Map();
 let contentGeneration=0;
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-const route=()=>{const key=location.hash.slice(1),alias={music:'albums',schedule:'concerts',media:'videos',texts:'settings',sections:'home'};return ['mindmap','arm','overview','analytics','subscription','social','seo','guide','account'].includes(key)||state.site.sections.some(row=>row.id===(alias[key]||key))?(alias[key]||key):'overview';};
+const route=()=>{const key=location.hash.slice(1),alias={music:'albums',schedule:'concerts',media:'videos',texts:'settings',sections:'home'};return ['mindmap','arm','overview','analytics','subscription','social','seo','guide','account','history'].includes(key)||state.site.sections.some(row=>row.id===(alias[key]||key))?(alias[key]||key):'overview';};
 const imageId=row=>typeof row?.image==='string'?row.image:row?.image?.id;
 const image=(row,width=640)=>imageId(row)?`/api/image/${encodeURIComponent(imageId(row))}?w=${width}`:'/artist.webp';
 const badge=status=>`<span class="badge ${escapeHtml(status)}">${({published:'Publicado',draft:'Borrador',archived:'Archivado'})[status]||'Borrador'}</span>`;
@@ -47,7 +48,7 @@ async function api(path,options={}){
  if(!response.ok){const error=new Error(data.error||'No se pudo completar la solicitud.');error.status=response.status;if(data.savedContactId)error.savedContactId=data.savedContactId;throw error;}if(data.publication)publicationUI.saved(data.publication);return data;
 }
 function resetLocales(){contentGeneration++;localeRequests.clear();loadedLocales.clear();loadedLocales.add('es');}
-function showLogin(error=''){hideLoginPassword();mindmapUI?.destroy();mindmapUI=null;mindmapDirty=false;publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
+function showLogin(error=''){hideLoginPassword();mindmapUI?.destroy();mindmapUI=null;mindmapDirty=false;publicationUI.stop();visualUI?.destroy();visualUI=null;resetLocales();seoAccessUI.reset();guideTour.reset();accountUI.reset();historyUI.reset();seoUI.reset();socialUI.reset();reportingUI.reset();armUI.reset();state.session=null;state.data=null;state.editor=null;state.seoRules=[];state.drafts={};state.recordDrafts={};state.photoDrafts={};$('#editor').close();closeNav();$('#studio-view').hidden=true;$('#login-view').hidden=false;$('#login-error').textContent=error;}
 function acceptContent(result){resetLocales();state.data=result.content;for(const row of state.data.site_texts)loadedLocales.add(row.locale);state.seoRules=result.seoRules||[];}
 async function reload(){acceptContent(await api('/api/content?locale=es'));renderNavigation();render();}
 function renderNavigation(){
@@ -70,6 +71,7 @@ function render(){
  if(current==='mindmap'){$('#main').innerHTML='<div id="mindmap-host"></div>';mindmapUI=mountMindMap($('#mindmap-host'),{brand:'Temas de Nathalie Studio',topics:['Música y conciertos','Prensa y noticias','Redes y newsletter'],authors:['Nathalie Peña-Comas'],transport:(path,body,method)=>api('/api/editorial/'+path,{method:method||(body===undefined?'GET':'POST'),...(body===undefined?{}:{body})}),onDirty:value=>{mindmapDirty=value;},editorLinks:[{label:'Prensa y noticias',href:'#news'},{label:'Redes sociales',href:'#social'},{label:'Newsletter',href:'#newsletter'}]});return;}
  if(current==='overview')return dashboard();
  if(current==='account')return accountUI.show();
+ if(current==='history')return historyUI.show();
  if(current==='guide'){$('#main').innerHTML=userGuideMarkup(guideTour.cards(),Boolean(state.config.publication?.enabled));return;}
  if(current==='arm')return renderArm();
  if(current==='social')return socialUI.show();
@@ -430,7 +432,7 @@ async function startSession(){
  state.session=await api('/api/session');$('#login-view').hidden=true;$('#studio-view').hidden=false;
  $('#account-name').textContent=state.session.name||state.session.email?.split('@')[0]||'Mi cuenta';
  $('#today').textContent=new Intl.DateTimeFormat('es',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Mexico_City'}).format(new Date());
- state.site=await api('/api/site-map');nav=[['overview','Resumen','home'],...state.site.sections.map(section=>[section.id,section.title,section.icon]),['seo','SEO · Secciones','search'],['arm','Relaciones · ARM','people'],['social','O7 Pulse Social','globe'],['analytics','Analytics & Reporting','layout'],['subscription','Mi suscripción','briefcase'],['guide','Guía de uso','text'],...(state.session.account?.available?[['account','Mi cuenta','people']]:[])];
+ state.site=await api('/api/site-map');nav=[['overview','Resumen','home'],...state.site.sections.map(section=>[section.id,section.title,section.icon]),['seo','SEO · Secciones','search'],['arm','Relaciones · ARM','people'],['social','O7 Pulse Social','globe'],['analytics','Analytics & Reporting','layout'],['subscription','Mi suscripción','briefcase'],['guide','Guía de uso','text'],...(state.session.history?.available?[['history','Historial de cambios','clock']]:[]),...(state.session.account?.available?[['account','Mi cuenta','people']]:[])];
  $('#sidebar-preview').href=state.config.publication?.enabled?state.config.publication.url:state.config.preview;
  if(state.config.publication?.enabled)$('#publication-mode').textContent='Actualización automática del sitio';
  if(state.config.includedUntil){const date=new Date(state.config.includedUntil);if(Number.isFinite(date.getTime()))$('#workspace-plan').textContent='Hosting incluido hasta el '+new Intl.DateTimeFormat('es',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Mexico_City'}).format(date)+' · Renovación por configurar';}
@@ -438,6 +440,7 @@ async function startSession(){
 }
 async function init(){try{state.config=await api('/api/config');$('#login-mode-label').hidden=!state.config.armReady;await startSession();}catch(error){showLogin(error.status===401?'':error.message);}}
 const publicationUI=createPublicationUI({api,root:$('#publication-status'),enabled:()=>Boolean(state.config.publication?.enabled)&&state.session?.mode!=='arm'});
+const historyUI=createHistoryUI({api,root:()=>$('#main'),current:()=>Boolean(state.session)&&route()==='history'});
 const accountUI=createAccountUI({api,current:()=>Boolean(state.session)&&route()==='account',onChanged:()=>{showLogin();toast('Tu contraseña se ha actualizado. Entra con tu nueva contraseña personal.');}});
 const armUI=createArmUI({api,session:()=>state.session,config:()=>state.config,isCurrent:()=>Boolean(state.session)&&route()==='arm',toast,onConnect:async()=>{state.session=await api('/api/session');}});
 const socialUI=createSocialUI({api,content:()=>state.data,isCurrent:()=>Boolean(state.session)&&route()==='social',toast});

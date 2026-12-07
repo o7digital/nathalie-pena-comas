@@ -14,7 +14,7 @@ async function setup(t, overrides = {}) {
  const upstream=http.createServer(async(req,res)=>{
   const chunks=[];for await(const part of req)chunks.push(part);
   const body=Buffer.concat(chunks).toString();
-  calls.push({path:req.url,method:req.method,authorization:req.headers.authorization,accountToken:req.headers['x-studio-account-token'],body});
+  calls.push({path:req.url,method:req.method,authorization:req.headers.authorization,accountToken:req.headers['x-studio-account-token'],agent:req.headers['user-agent'],body});
   res.setHeader('Content-Type','application/json');
   if(req.url==='/auth/login'&&overrides.invalidLogin){res.statusCode=401;return res.end(JSON.stringify({errors:[{extensions:{code:'INVALID_CREDENTIALS'}}]}));}
   if(req.url==='/auth/login')return res.end(JSON.stringify({data:{access_token:'private-access',refresh_token:'private-refresh',expires:900000}}));
@@ -22,6 +22,7 @@ async function setup(t, overrides = {}) {
   if(req.url.startsWith('/users/me')&&overrides.expiredProfile){res.statusCode=401;return res.end(JSON.stringify({errors:[{extensions:{code:'TOKEN_EXPIRED'}}]}));}
   if(req.url.startsWith('/users/me')&&overrides.cmsLimitedProfile)return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner'}}));
   if(req.url.startsWith('/users/me'))return res.end(JSON.stringify({data:{id:overrides.cmsUserId||'owner',email:overrides.cmsEmail || 'owner@example.test',first_name:overrides.cmsFirstName||'Owner',last_name:overrides.cmsLastName||''}}));
+  if(req.url.startsWith('/activity?'))return res.end(JSON.stringify({data:overrides.historyRows||[]}));
   if(req.url==='/permissions/me')return res.end(JSON.stringify({data:Object.fromEntries(['gallery','albums','videos','concerts','site_images','site_texts','studio_reporting'].map(collection=>[collection,{read:{access:overrides.reportingReadDenied&&collection==='studio_reporting'?'none':'full',fields:['*']},create:{access:overrides.readOnly?'none':'full',fields:['*']},update:{access:overrides.readOnly?'none':'full',fields:['*']}}]))}));
   if(req.url==='/api/auth/login')return res.end(JSON.stringify({token:'private-crm-token',user:{tenantId:overrides.returnedTenant||'tenant-nathalie',email:'artist@example.test',name:'Artist'}}));
   if(req.url==='/api/auth/me')return res.end(JSON.stringify({user:{tenantId:overrides.returnedTenant||'tenant-nathalie',email:'artist@example.test'}}));
@@ -131,6 +132,32 @@ test('cross-origin mutations are rejected before the CMS is changed',async t=>{
  const {request,login,calls}=await setup(t);const {cookie}=await login();
  const response=await request('/api/content/gallery/photo-1',{method:'PATCH',headers:{Cookie:cookie,Origin:'https://unrelated.example','Content-Type':'application/json'},body:JSON.stringify({title:'Must not save'})});
  assert.equal(response.status,403);assert(!calls.some(call=>call.method==='PATCH'));
+});
+
+test('only the verified artist or configured administrator can read the site history with its read-only connector',async t=>{
+ const allowed=await setup(t,{historyToken:'private-history-reader',artistUserId:'owner',artistEmail:'owner@example.test'});
+ assert.equal((await allowed.request('/api/history')).status,401);
+ const {cookie}=await allowed.login(),headers={Cookie:cookie};
+ const session=await(await allowed.request('/api/session',{headers})).json();assert.equal(session.history.available,true);
+ assert.deepEqual(await(await allowed.request('/api/history',{headers})).json(),{entries:[],next:null});
+ assert(allowed.calls.some(c=>c.path.startsWith('/activity?')&&c.authorization==='Bearer private-history-reader'));
+ assert(!JSON.stringify(session).includes('private-history-reader'));
+ const denied=await setup(t,{historyToken:'private-history-reader',artistUserId:'different-user',artistEmail:'artist@example.test'}),other=await denied.login();
+ assert.equal((await denied.request('/api/history',{headers:{Cookie:other.cookie}})).status,403);
+ assert(!denied.calls.some(c=>c.path.startsWith('/activity')));
+ assert.equal((await allowed.request('/api/history',{method:'POST',headers:{...headers,Origin:allowed.origin},body:'{}'})).status,404);
+});
+
+test('CMS content and generated translations keep the actual user token and one Studio request identifier',async t=>{
+ const {request,login,origin,calls}=await setup(t);const {cookie}=await login();
+ const headers={Cookie:cookie,Origin:origin,'Content-Type':'application/json'};
+ const field=siteMap.sections.find(s=>s.id==='about').fields[0];
+ const saved=await request('/api/sections/about',{method:'POST',headers,body:JSON.stringify({texts:[{key:field.key,value:'Un original con historial.'}]})});assert.equal(saved.status,200);
+ const writes=calls.filter(c=>c.path.startsWith('/items/site_texts')&&c.method!=='GET');assert(writes.length);
+ for(const call of writes){assert.equal(call.authorization,'Bearer private-access');assert.match(call.agent,/^NathalieStudio\/1 request=[\da-f-]{36} mode=cms$/);}
+ assert.equal(new Set(writes.map(c=>c.agent)).size,1);assert(!writes.some(c=>c.agent.includes('private-')));
+ const second=await request('/api/content/gallery/photo-1',{method:'PATCH',headers,body:JSON.stringify({title:'Otro cambio',status:'draft'})});assert.equal(second.status,200);
+ const next=calls.find(c=>c.path==='/items/gallery/photo-1'&&c.method==='PATCH');assert.notEqual(next.agent,writes[0].agent);
 });
 test('password change routes require the artist session, email proof and same-origin requests',async t=>{
  const codes=[];const {request,login,origin,calls}=await setup(t,{artistUserId:'owner',artistEmail:'owner@example.test',accountUpdateToken:'scoped-account-update',sendAccountCode:async(email,code)=>codes.push({email,code})});

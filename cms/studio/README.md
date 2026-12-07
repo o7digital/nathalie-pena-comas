@@ -163,6 +163,24 @@ Les sessions sont sans stockage local. Tous les contenus restent dans les volume
 
 ## Vérification
 
+### Historique des modifications du site
+
+Le menu **Historial de cambios** (`#history`) est réservé au compte artiste vérifié et à l'administrateur configuré. Il montre les activités Directus existantes et futures des textes, traductions, concerts, albums, photos, vidéos, fichiers et protections SEO : compte auteur, date, création/modification/suppression et valeurs avant/après. La pagination utilise un curseur stable ; les filtres portent sur le type de contenu et l'origine. Une ancienne valeur absente est signalée, jamais reconstruite arbitrairement.
+
+Les journaux et révisions natifs sont écrits par Directus avec les sauvegardes, dans PostgreSQL, et survivent aux redémarrages du Studio. Le connecteur `STUDIO_HISTORY_TOKEN` a uniquement des permissions de lecture sur les collections du site, les activités et les révisions ; aucun accès aux comptes. La correspondance des identifiants auteurs avec leurs noms/e-mails est conservée séparément dans `STUDIO_HISTORY_ACTORS`, actualisée lors du provisionnement. Une identité absente est affichée sans attribution supposée. Aucun endpoint Studio ne permet de modifier ou supprimer le journal. Les mots de passe, sessions, jetons et données privées ARM ne font pas partie de cette vue. Les changements de code restent dans Git ; les opérations des services CRM externes restent dans leur propre historique.
+
+Les nouvelles écritures Studio incluent un identifiant de requête dans `user_agent`, commun aux originaux et aux traductions automatiques. L'identité native Directus reste l'autorité ; en mode ARM délégué, la vue conserve le compte technique et précise le compte ARM de la session. Les anciennes activités sans cette marque sont présentées comme origine non enregistrée, sans les attribuer faussement au Studio.
+
+Provisionnement additif sur le Directus **dev uniquement**, sans modifier les contenus ni les anciennes traces :
+
+```sh
+railway run --no-local --service directus --environment dev -- node cms/studio/provision-history.mjs
+```
+
+Le script vérifie `accountability: all`, crée un connecteur de lecture séparé, transmet son jeton au service Studio par stdin sans l'afficher, et fixe `ACTIVITY_RETENTION=false` et `REVISIONS_RETENTION=false` dans la configuration Directus. La rétention était déjà désactivée par défaut ; ces valeurs empêchent une purge future lors d'une activation de la rétention des autres journaux. Ne jamais effacer les activités/révisions pour nettoyer des tests. La vue ne modifie aucun contenu et ne déclenche aucune publication.
+
+### Commandes de vérification
+
 ```sh
 npm --prefix cms/studio run check
 npm --prefix cms/studio test

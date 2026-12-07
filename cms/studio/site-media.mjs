@@ -5,10 +5,10 @@ export class SiteMediaError extends Error{constructor(status,message){super(mess
 export const SITE_VIDEO_FOLDER='a33c4117-c069-435a-9cb8-6374f2342cf0';
 const uuid=/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 const identifier=/^[a-zA-Z\d_-]{1,200}$/;
-export function createSiteMedia({cms,editorToken}){
+export function createSiteMedia({cms,editorToken,auditHeaders=()=>({})}){
  const base=cms.replace(/\/$/,'');
  async function request(path,token,options={}){
-  const response=await fetch(base+path,{...options,headers:{...options.headers,Authorization:'Bearer '+token},redirect:'error',signal:options.signal||AbortSignal.timeout(30000)});
+  const response=await fetch(base+path,{...options,headers:{...options.headers,...(options.method&&!['GET','HEAD'].includes(options.method)?auditHeaders():{}),Authorization:'Bearer '+token},redirect:'error',signal:options.signal||AbortSignal.timeout(30000)});
   if(!response.ok){await response.body?.cancel();throw new SiteMediaError([401,403,404,416].includes(response.status)?response.status:502,'No se pudo acceder al vídeo en el Studio.');}return response;
  }
  async function metadata(id,token){

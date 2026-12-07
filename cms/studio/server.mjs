@@ -1,4 +1,6 @@
 import http from 'node:http';
+import {AsyncLocalStorage} from 'node:async_hooks';
+import {createHistory,HistoryError} from './history.mjs';
 import {createSocialMedia,SocialMediaError} from './social-media.mjs';
 import { createReporting, createReportingConnectors, ReportingError, toCsv } from './reporting.mjs';
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -51,6 +53,8 @@ export function createStudioServer(options = {}) {
   crm: process.env.ARM_API_URL || 'https://api.crm.o7digitalgroup.com/api',
   tenant: process.env.ARM_TENANT_ID,
   editorToken: process.env.STUDIO_CONTENT_TOKEN,
+  historyToken: process.env.STUDIO_HISTORY_TOKEN,
+  historyActors: JSON.parse(process.env.STUDIO_HISTORY_ACTORS||'{}'),
   adminEmail: process.env.ARM_ADMIN_EMAIL,
   artistEmail: process.env.STUDIO_ARTIST_EMAIL,
   artistUserId: process.env.STUDIO_ARTIST_USER_ID,
@@ -68,6 +72,13 @@ export function createStudioServer(options = {}) {
  if (!config.cms || !config.secret || config.secret.length < 32) throw new Error('Configure DIRECTUS_URL and a strong STUDIO_SESSION_SECRET.');
  const encryptionKey = createHash('sha256').update(config.secret).digest();
  const attempts = new Map();
+ const historyContext=new AsyncLocalStorage();
+ const historyHeaders=()=>{
+  const context=historyContext.getStore(),s=context?.session;if(!s)return {};
+  return {'User-Agent':`NathalieStudio/1 request=${context.id} mode=${s.mode}${s.mode==='arm'&&s.email?' account='+Buffer.from(s.email).toString('base64url'):''}`};
+ };
+ const history=createHistory({request:path=>upstream(config.cms,path,config.historyToken),actors:config.historyActors});
+ const historyEligible=profile=>Boolean(profile&&(artistProfile(profile)||config.adminEmail&&profile.email?.toLowerCase()===config.adminEmail.toLowerCase()));
  const seoAccess=createSeoAccess({passwordHash:config.seoPasswordHash,...(options.seoClock?{now:options.seoClock}:{})});
  async function seoAccessStatus(s){
   if(s.mode!=='cms')return seoAccess.status(s,false);
@@ -103,8 +114,8 @@ export function createStudioServer(options = {}) {
   try{return {...result,publication:await publication.enqueue()};}
   catch{return {...result,publication:{phase:'error',url:config.site,canRetry:true,pending:false,message:'Tus cambios están guardados. No se pudo iniciar la publicación. Pulsa Reintentar publicación.'}};}
  }
- const socialMedia=createSocialMedia({cms:config.cms,editorToken:config.editorToken,secret:config.secret,origin:config.origin||'https://studio-dev-4236.up.railway.app'});
- const siteMedia=createSiteMedia({cms:config.cms,editorToken:config.editorToken});
+ const socialMedia=createSocialMedia({cms:config.cms,editorToken:config.editorToken,secret:config.secret,origin:config.origin||'https://studio-dev-4236.up.railway.app',auditHeaders:historyHeaders});
+ const siteMedia=createSiteMedia({cms:config.cms,editorToken:config.editorToken,auditHeaders:historyHeaders});
  const privateRecords=createPrivateRecords({tenant:config.tenant,request:(path,method='GET',data)=>upstream(config.cms,path,config.editorToken,method,data)});
  const arm=createArm({profiles:options.profiles||privateRecords.profiles,request:(path,token,method='GET',data)=>upstream(config.crm,path,token,method,data)});
  const mail=createOliviaMail({drafts:options.mailDrafts||privateRecords.drafts,contacts:token=>arm.execute(token,'clients',null,'GET'),...(options.mailFetch?{fetcher:options.mailFetch}:{})});
@@ -172,7 +183,7 @@ export function createStudioServer(options = {}) {
   res.setHeader('Set-Cookie', `npc_studio=${cookie}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${value ? 7*86400 : 0}${config.secure ? '; Secure' : ''}`);
  }
  async function upstream(base, path, token, method = 'GET', data, extraHeaders = {}) {
-  const headers = {...extraHeaders,...(token ? { Authorization: `Bearer ${token}` } : {})};
+  const headers = {...extraHeaders,...(base===config.cms&&!['GET','HEAD'].includes(method)?historyHeaders():{}),...(token ? { Authorization: `Bearer ${token}` } : {})};
   if (data !== undefined && !(data instanceof FormData)) headers['Content-Type'] = 'application/json';
   const response = await fetch(base.replace(/\/$/,'') + path, { method, headers, body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data), signal: AbortSignal.timeout(60000), redirect: 'error' });
   const payload = response.status === 204 ? null : await response.json().catch(() => null);
@@ -330,6 +341,15 @@ export function createStudioServer(options = {}) {
     s.sessionId=randomUUID();s.until=Date.now()+7*86400000; setSession(res,s); attempts.delete(key); return send(res,{ok:true});
    }
    const s=await authenticated(req,res);
+   historyContext.getStore().session=s;
+   const historyRoute=path.match(/^\/api\/history(?:\/([1-9]\d{0,14}))?$/);
+   if(historyRoute&&req.method==='GET'){
+    if(s.mode!=='cms')throw new ApiError(403,'Esta cuenta no puede consultar el historial del sitio.');
+    const profile=(await upstream(config.cms,'/users/me?fields=id,email',s.access)).data;
+    if(!historyEligible(profile))throw new ApiError(403,'Esta cuenta no puede consultar el historial del sitio.');
+    if(!config.historyToken)throw new ApiError(503,'El historial todavía no está configurado.');
+    return send(res,historyRoute[1]?await history.detail(historyRoute[1]):await history.list(url.searchParams));
+   }
    const editorial=path.match(/^\/api\/editorial\/(access|maps(?:\/delete)?|drafts(?:\/(?:prepare|delete))?)$/);
    if(editorial){if(!((req.method==='GET'&&['access','maps','drafts'].includes(editorial[1]))||(req.method==='POST'&&editorial[1]!=='access')))throw new ApiError(405,'Método no permitido.');const token=await crmTokenFor(s);return send(res,await upstream(config.crm,'/editorial/'+editorial[1],token,req.method,req.method==='GET'?undefined:await jsonBody(req,600000)));}
 
@@ -358,7 +378,7 @@ export function createStudioServer(options = {}) {
    }
    if(path==='/api/session' && req.method==='GET') {
     const profile=s.mode!=='arm'?await upstream(config.cms,'/users/me?fields=id,email',s.access):null;
-    return send(res,{mode:s.mode,email:s.email,name:s.name,armConnected:Boolean(s.crmToken || canDelegate(profile?.data)),armReady:armReady(),reportingOwner:Boolean(config.adminEmail && profile?.data?.email?.toLowerCase()===config.adminEmail.toLowerCase()),account:{available:artistProfile(profile?.data)},seoAccess:await seoAccessStatus(s)});
+    return send(res,{mode:s.mode,email:s.email,name:s.name,armConnected:Boolean(s.crmToken || canDelegate(profile?.data)),armReady:armReady(),reportingOwner:Boolean(config.adminEmail && profile?.data?.email?.toLowerCase()===config.adminEmail.toLowerCase()),account:{available:artistProfile(profile?.data)},history:{available:Boolean(config.historyToken)&&historyEligible(profile?.data)},seoAccess:await seoAccessStatus(s)});
    }
    if(path==='/api/site-map' && req.method==='GET')return send(res,siteMap);
    if(path==='/api/publication'&&req.method==='GET'){
@@ -633,7 +653,8 @@ export function createStudioServer(options = {}) {
   const staticFiles={'/mindmap.js':'mindmap.js','/mindmap.css':'mindmap.css','/publication.js':'publication.js','/publication.css':'publication.css','/account.js':'account.js','/seo-access.js':'seo-access.js','/guide-tour.js':'guide-tour.js','/guide.js':'guide.js','/guide.css':'guide.css','/photo-data.js':'photo-data.js','/editor-guidance.js':'editor-guidance.js','/editor-guidance.css':'editor-guidance.css','/':'index.html','/index.html':'index.html','/app.js':'app.js','/media-upload.js':'media-upload.js','/video-upload.js':'video-upload.js','/video-data.js':'video-data.js','/media.css':'media.css','/visual-editor.js':'visual-editor.js','/visual-editor.css':'visual-editor.css','/seo.js':'seo.js','/seo-data.js':'seo-data.js','/seo.css':'seo.css','/reporting.js':'reporting.js','/social.js':'social.js','/social-billing.js':'social-billing.js','/social-callback.html':'social-callback.html','/social-callback.js':'social-callback.js','/style.css':'style.css','/favicon.svg':'favicon.svg','/artist.webp':'artist.webp','/logo-npc.png':'logo-npc.png'};
   const font=path.match(/^\/fonts\/([\w.-]+\.(?:ttf|txt))$/);
   const armAsset=['/arm.js','/arm-data.js','/arm.css','/contact-classification.js','/arm-classification.js','/olivia-mail.js'].includes(path)?path.slice(1):null;
-  const relative=armAsset || (['/calendar.js','/publication.js','/publication.css'].includes(path)?path.slice(1):staticFiles[path]) || (font?'fonts/'+font[1]:null);
+  const historyAsset=['/history.js','/history.css'].includes(path)?path.slice(1):null;
+  const relative=historyAsset || armAsset || (['/calendar.js','/publication.js','/publication.css'].includes(path)?path.slice(1):staticFiles[path]) || (font?'fonts/'+font[1]:null);
   if(!relative) throw new ApiError(404,'Página no encontrada.');
   let bytes;
   try{bytes=await readFile(resolve(here,'public',relative));}
@@ -642,13 +663,13 @@ export function createStudioServer(options = {}) {
    else throw error;
   }
   const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain'};
-  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':armAsset||relative.startsWith('publication.')||['mindmap.js','mindmap.css','index.html','app.js','account.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
+  res.writeHead(200,{'Content-Type':mime[extname(relative)],'Cache-Control':historyAsset||armAsset||relative.startsWith('publication.')||['mindmap.js','mindmap.css','index.html','app.js','account.js','seo-access.js','guide-tour.js','guide.js','guide.css','photo-data.js','editor-guidance.js','editor-guidance.css','media-upload.js','video-upload.js','video-data.js','media.css','visual-editor.js','visual-editor.css','seo.js','seo-data.js','seo.css','calendar.js','reporting.js','social.js','social-billing.js','social-callback.html','social-callback.js','style.css'].includes(relative)?'no-store':'public, max-age=3600'});res.end(req.method==='HEAD'?undefined:bytes);
  }
- const server=http.createServer((req,res)=>serve(req,res).catch(error=>{
+ const server=http.createServer((req,res)=>historyContext.run({id:randomUUID()},()=>serve(req,res).catch(error=>{
   if(res.headersSent){res.end();return;}
-  const status=error instanceof AccountSecurityError || error instanceof SeoAccessError || error instanceof ApiError || error instanceof ReportingError || error instanceof SocialMediaError || error instanceof SiteMediaError || error instanceof ArmError || error instanceof SeoError?error.status:500;
+  const status=error instanceof HistoryError || error instanceof AccountSecurityError || error instanceof SeoAccessError || error instanceof ApiError || error instanceof ReportingError || error instanceof SocialMediaError || error instanceof SiteMediaError || error instanceof ArmError || error instanceof SeoError?error.status:500;
   send(res,{error:status===500?'No se pudo completar la solicitud. Inténtalo de nuevo.':error.message,...(error instanceof ArmError&&error.savedContactId?{savedContactId:error.savedContactId}:{})},status);
- }));
+ })));
  server.once('listening',()=>publication?.resume?.().catch(()=>{}));
  server.once('close',()=>publication?.stop?.());
  server.requestTimeout=15*60*1000;return server;

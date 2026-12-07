@@ -14,9 +14,9 @@ export function verifyMediaLease(secret,url,now=Date.now()){
  if(!timingSafeEqual(Buffer.from(expected),Buffer.from(sig)))throw new SocialMediaError(403,'El enlace de este medio no es válido.');
  return {id,version};
 }
-export function createSocialMedia({cms,editorToken,secret,origin}){
+export function createSocialMedia({cms,editorToken,secret,origin,auditHeaders=()=>({})}){
  async function request(path,token,options={}){
-  const response=await fetch(cms.replace(/\/$/,'')+path,{...options,headers:{...options.headers,Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(180000)});
+  const response=await fetch(cms.replace(/\/$/,'')+path,{...options,headers:{...options.headers,...(options.method&&!['GET','HEAD'].includes(options.method)?auditHeaders():{}),Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(180000)});
   if(!response.ok){await response.body?.cancel();throw new SocialMediaError(response.status===403?403:502,'No se pudo acceder al medio en el Studio.');}
   return response;
  }
