@@ -8,54 +8,45 @@ type Element = { tagName?: string; attrs?: { name: string; value: string }[]; ch
 const nodes = (node: Element): Element[] => [node, ...(node.childNodes || []).flatMap(nodes)];
 const attr = (node: Element, name: string) => node.attrs?.find(attribute => attribute.name === name)?.value;
 const text = (node: Element): string => node.value || node.childNodes?.map(text).join('') || '';
-const languages = Object.keys(copy) as (keyof typeof copy)[];
+const languages = Object.keys(copy);
+const suffixes = ['', concertDetails.path, 'privacy/'];
 
-test('all 22 public pages render 15 translated footer links with working destinations in their original HTML', async ({ request }) => {
- for (const lang of languages) {
-  const home = await request.get(`/${lang}/`);
-  expect(home.status()).toBe(200);
-  const homeNodes = nodes(parse(await home.text()) as Element);
-  const homeIds = new Set(homeNodes.map(node => attr(node, 'id')).filter(Boolean));
-  const concert = homeNodes.find(node => attr(node, 'data-concert-date') === '2027-04-07');
-  const ticket = concert && nodes(concert).find(node => node.tagName === 'a' && attr(node, 'href')?.startsWith('https://'));
-  for (const suffix of ['', 'privacy/']) {
-   const response = suffix ? await request.get(`/${lang}/${suffix}`) : home;
-   expect(response.status()).toBe(200);
-   const all = nodes(parse(await response.text()) as Element);
-   const footer = all.find(node => attr(node, 'data-footer-discovery') !== undefined);
-   expect(footer).toBeDefined();
-   const content = nodes(footer!);
-   const links = content.filter(node => attr(node, 'data-footer-topic'));
-   expect(links).toHaveLength(15);
-   expect(new Set(links.map(node => attr(node, 'data-footer-topic'))).size).toBe(15);
-   expect(text(content.find(node => node.tagName === 'h2')!)).toBe(copy[lang].title);
-   for (const link of links) {
-    const key = attr(link, 'data-footer-topic') as keyof typeof copy.es;
-    expect(text(link)).toBe(copy[lang][key]);
-    expect(text(link)).not.toMatch(/Nathalie|Peña[\s-]?Comas/i);
-    const destination = new URL(attr(link, 'href')!, `https://www.nathaliepenacomas.net/${lang}/${suffix}`);
-    if (destination.origin === 'https://www.nathaliepenacomas.net') {
-     if (['live','santoDomingo','date','venue','tickets'].includes(key)) {
-      expect(destination.pathname).toBe(`/${lang}/${concertDetails.path}`);
-      expect((await request.get(destination.pathname)).status()).toBe(200);
-     } else {
-      expect(destination.pathname).toBe(`/${lang}/`);
-      expect(homeIds.has(destination.hash.slice(1)), `${lang}: ${destination.hash}`).toBe(true);
-     }
-    } else {
-     expect(key).toBe('tickets');
-     expect(ticket, 'Ticket link must match the published concert in the agenda').toBeDefined();
-     expect(destination.href).toBe(new URL(attr(ticket!, 'href')!).href);
-     expect(attr(link, 'rel')).toContain('noopener');
-    }
-   }
+test('all 33 pages serve translated plain-text keywords after the copyright, without links or headings', async ({ request }) => {
+ for (const lang of languages) for (const suffix of suffixes) {
+  const response = await request.get(`/${lang}/${suffix}`);
+  expect(response.status()).toBe(200);
+  const all = nodes(parse(await response.text()) as Element);
+  const footer = all.find(node => node.tagName === 'footer')!;
+  const block = nodes(footer).find(node => attr(node, 'data-footer-discovery') !== undefined)!;
+  expect(block).toBeDefined();
+  const content = nodes(block);
+  expect(content.filter(node => ['a', 'button', 'nav', 'h2', 'h3'].includes(node.tagName || ''))).toHaveLength(0);
+  const topics = content.filter(node => attr(node, 'data-footer-topic'));
+  expect(topics).toHaveLength(15);
+  expect(new Set(topics.map(node => attr(node, 'data-footer-topic'))).size).toBe(15);
+  for (const topic of topics) {
+   expect(topic.tagName).toBe('span');
+   expect(text(topic)).toBe(copy[lang][attr(topic, 'data-footer-topic')!]);
   }
+  const paragraphs = content.filter(node => node.tagName === 'p');
+  expect(paragraphs).toHaveLength(3);
+  for (const paragraph of paragraphs) {
+   const phrases = nodes(paragraph).filter(node => attr(node, 'data-footer-topic')).map(text);
+   expect(phrases).toHaveLength(5);
+   expect(text(paragraph)).toBe(phrases.join(' · '));
+  }
+  const footerChildren = footer.childNodes!.filter(node => node.tagName);
+  expect(footerChildren.at(-1)).toBe(block);
+  expect(attr(footerChildren.at(-2)!, 'class')).toBe('footer-bottom');
+  expect(text(footerChildren.at(-2)!)).toContain('© 2026');
  }
 });
 
-test('all 19 localized footer texts keep their editing targets in each Studio page bundle', async ({ request }) => {
- for (const lang of languages) {
-  const response = await request.get(`/_studio/pages/${lang}.json`);
+test('the 15 keyword phrases retain their Studio editing targets on every localized page', async ({ request }) => {
+ for (const lang of languages) for (const suffix of suffixes) {
+  const page = `/${lang}/${suffix}`;
+  const bundlePath = `/_studio/pages/${page.slice(1, -1).replaceAll('/', '__')}.json`;
+  const response = await request.get(bundlePath);
   expect(response.status()).toBe(200);
   const bundle = await response.json();
   const footer = nodes(parse(bundle.html) as Element).find(node => attr(node, 'data-footer-discovery') !== undefined);
@@ -65,26 +56,39 @@ test('all 19 localized footer texts keep their editing targets in each Studio pa
  }
 });
 
-for (const lang of languages) test(`${lang}: footer links stay readable and fit a narrow mobile screen`, async ({ page }) => {
+for (const lang of languages) test(`${lang}: footer keywords remain visible and fit mobile and desktop screens`, async ({ page }) => {
  await page.emulateMedia({ reducedMotion: 'reduce' });
- await page.setViewportSize({ width: 360, height: 844 });
  await page.goto(`/${lang}/`);
  const footer = page.locator('[data-footer-discovery]');
- await footer.scrollIntoViewIfNeeded();
- await expect(footer).toBeVisible();
- await expect(footer.locator('a')).toHaveCount(15);
- const invalid = await footer.locator('a').evaluateAll(links => links.filter(link => {
-  const box = link.getBoundingClientRect();
-  return parseFloat(getComputedStyle(link).fontSize) < 16 || box.height < 44 || box.left < 0 || box.right > innerWidth;
- }).length);
- expect(invalid).toBe(0);
- expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+ for (const width of [360, 1440]) {
+  await page.setViewportSize({ width, height: 900 });
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer).toBeVisible();
+  await expect(footer.locator('a, button')).toHaveCount(0);
+  for (const phrase of await footer.locator('[data-footer-topic]').all()) await expect(phrase).toBeVisible();
+  const style = await footer.evaluate(element => {
+   const css = getComputedStyle(element), box = element.getBoundingClientRect();
+   return { fontSize: parseFloat(css.fontSize), textAlign: css.textAlign, left: box.left, right: box.right, opacity: css.opacity };
+  });
+  expect(style.fontSize).toBe(width === 360 ? 14 : 12);
+  expect(style.textAlign).toBe('center');
+  expect(style.opacity).toBe('1');
+  expect(style.left).toBeGreaterThanOrEqual(0);
+  expect(style.right).toBeLessThanOrEqual(width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  const lastLine = await footer.locator('p').last().boundingBox();
+  const assistant = await page.locator('.olivia-launcher').boundingBox();
+  expect(lastLine!.y + lastLine!.height).toBeLessThanOrEqual(assistant!.y);
+ }
 });
 
-test('footer on a utility page returns to the same language and the requested section', async ({ page }) => {
- await page.emulateMedia({ reducedMotion: 'reduce' });
- await page.goto('/fr/privacy/');
- await page.locator('[data-footer-topic="chamber"]').click();
- await expect(page).toHaveURL(/\/fr\/#spirituosi$/);
- await expect(page.locator('#spirituosi')).toBeVisible();
+test.describe('without JavaScript', () => {
+ test.use({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } });
+ test('keywords remain readable', async ({ page }) => {
+  await page.goto('/es/');
+  const footer = page.locator('[data-footer-discovery]');
+  await footer.scrollIntoViewIfNeeded();
+  for (const phrase of Object.values(copy.es)) await expect(footer.getByText(phrase, { exact: true })).toBeVisible();
+ });
 });

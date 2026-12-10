@@ -9,25 +9,7 @@ export function footerDiscoveryCopy(lang: Locale) {
 // Specific work, event and repertoire queries from the agreed 100-expression list.
 // Selection reflects relevance, not measured keyword difficulty or rankings.
 export const footerDiscoveryGroups = [
- { key: 'concert', topics: [
-  { key: 'live', section: 'schedule' },
-  { key: 'santoDomingo', section: 'schedule' },
-  { key: 'date', section: 'schedule' },
-  { key: 'venue', section: 'schedule' },
-  { key: 'tickets', section: 'schedule' },
- ] },
- { key: 'recordings', topics: [
-  { key: 'sombras', section: 'contemporain' },
-  { key: 'esclavo', section: 'contemporain' },
-  { key: 'besame', section: 'contemporain' },
-  { key: 'luna', section: 'contemporain' },
-  { key: 'secreto', section: 'contemporain' },
- ] },
- { key: 'profile', topics: [
-  { key: 'soprano', section: 'about' },
-  { key: 'opera', section: 'media' },
-  { key: 'sacred', section: 'repertorio' },
-  { key: 'souvenir', section: 'spirituosi' },
-  { key: 'chamber', section: 'spirituosi' },
- ] },
+ ['live', 'santoDomingo', 'date', 'venue', 'tickets'],
+ ['sombras', 'esclavo', 'besame', 'luna', 'secreto'],
+ ['soprano', 'opera', 'sacred', 'souvenir', 'chamber'],
 ] as const;

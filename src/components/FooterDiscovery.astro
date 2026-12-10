@@ -1,36 +1,17 @@
 ---
 import { footerDiscoveryCopy, footerDiscoveryGroups } from '../data/footer-discovery';
-import { sectionHref } from '../data/navigation';
-import { featuredConcert } from '../data/schedule';
-import { concertPageHref } from '../data/concert-page';
 import type { Locale } from '../data/translations';
-interface Props { lang: Locale; isHome: boolean }
-const { lang, isHome } = Astro.props;
+interface Props { lang: Locale }
+const { lang } = Astro.props;
 const copy = footerDiscoveryCopy(lang);
-const booking = featuredConcert?.ticket_status === 'available' ? featuredConcert.url : undefined;
 ---
-<section class="footer-discovery" aria-labelledby="footer-discovery-title" data-footer-discovery>
- <h2 id="footer-discovery-title">{copy.title}</h2>
- <div class="footer-discovery-groups">
-  {footerDiscoveryGroups.map(group => <nav aria-labelledby={`footer-discovery-${group.key}`}>
-   <h3 id={`footer-discovery-${group.key}`}>{copy[group.key]}</h3>
-   <ul>{group.topics.map(topic => {
-    const external = topic.key === 'tickets' && booking;
-    return <li><a data-footer-topic={topic.key} href={external || (group.key === 'concert' ? concertPageHref(lang) : sectionHref(topic.section, lang, isHome))} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{copy[topic.key]}</a></li>;
-   })}</ul>
-  </nav>)}
- </div>
-</section>
+<div class="footer-discovery" data-footer-discovery>
+ {footerDiscoveryGroups.map(topics => <p>{topics.map((key, index) => <>{index > 0 && ' · '}<span data-footer-topic={key}>{copy[key]}</span></>)}</p>)}
+</div>
 
 <style>
- .footer-discovery{margin-top:44px;padding-top:36px;border-top:1px solid #ffffff30}
- .footer-discovery h2{margin:0 0 28px;color:var(--gold2);font:clamp(28px,3vw,40px)/1.25 var(--serif);overflow-wrap:anywhere}
- .footer-discovery-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
- .footer-discovery h3{margin:0 0 12px;color:#fff;font:18px/1.5 var(--sans);letter-spacing:0;text-transform:none}
- .footer-discovery ul{list-style:none;margin:0;padding:0}
- .footer-discovery li{margin:0;padding:0}
- .footer-discovery a{display:flex;align-items:center;min-height:44px;padding:7px 0;color:#d5cfc5;font:17px/1.65 var(--sans);letter-spacing:0;text-transform:none;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#af895466;text-underline-offset:4px}
- .footer-discovery a:hover{color:var(--gold2);text-decoration-color:currentColor}
- .footer-discovery a:focus-visible{outline:2px solid var(--gold2);outline-offset:4px}
- @media(max-width:900px){.footer-discovery-groups{grid-template-columns:1fr;gap:28px}.footer-discovery{margin-top:36px;padding-top:30px}}
+ .footer-discovery{margin:32px auto 0;max-width:1200px;padding-bottom:64px;color:#aaa39a;font:12px/1.9 var(--sans);text-align:center;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+ .footer-discovery p{margin:0}
+ .footer-discovery p+p{margin-top:6px}
+ @media(max-width:780px){.footer-discovery{margin-top:28px;font-size:14px;line-height:1.8}.footer-discovery p+p{margin-top:10px}}
 </style>

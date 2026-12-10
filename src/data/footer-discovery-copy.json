@@ -1,9 +1,5 @@
 {
   "es": {
-    "title": "Descubre música y conciertos",
-    "concert": "Concierto y entradas",
-    "recordings": "Boleros de Quinto Elemento: Tierra",
-    "profile": "Soprano, música sacra y Spirituosi",
     "live": "Quinto Elemento: Tierra en vivo en Santo Domingo",
     "santoDomingo": "Quinto Elemento: Tierra en Santo Domingo",
     "date": "Concierto del 7 de abril de 2027 en Santo Domingo",
@@ -21,10 +17,6 @@
     "chamber": "Spirituosi · música de cámara latinoamericana"
   },
   "en": {
-    "title": "Discover music and concerts",
-    "concert": "Concert and tickets",
-    "recordings": "Boleros from Quinto Elemento: Tierra",
-    "profile": "Soprano, sacred music and Spirituosi",
     "live": "Quinto Elemento: Tierra live in Santo Domingo",
     "santoDomingo": "Quinto Elemento: Tierra in Santo Domingo",
     "date": "Concert on 7 April 2027 in Santo Domingo",
@@ -42,10 +34,6 @@
     "chamber": "Spirituosi · Latin American chamber music"
   },
   "de": {
-    "title": "Musik und Konzerte entdecken",
-    "concert": "Konzert und Karten",
-    "recordings": "Boleros aus Quinto Elemento: Tierra",
-    "profile": "Sopran, geistliche Musik und Spirituosi",
     "live": "Quinto Elemento: Tierra live in Santo Domingo",
     "santoDomingo": "Quinto Elemento: Tierra in Santo Domingo",
     "date": "Konzert am 7. April 2027 in Santo Domingo",
@@ -63,10 +51,6 @@
     "chamber": "Spirituosi · lateinamerikanische Kammermusik"
   },
   "fr": {
-    "title": "Découvrez la musique et les concerts",
-    "concert": "Concert et billetterie",
-    "recordings": "Les boléros de Quinto Elemento: Tierra",
-    "profile": "Soprano, musique sacrée et Spirituosi",
     "live": "Quinto Elemento: Tierra en concert à Saint-Domingue",
     "santoDomingo": "Quinto Elemento: Tierra à Saint-Domingue",
     "date": "Concert du 7 avril 2027 à Saint-Domingue",
@@ -84,10 +68,6 @@
     "chamber": "Spirituosi · musique de chambre latino-américaine"
   },
   "it": {
-    "title": "Scopri musica e concerti",
-    "concert": "Concerto e biglietti",
-    "recordings": "I boleri di Quinto Elemento: Tierra",
-    "profile": "Soprano, musica sacra e Spirituosi",
     "live": "Quinto Elemento: Tierra dal vivo a Santo Domingo",
     "santoDomingo": "Quinto Elemento: Tierra a Santo Domingo",
     "date": "Concerto del 7 aprile 2027 a Santo Domingo",
@@ -105,10 +85,6 @@
     "chamber": "Spirituosi · musica da camera latinoamericana"
   },
   "sv": {
-    "title": "Upptäck musik och konserter",
-    "concert": "Konsert och biljetter",
-    "recordings": "Boleros från Quinto Elemento: Tierra",
-    "profile": "Sopran, sakral musik och Spirituosi",
     "live": "Quinto Elemento: Tierra live i Santo Domingo",
     "santoDomingo": "Quinto Elemento: Tierra i Santo Domingo",
     "date": "Konsert den 7 april 2027 i Santo Domingo",
@@ -126,10 +102,6 @@
     "chamber": "Spirituosi · latinamerikansk kammarmusik"
   },
   "hu": {
-    "title": "Fedezze fel a zenét és a koncerteket",
-    "concert": "Koncert és jegyek",
-    "recordings": "A Quinto Elemento: Tierra bolerói",
-    "profile": "Szoprán, egyházi zene és Spirituosi",
     "live": "Quinto Elemento: Tierra élőben Santo Domingóban",
     "santoDomingo": "Quinto Elemento: Tierra Santo Domingóban",
     "date": "Koncert 2027. április 7-én Santo Domingóban",
@@ -147,10 +119,6 @@
     "chamber": "Spirituosi · latin-amerikai kamarazene"
   },
   "hr": {
-    "title": "Otkrijte glazbu i koncerte",
-    "concert": "Koncert i ulaznice",
-    "recordings": "Boleri s albuma Quinto Elemento: Tierra",
-    "profile": "Sopran, sakralna glazba i Spirituosi",
     "live": "Quinto Elemento: Tierra uživo u Santo Domingu",
     "santoDomingo": "Quinto Elemento: Tierra u Santo Domingu",
     "date": "Koncert 7. travnja 2027. u Santo Domingu",
@@ -168,10 +136,6 @@
     "chamber": "Spirituosi · latinoamerička komorna glazba"
   },
   "ru": {
-    "title": "Откройте музыку и концерты",
-    "concert": "Концерт и билеты",
-    "recordings": "Болеро из альбома Quinto Elemento: Tierra",
-    "profile": "Сопрано, духовная музыка и Spirituosi",
     "live": "Quinto Elemento: Tierra в концерте в Санто-Доминго",
     "santoDomingo": "Quinto Elemento: Tierra в Санто-Доминго",
     "date": "Концерт 7 апреля 2027 года в Санто-Доминго",
@@ -189,10 +153,6 @@
     "chamber": "Spirituosi · латиноамериканская камерная музыка"
   },
   "zh-TW": {
-    "title": "探索音樂與音樂會",
-    "concert": "音樂會與門票",
-    "recordings": "Quinto Elemento: Tierra 的波麗露歌曲",
-    "profile": "女高音、宗教音樂與 Spirituosi",
     "live": "Quinto Elemento: Tierra 聖多明哥現場音樂會",
     "santoDomingo": "Quinto Elemento: Tierra 聖多明哥音樂會",
     "date": "2027 年 4 月 7 日聖多明哥音樂會",
@@ -210,10 +170,6 @@
     "chamber": "Spirituosi · 拉丁美洲室內樂"
   },
   "ja": {
-    "title": "音楽とコンサートを探す",
-    "concert": "コンサートとチケット",
-    "recordings": "Quinto Elemento: Tierra のボレロ",
-    "profile": "ソプラノ、宗教音楽、Spirituosi",
     "live": "Quinto Elemento: Tierra サントドミンゴ・ライブ",
     "santoDomingo": "Quinto Elemento: Tierra サントドミンゴ公演",
     "date": "2027年4月7日サントドミンゴ公演",
