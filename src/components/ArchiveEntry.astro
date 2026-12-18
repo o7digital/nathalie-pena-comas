@@ -1,0 +1,9 @@
+---
+import { concertText, type ConcertEvent } from '../data/schedule';
+import type { Locale } from '../data/translations';
+interface Props { event: ConcertEvent; lang: Locale }
+const {event, lang} = Astro.props;
+const Tag = event.url ? 'a' : 'span';
+const link = event.url ? {href:event.url, target:'_blank', rel:'noopener noreferrer'} : {};
+---
+<li data-concert-id={event.id}><Tag {...link}><time datetime={event.date}>{new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(event.date))}</time> · <span data-concert-field="title">{concertText(event,'title',lang)}</span></Tag></li>

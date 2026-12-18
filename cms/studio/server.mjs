@@ -29,7 +29,7 @@ import {publicationFields,publicationRevision} from './publication-data.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const fields = {
  gallery: ['title','credit','image'], albums: ['title','detail','url','category','image'],
- videos: ['title','detail','youtube_id','source_type','video_file','category','image'], concerts: ['title','date','ensemble','venue','city','url','ticket_status'],
+ videos: ['title','detail','youtube_id','source_type','video_file','category','image'], concerts: ['title','date','end_date','ensemble','venue','city','url','ticket_status'],
  site_images: ['title','key','image'], site_texts: ['key','locale','value'],
 };
 const idPattern = /^[a-zA-Z0-9_-]{1,200}$/;
@@ -532,6 +532,10 @@ export function createStudioServer(options = {}) {
     const data=id?input:{id:randomUUID(),status:'draft',sort:Date.now()%2147483647,...input};
     await requireWrite(s.access,collection,id?'update':'create',Object.keys(input));
     const current=id?(await upstream(config.cms,`/items/${collection}/${encodeURIComponent(id)}?fields=*`,s.access)).data:null;
+    if(collection==='concerts'){
+     const {date,end_date}={...current,...data};
+     if(end_date!=null&&(!validDate(end_date)||!validDate(date)||end_date<date))throw new ApiError(400,'La fecha de fin debe ser válida e igual o posterior a la actuación.');
+    }
     if(collection==='videos'){
      const merged={...current,...data},source=videoSourceType(merged);
      if(source==='upload'){

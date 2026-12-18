@@ -13,5 +13,6 @@ services/nath-ai/core/
 services/nath-ai/knowledge/
 services/nath-ai/__pycache__/
 lib/nath-ai-knowledge.generated.json
+lib/agenda.generated/
 
 cms/studio/ops/__pycache__/

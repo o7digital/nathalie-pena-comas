@@ -3,7 +3,7 @@ let mindmapUI=null,mindmapDirty=false;
 import {createArmUI} from './arm.js';
 import {createSocialUI} from './social.js';
 import {createReportingUI} from './reporting.js';
-import {agendaToolbar,calendarMarkup,dateFields,syncDateFields,moveMonth,dateFromParts} from './calendar.js';
+import {agendaToolbar,calendarMarkup,dateFields,syncDateFields,moveMonth,dateFromParts,calendarDay as today,isPastConcert,watchCalendarDay} from './calendar.js';
 import {visualEditorMarkup,mountVisualEditor,targetKey} from './visual-editor.js';
 import {createSeoUI} from './seo.js';
 import {proposedContent,sectionRecords} from './seo-data.js';
@@ -34,7 +34,9 @@ let visualUI=null,editorSaving=false,editorPhotoBusy=false,editorPhotoController
 const textToolsOpen={};
 const loadedLocales=new Set(),localeRequests=new Map();
 let contentGeneration=0;
-const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+watchCalendarDay(()=>{
+ if(state.data&&route()==='concerts'&&$('#items'))renderItems();
+});
 const route=()=>{const key=location.hash.slice(1),alias={music:'albums',schedule:'concerts',media:'videos',texts:'settings',sections:'home'};return ['mindmap','arm','overview','analytics','subscription','social','seo','guide','account','history'].includes(key)||state.site.sections.some(row=>row.id===(alias[key]||key))?(alias[key]||key):'overview';};
 const imageId=row=>typeof row?.image==='string'?row.image:row?.image?.id;
 const image=(row,width=640)=>imageId(row)?`/api/image/${encodeURIComponent(imageId(row))}?w=${width}`:'/artist.webp';
@@ -87,10 +89,10 @@ function render(){
  `<div class="section-tools">${current==='texts'?`<label class="locale-label">Idioma de edición <select class="locale-picker" id="locale">${Object.entries(language).map(([key,label])=>`<option value="${key}" ${state.locale===key?'selected':''}>${label}</option>`).join('')}</select></label>`:`<div class="tabs" role="group" aria-label="Filtrar contenido">${[['all','Todo'],['published','Publicado'],['draft','Borradores'],['archived','Archivado']].map(([key,label])=>`<button class="tab ${state.filter===key?'active':''}" data-filter="${key}">${label}</button>`).join('')}</div>`}${current==='concerts'?`<label class="locale-label">Fechas<select id="agenda-period"><option value="upcoming" ${state.agendaPeriod==='upcoming'?'selected':''}>Próximas</option><option value="history" ${state.agendaPeriod==='history'?'selected':''}>Historial</option><option value="all" ${state.agendaPeriod==='all'?'selected':''}>Todas</option></select></label>`:''}<label class="search">${icon('search')}<input id="search" type="search" aria-label="Buscar contenido" placeholder="Buscar en ${labels[currentCollection].toLowerCase()}…" value="${escapeHtml(state.search)}"></label></div><div id="items"></div>${current==='gallery'?`<button class="upload-zone" data-editing-kind="media" id="dropzone" data-action="upload">${icon('upload')}<span><strong>Un nuevo momento para tu galería</strong><small>Arrastra tus fotos aquí o haz clic para seleccionarlas.</small></span></button>`:''}`+(current==='concerts'?editorialTools:''));
  renderItems();renderTranslationReview();mountSectionVisual(definition);
 }
-function filtered(){return(state.data[collectionFor[route()]]||[]).filter(row=>(state.filter==='all'||row.status===state.filter)&&(route()!=='texts'||row.locale===state.locale)&&(route()!=='concerts'||state.agendaView==='calendar'||state.agendaPeriod==='all'||(state.agendaPeriod==='upcoming'?row.date>=today():row.date<today()))&&(!state.search||[row.title,row.detail,row.credit,row.city,row.venue,row.value].some(value=>plain(value).toLowerCase().includes(state.search.toLowerCase()))));}
+function filtered(day=today()){return(state.data[collectionFor[route()]]||[]).filter(row=>(state.filter==='all'||row.status===state.filter)&&(route()!=='texts'||row.locale===state.locale)&&(route()!=='concerts'||state.agendaView==='calendar'||state.agendaPeriod==='all'||((state.agendaPeriod==='history')===isPastConcert(row,day)))&&(!state.search||[row.title,row.detail,row.credit,row.city,row.venue,row.value].some(value=>plain(value).toLowerCase().includes(state.search.toLowerCase()))));}
 function renderItems(){
  queueMicrotask(applySeoLocks);
- const current=route(),rows=filtered();
+ const current=route(),day=today(),rows=filtered(day);
  if(current==='concerts'){
   state.agendaMonth||=today().slice(0,7);
   $('#agenda-period').closest('label').hidden=state.agendaView!=='list';
@@ -98,8 +100,8 @@ function renderItems(){
   if(state.agendaView==='calendar'){
    $('#items').innerHTML=toolbar+calendarMarkup(state.agendaMonth,rows,{escapeHtml,badge,today:today()});return;
   }
-  const sorted=[...rows].sort((a,b)=>{const ap=a.date<today(),bp=b.date<today();return ap!==bp?Number(ap)-Number(bp):ap?b.date.localeCompare(a.date):a.date.localeCompare(b.date);});
-  $('#items').innerHTML=toolbar+(!rows.length?'<div class="empty-state"><h2>No hay actuaciones con estos filtros.</h2><p>Cambia las fechas, la búsqueda o la visibilidad.</p></div>':`<div class="panel table-panel"><table class="content-table"><thead><tr><th>Fecha</th><th>Actuación</th><th>Lugar</th><th>Estado</th><th></th></tr></thead><tbody>${sorted.map(row=>`<tr class="${row.date<today()?'past':''}"><td><strong>${escapeHtml(new Intl.DateTimeFormat('es',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(row.date+'T12:00:00Z')))}</strong><small>${row.date<today()?'Actuación pasada':'Próxima actuación'}</small></td><td><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml(row.ensemble)}</small></td><td>${escapeHtml(row.venue)}<small>${escapeHtml(row.city)}</small></td><td>${badge(row.status)}</td><td><button class="text-link" data-edit="${escapeHtml(row.id)}">Editar ↗</button></td></tr>`).join('')}</tbody></table></div>`);return;
+  const sorted=[...rows].sort((a,b)=>{const ap=isPastConcert(a,day),bp=isPastConcert(b,day);return ap!==bp?Number(ap)-Number(bp):ap?b.date.localeCompare(a.date):a.date.localeCompare(b.date);});
+  $('#items').innerHTML=toolbar+(!rows.length?'<div class="empty-state"><h2>No hay actuaciones con estos filtros.</h2><p>Cambia las fechas, la búsqueda o la visibilidad.</p></div>':`<div class="panel table-panel"><table class="content-table"><thead><tr><th>Fecha</th><th>Actuación</th><th>Lugar</th><th>Estado</th><th></th></tr></thead><tbody>${sorted.map(row=>`<tr class="${isPastConcert(row,day)?'past':''}"><td><strong>${escapeHtml(new Intl.DateTimeFormat('es',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(row.date+'T12:00:00Z')))}</strong><small>${isPastConcert(row,day)?'Actuación pasada':'Próxima actuación'}</small></td><td><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml(row.ensemble)}</small></td><td>${escapeHtml(row.venue)}<small>${escapeHtml(row.city)}</small></td><td>${badge(row.status)}</td><td><button class="text-link" data-edit="${escapeHtml(row.id)}">Editar ↗</button></td></tr>`).join('')}</tbody></table></div>`);return;
  }
  if(!rows.length){$('#items').innerHTML=`<div class="empty-state">${icon(current==='concerts'?'calendar':current==='texts'?'text':'photo')}<h2>${state.search?'No encontramos ese contenido.':'Un espacio para lo que viene.'}</h2><p>${state.search?'Prueba con otra palabra o cambia el filtro.':'Añade tu contenido y elige cuándo estará listo para compartir.'}</p></div>`;return;}
  if(current==='texts'){
@@ -326,18 +328,20 @@ function openEditor(id=null,explicitCollection=null,selectedDate=null){
   if(collection==='gallery')html+=field('Crédito fotográfico','credit',row.credit||'');
   if(collection==='albums')html+=field('Artistas y créditos','detail',row.detail||'')+field('Enlace para escuchar','url',row.url||'','url','required')+select('Repertorio','category',row.category||(['album-2','album-4'].includes(row.id)?'classical':'contemporary'),[['classical','Clásico'],['contemporary','Contemporáneo']]);
   if(collection==='videos')html+=field('Obra, escenario y créditos','detail',row.detail||'')+select('Colección','category',row.category||'opera',[['opera','Interpretaciones de ópera'],['film','Vídeos musicales']]);
-  if(collection==='concerts')html+=dateFields(row.date||selectedDate||today())+field('Orquesta o ensemble','ensemble',row.ensemble||'')+field('Teatro o recinto','venue',row.venue||'')+field('Ciudad y país','city',row.city||'')+select('Entradas','ticket_status',row.ticket_status||'none',[['available','Información y entradas'],['soon','Próximamente'],['free','Entrada libre'],['none','Sin enlace']])+field('Enlace de información o reserva','url',row.url||'','url');
+  if(collection==='concerts')html+=dateFields(row.date||selectedDate||today())+field('Fecha de fin (opcional)','end_date',row.end_date||'','date')+
+   '<p class="editor-help">La actuación pasa al archivo al terminar el último día, hora de Ciudad de México. Si dura un día, deja la fecha de fin vacía.</p>'+field('Orquesta o ensemble','ensemble',row.ensemble||'')+field('Teatro o recinto','venue',row.venue||'')+field('Ciudad y país','city',row.city||'')+select('Entradas','ticket_status',row.ticket_status||'none',[['available','Información y entradas'],['soon','Próximamente'],['free','Entrada libre'],['none','Sin enlace']])+field('Enlace de información o reserva','url',row.url||'','url');
  }
  html+=select('Visibilidad','status',row.status||'draft',[['draft','Borrador · Solo en tu Studio'],['published',state.config.publication?.enabled?'Publicado · Visible en tu sitio':'Publicado · Incluir en la vista previa'],['archived','Archivado · Fuera del sitio']]);
  if(['gallery','albums','videos','concerts'].includes(collection))html+='<p class="editor-help">Escribe en español. Las traducciones se generan automáticamente al guardar; los nombres de artistas y obras se conservan.</p>';
  html+=state.config.publication?.enabled?'<p class="editor-help">Al guardar contenido publicado, el sitio se actualiza automáticamente. Espera la confirmación «Sitio publicado».</p>':'<p class="editor-help">Guarda tus cambios y actualiza la vista previa cuando todo esté listo.</p>';
- $('#editor-fields').innerHTML=html;if($('#editor-fields .guided-field[data-editing-kind=seo]'))$('#editor-fields').insertAdjacentHTML('afterbegin',seoAccessUI.banner('editor-seo-elevation'));$('#editor').showModal();applySeoLocks();if(collection==='videos')videoUploadUI.mounted();
+ $('#editor-fields').innerHTML=html;if($('#editor-fields .guided-field[data-editing-kind=seo]'))$('#editor-fields').insertAdjacentHTML('afterbegin',seoAccessUI.banner('editor-seo-elevation'));$('#editor').showModal();applySeoLocks();if(collection==='videos')videoUploadUI.mounted();if(collection==='concerts')syncDateFields($('#editor-form'));
 }
 function youtubeId(value){const raw=value.trim();if(/^[A-Za-z\d_-]{11}$/.test(raw))return raw;try{const url=new URL(raw);if(['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(url.hostname)){const id=url.hostname==='youtu.be'?url.pathname.split('/')[1]:url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).at(-1);if(/^[A-Za-z\d_-]{11}$/.test(id||''))return id;}}catch{}throw new Error('Revisa el enlace de YouTube.');}
 async function saveEditor(event){
  event.preventDefault();if(editorSaving||editorPhotoBusy||videoUploadUI.isBusy())return;if(state.editor.collection==='concerts'){syncDateFields(event.currentTarget);if(!event.currentTarget.reportValidity())return;}const button=$('#editor-form button[type=submit]');editorSaving=true;button.disabled=true;button.textContent='Guardando y traduciendo…';$('#editor-error').textContent='';
  try{
   const {collection,id}=state.editor;const data=Object.fromEntries(new FormData(event.currentTarget));
+  if(collection==='concerts'&&!data.end_date)data.end_date=null;
   if(['gallery','albums','videos','site_images'].includes(collection)){if(!state.editorImage)throw new Error('Selecciona una fotografía para este contenido.');data.image=state.editorImage;}
   if(collection==='videos'){Object.assign(data,videoUploadUI.data(event.currentTarget));if(data.source_type==='youtube')data.youtube_id=youtubeId(data.youtube_id);}
   for(const control of event.currentTarget.querySelectorAll('input,textarea,select,button'))control.disabled=true;
@@ -387,12 +391,12 @@ document.addEventListener('click',async event=>{
  }catch(error){toast(error.message,true);}
 });
 document.addEventListener('input',event=>{
- if(event.target.dataset.datePart)syncDateFields($('#editor-form'));
+ if(event.target.dataset.datePart||event.target.name==='end_date')syncDateFields($('#editor-form'));
  if(event.target.id==='search'){state.search=event.target.value;renderItems();}
  if(event.target.dataset.textKey){const key=event.target.dataset.textKey,definition=state.site.sections.find(section=>section.id===route()),field=definition.fields.find(row=>row.key===key);if(event.target.value===spanishValue(field))delete state.drafts[key];else state.drafts[key]=event.target.value;event.target.closest('form').querySelector('[type=submit]').disabled=!definition.fields.some(row=>Object.hasOwn(state.drafts,row.key));visualUI?.refresh();seoUI.refresh();applySeoLocks();}
 });
 document.addEventListener('change',async event=>{
- if(event.target.dataset.datePart)syncDateFields($('#editor-form'));
+ if(event.target.dataset.datePart||event.target.name==='end_date')syncDateFields($('#editor-form'));
  if(['agenda-month','agenda-year'].includes(event.target.id)){
   const year=$('#agenda-year'),month=$('#agenda-month'),date=dateFromParts(1,month.value,year.value);
   if(!date){year.reportValidity();return;}state.agendaMonth=date.slice(0,7);const focus=event.target.id;renderItems();$('#'+focus).focus();

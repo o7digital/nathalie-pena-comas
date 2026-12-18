@@ -250,7 +250,15 @@ The BFF forwards only authenticated `POST /api/social/billing/checkout` and `/po
 
 Run `node social-billing-browser-check.mjs` for isolated annual-price, consent, cancellation, network-error, handoff and mobile checks.
 
-## Agenda officielle actualisée le 8 novembre 2026
+## Agenda et archive des prestations
+
+Le champ facultatif `concerts.end_date` indique le dernier jour inclus. Le site et la liste du Studio prennent comme référence la date civile de Mexico (`America/Mexico_City`). Dès le lendemain de `end_date`, ou de `date` si la fin est vide, la même fiche apparaît dans l’archive, y compris sans lien. Son état reste `published`. Le statut manuel `archived` retire la fiche du site. Pour reporter une prestation, modifier la fiche dans **Agenda → Lista → Historial** ou **Todas**.
+
+La commande `railway run --no-local --service directus --environment dev -- node cms/studio/provision-calendar.mjs` ajoute uniquement le champ nullable à une installation existante. Les permissions de la collection couvrent déjà ses champs. Le passage en archive ne déclenche aucune écriture ni publication.
+
+Astro prépare les textes localisés et les variantes d’affichage au build. Sur Vercel, `api/agenda.js` sert les onze accueils et leurs aperçus WYSIWYG à partir de ces données. Le serveur recalcule les rubriques au premier accès de chaque journée, sans appel Directus. Le cache mémoire est limité à la journée en cours et les réponses HTML et JSON concernées portent `no-store`. Un onglet public ouvert se met à jour à minuit et au retour de veille. Les autres pages restent statiques. En local, `astro preview` sert le rendu initial du build avec actualisation côté navigateur. Après `npm run build`, `node --test tests/unit/agenda.unit.mjs` vérifie aussi la fonction Vercel et les aperçus sans scripts.
+
+### Import officiel du 8 novembre 2026
 
 La source https://www.nathaliepenacomas.net/schedule a été transcrite dans `cms/schedule-official-2026-11-08.json` : 26 événements, dont 13 à venir à la date de l’import, jusqu’au 16 juillet 2027. Les quatre identifiants existants sont conservés ; aucun événement client n’est supprimé. L’espagnol reste la source, avec dix traductions suivies par hash. Le frontend sans CMS utilise le même contenu et ses traductions locales.
 

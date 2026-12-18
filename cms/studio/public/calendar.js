@@ -1,6 +1,33 @@
 // Local date-only calendar. No feeds, external calendars or automatic imports.
 export const months=Array.from({length:12},(_,index)=>new Intl.DateTimeFormat('es',{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,index,1))));
 const weekdays=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+// Both the public schedule and Studio use the same civil day, independent of
+// the viewer's time zone. A date-only end includes that entire day.
+const calendarClock=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function clockParts(now){
+ return Object.fromEntries(calendarClock.formatToParts(now).map(({type,value})=>[type,value]));
+}
+export function calendarDay(now=new Date()){
+ const {year,month,day}=clockParts(now);
+ return `${year}-${month}-${day}`;
+}
+export function isPastConcert(event,today=calendarDay()){
+ return (event.end_date||event.date)<today;
+}
+export function watchCalendarDay(onChange){
+ let lastDay=calendarDay(),timer;
+ function check(){
+  clearTimeout(timer);
+  const now=new Date(),today=calendarDay(now);
+  const {hour,minute,second}=clockParts(now);
+  const secondsLeft=86400-Number(hour)*3600-Number(minute)*60-Number(second);
+  timer=setTimeout(check,secondsLeft*1000-now.getMilliseconds()+50);
+  if(today!==lastDay){lastDay=today;onChange(today);}
+ }
+ check();
+ window.addEventListener('pageshow',check);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+}
 export function validDate(value){
  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value.startsWith('0000'))return false;
  const date=new Date(value+'T12:00:00Z');
@@ -46,5 +73,8 @@ export function syncDateFields(form){
  const iso=dateFromParts(day.value,month.value,year.value),complete=day.value&&month.value&&year.value;
  day.setCustomValidity(complete&&!iso?'Esta fecha no existe. Revisa el día, el mes y el año.':'');
  form.querySelector('[name=date]').value=iso;
+ const end=form.querySelector('[name=end_date]');
+ end.min=iso;
+ end.setCustomValidity(iso&&end.value&&end.value<iso?'La fecha de fin no puede ser anterior a la actuación.':'');
  form.querySelector('[data-date-description]').textContent=iso?longDate(iso):complete?'Esta fecha no existe. Revisa el día, el mes y el año.':'Escribe el día, el mes y el año.';
 }

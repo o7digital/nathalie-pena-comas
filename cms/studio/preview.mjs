@@ -35,7 +35,18 @@ export function annotatePreview(html,{texts=[],images=[],sections=[],initialSect
  for(const row of all)if(row.signature&&!/[<\0]/.test(row.signature))row.pattern=new RegExp(row.signature.split(/\s+/).map(part=>part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'),'gu');
  const anchors=new Map(sections.filter(s=>s.id!=='settings'&&s.anchor).map(s=>[s.anchor,s.id]));
  for(const [anchor,section]of Object.entries({collection:'albums','music-films':'videos'}))anchors.set(anchor,section);
- const visit=(node,section='settings')=>{
+ const visit=(node,section='settings',concertId)=>{
+  if(section==='concerts'){
+   // The same programme can be performed on multiple dates. Bind each
+   // editable field to its record, including the future archive markup.
+   concertId=attr(node,'data-concert-id')||concertId;
+   const field=attr(node,'data-concert-field');
+   if(concertId&&['title','ensemble','venue','city'].includes(field)){
+    set(node,'data-studio-text',JSON.stringify({collection:'concerts',id:concertId,field}));
+    return;
+   }
+   if(node.tagName==='template')visit(node.content,section,concertId);
+  }
   if(['head','script','style','noscript','svg','template'].includes(node.tagName))return;
   section=anchors.get(attr(node,'id'))||(node.tagName==='footer'?'contact':section);
   const src=attr(node,'src');
@@ -73,7 +84,7 @@ export function annotatePreview(html,{texts=[],images=[],sections=[],initialSect
     return parts;
    });
   }
-  for(const child of node.childNodes||[])if(!attr(child,'data-studio-text'))visit(child,section);
+  for(const child of node.childNodes||[])if(!attr(child,'data-studio-text'))visit(child,section,concertId);
  };
  visit(document,initialSection);
  return serialize(document);

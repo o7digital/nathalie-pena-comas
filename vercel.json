@@ -160,6 +160,24 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/:lang(es|en|de|fr|it|sv|hu|hr|ru|zh-TW|ja)/",
+      "destination": "/api/agenda?lang=:lang&view=site"
+    },
+    {
+      "source": "/:lang(es|en|de|fr|it|sv|hu|hr|ru|zh-TW|ja)",
+      "destination": "/api/agenda?lang=:lang&view=site"
+    },
+    {
+      "source": "/:lang(es|en|de|fr|it|sv|hu|hr|ru|zh-TW|ja)/index.html",
+      "destination": "/api/agenda?lang=:lang&view=site"
+    },
+    {
+      "source": "/_studio/pages/:lang(es|en|de|fr|it|sv|hu|hr|ru|zh-TW|ja).json",
+      "destination": "/api/agenda?lang=:lang&view=studio"
+    }
+  ],
   "headers": [
     {
       "source": "/site-version.json",
@@ -205,6 +223,9 @@
     }
   ],
   "functions": {
+    "api/agenda.js": {
+      "includeFiles": "lib/agenda.generated/*.json"
+    },
     "api/nath-ai/*.js": {
       "maxDuration": 60,
       "includeFiles": "lib/nath-ai-knowledge.generated.json"

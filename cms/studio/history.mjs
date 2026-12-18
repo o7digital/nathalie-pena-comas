@@ -3,7 +3,7 @@ export const historyCollections = {
  gallery:['id','title','credit','image','status','sort'],
  albums:['id','title','detail','url','category','image','status','sort'],
  videos:['id','title','detail','youtube_id','source_type','video_file','category','image','status','sort'],
- concerts:['id','title','date','ensemble','venue','city','url','ticket_status','status','sort'],
+ concerts:['id','title','date','end_date','ensemble','venue','city','url','ticket_status','status','sort'],
  site_images:['id','title','key','image','status','sort'],
  site_texts:['id','key','locale','value','status','sort','source_hash','auto_translated','translated_at'],
  studio_seo:['id','locked','protected_keywords','required_keywords','revision','locked_hash','updated_at'],

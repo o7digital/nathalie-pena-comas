@@ -1,6 +1,6 @@
 # Nathalie Peña-Comas — El arte de sentir
 
-Site artistique en 11 langues, réalisée à partir du prototype fourni. Astro 5, TypeScript, CSS et JavaScript natifs ; sortie entièrement statique pour Vercel. Aucun portrait généré, aucune adresse de contact inventée.
+Site artistique en 11 langues, réalisée à partir du prototype fourni. Astro 5, TypeScript, CSS et JavaScript natifs ; rendu statique avec [classement quotidien de l’agenda sur Vercel](cms/studio/README.md#agenda-et-archive-des-prestations). Aucun portrait généré, aucune adresse de contact inventée.
 
 ## Installation et prévisualisation
 

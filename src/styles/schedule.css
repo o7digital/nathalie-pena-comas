@@ -23,7 +23,7 @@
 .agenda .concert-spotlight p,.agenda .concert-details-link,.agenda .official-link-archive summary { font-size:18px; }
 .agenda .concert-spotlight .concert-spotlight-artist { font-size:21px; }
 .agenda .concert-more>summary,.agenda .concert-more>summary small,.agenda .source-note { font-size:16px; line-height:1.6; }
-.agenda .official-link-archive a { font-size:17px; }
+.agenda .official-link-archive a,.agenda .official-link-archive li>span { display:block; font-size:17px; line-height:1.6; overflow-wrap:anywhere; }
 .journal-grid > * { min-width:0; }
 .press-feature h3,.news-list h3 { overflow-wrap:anywhere; hyphens:auto; }
 @media(max-width:1450px) and (min-width:1251px) { .nav { gap:14px; padding-inline:2%; } .navlinks { gap:14px; } .navlinks a { font-size:14px; } .navright { gap:12px; } .booking-link { padding:11px 10px; font-size:14px; } }

@@ -461,3 +461,21 @@ test('editorial map proxy authenticates, rejects foreign origins and binds the f
  const forwarded=calls.find(c=>c.path==='/api/editorial/maps');assert.equal(forwarded.authorization,'Bearer private-crm-token');
  const other=await setup(t,{tenant:'tenant-nathalie',editorToken:'private-editor-token',returnedTenant:'other-tenant'});assert.equal((await other.login('arm')).response.status,403);
 });
+
+test('concert end dates validate against the stored date on partial updates and can be cleared',async t=>{
+ const record={id:'concert-fixture',date:'2028-02-27',end_date:'2028-02-29',status:'draft'};
+ const {request,login,origin,calls}=await setup(t,{record});
+ const {cookie}=await login();
+ const save=(body,create=false)=>request('/api/content/concerts'+(create?'':'/concert-fixture'),{
+  method:create?'POST':'PATCH',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)
+ });
+ for(const values of [{date:'2028-03-01'},{end_date:'2028-02-25'},{end_date:'2028-02-30'}]){
+  assert.equal((await save(values)).status,400);
+ }
+ assert.equal((await save({title:'Recital',date:'2028-02-28',end_date:'2028-02-26'},true)).status,400);
+ const writes=()=>calls.filter(c=>c.path.startsWith('/items/concerts')&&c.method!=='GET');
+ assert.equal(writes().length,0);
+ for(const end_date of ['2028-02-27','2028-03-10',null])assert.equal((await save({end_date})).status,200);
+ assert.deepEqual(writes().map(c=>JSON.parse(c.body)),[{end_date:'2028-02-27'},{end_date:'2028-03-10'},{end_date:null}]);
+ assert(writes().every(c=>c.method==='PATCH'&&c.path==='/items/concerts/concert-fixture'&&c.authorization==='Bearer private-access'));
+});

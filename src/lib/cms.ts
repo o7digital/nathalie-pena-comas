@@ -23,7 +23,7 @@ export type CmsRecord = {
  id: string; status: string; sort: number; title: string; detail?: string;
  image?: File; credit?: string; url?: string; youtube_id?: string; category?: string;
  source_type?: 'youtube'|'upload'; video_file?: File;
- date?: string; ensemble?: string; venue?: string; city?: string; ticket_status?: string;
+ date?: string; end_date?: string | null; ensemble?: string; venue?: string; city?: string; ticket_status?: string;
  key?: string; locale?: string; value?: string;
  source_hash?: string; auto_translated?: boolean; translated_at?: string;
 };
