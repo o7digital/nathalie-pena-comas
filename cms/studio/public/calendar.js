@@ -55,13 +55,35 @@ export function agendaToolbar(view,month){
  const [year,selectedMonth]=month.split('-');
  return `<div class="agenda-toolbar"><div class="tabs" role="group" aria-label="Vista de la agenda"><button type="button" class="tab ${view==='calendar'?'active':''}" data-agenda-view="calendar" aria-pressed="${view==='calendar'}">Calendario</button><button type="button" class="tab ${view==='list'?'active':''}" data-agenda-view="list" aria-pressed="${view==='list'}">Lista</button></div>${view==='calendar'?`<div class="agenda-month-controls"><button type="button" class="agenda-step" data-agenda-step="-1" aria-label="Mes anterior">‹</button><label>Mes<select id="agenda-month">${months.map((name,index)=>`<option value="${String(index+1).padStart(2,'0')}" ${Number(selectedMonth)===index+1?'selected':''}>${name}</option>`).join('')}</select></label><label>Año<input id="agenda-year" type="number" min="1" max="9999" step="1" value="${year}" required></label><button type="button" class="agenda-step" data-agenda-step="1" aria-label="Mes siguiente">›</button><button type="button" class="button quiet" data-agenda-today>Hoy</button></div>`:''}</div>`;
 }
-export function calendarMarkup(month,rows,{escapeHtml,badge,today}){
+// "archived" in Directus removes a record from the site. The public archive
+// consists of published concerts whose last day has passed.
+const visibility={
+ agenda:{label:'Publicado',short:'Agenda',detail:'Visible en la agenda'},
+ archive:{label:'Archivado',short:'Archivo',detail:'Solo en el archivo público'},
+ hidden:{label:'Retirado',short:'Oculto',detail:'No visible en el sitio'},
+ draft:{label:'Borrador',short:'Borr.',detail:'Solo en tu Studio'},
+};
+export function concertVisibility(row,day=calendarDay()){
+ if(row.status==='archived')return 'hidden';
+ if(row.status!=='published')return 'draft';
+ return isPastConcert(row,day)?'archive':'agenda';
+}
+export function concertBadge(key){
+ const {label,short,detail}=visibility[key];
+ return `<span class="agenda-visibility" data-visibility="${key}"><span class="agenda-label">${label}</span><span class="agenda-short" aria-hidden="true">${short}</span><span class="agenda-detail">${detail}</span></span>`;
+}
+function eventButton(row,day,escapeHtml){
+ const key=concertVisibility(row,day),{label,detail}=visibility[key];
+ const description=`${label} · ${detail}`;
+ return `<button type="button" class="agenda-event" data-visibility="${key}" data-edit="${escapeHtml(row.id)}" title="${description}" aria-label="Editar ${escapeHtml(row.title)} · ${longDate(row.date)} · ${description}"><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml(row.city||row.venue)}</small>${concertBadge(key)}</button>`;
+}
+export function calendarMarkup(month,rows,{escapeHtml,today}){
  const days=monthDays(month),title=new Intl.DateTimeFormat('es',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'));
- return `<section class="agenda-calendar" aria-labelledby="agenda-month-title"><header class="agenda-calendar-heading"><div><span class="eyebrow">TU AGENDA, A TU RITMO</span><h2 id="agenda-month-title" aria-live="polite">${title}</h2></div><p>Haz clic en un día para añadir una actuación.<br>Tú escribes cada fecha y cada detalle.</p></header><table class="agenda-month-grid"><caption class="agenda-sr-only">Calendario de ${title}. Selecciona un día para añadir o una actuación para editar.</caption><thead><tr>${weekdays.map(name=>`<th scope="col"><abbr title="${name}">${name.slice(0,3)}</abbr></th>`).join('')}</tr></thead><tbody>${Array.from({length:6},(_,week)=>`<tr>${days.slice(week*7,week*7+7).map(date=>{
+ return `<section class="agenda-calendar" aria-labelledby="agenda-month-title"><header class="agenda-calendar-heading"><div><span class="eyebrow">TU AGENDA, A TU RITMO</span><h2 id="agenda-month-title" aria-live="polite">${title}</h2></div><p>Al terminar el último día, cada concierto publicado pasa automáticamente de la agenda al <strong>Archivo de actuaciones</strong>. Si lo retiras, deja de verse en todo el sitio.</p></header><table class="agenda-month-grid"><caption class="agenda-sr-only">Calendario de ${title}. Selecciona un día para añadir o una actuación para editar.</caption><thead><tr>${weekdays.map(name=>`<th scope="col"><abbr title="${name}">${name.slice(0,3)}</abbr></th>`).join('')}</tr></thead><tbody>${Array.from({length:6},(_,week)=>`<tr>${days.slice(week*7,week*7+7).map(date=>{
   if(!validDate(date))return '<td></td>';
   const events=rows.filter(row=>row.date===date),outside=!date.startsWith(month);
-  return `<td class="agenda-day ${outside?'outside':''} ${date===today?'is-today':''}" data-calendar-date="${date}"><button type="button" class="agenda-day-add" data-new-date="${date}" aria-label="Añadir actuación el ${longDate(date)}" ${date===today?'aria-current="date"':''}><span>${Number(date.slice(-2))}</span><span aria-hidden="true">＋</span></button><div class="agenda-day-events">${events.map(row=>`<button type="button" class="agenda-event ${row.status==='archived'?'archived':''}" data-edit="${escapeHtml(row.id)}" aria-label="Editar ${escapeHtml(row.title)} · ${longDate(date)}"><strong>${escapeHtml(row.title)}</strong><small>${escapeHtml(row.city||row.venue)}</small>${badge(row.status)}</button>`).join('')}</div></td>`;
- }).join('')}</tr>`).join('')}</tbody></table><p class="agenda-calendar-note">Las fechas se guardan manualmente en tu Studio. Guarda como borrador o incluye la actuación en la vista previa cuando esté lista.</p></section>`;
+  return `<td class="agenda-day ${outside?'outside':''} ${date===today?'is-today':''}" data-calendar-date="${date}"><button type="button" class="agenda-day-add" data-new-date="${date}" aria-label="Añadir actuación el ${longDate(date)}" ${date===today?'aria-current="date"':''}><span>${Number(date.slice(-2))}</span><span aria-hidden="true">＋</span></button><div class="agenda-day-events">${events.map(row=>eventButton(row,today,escapeHtml)).join('')}</div></td>`;
+ }).join('')}</tr>`).join('')}</tbody></table><p class="agenda-calendar-note">Haz clic en un día para añadir un concierto o en su ficha para editarlo, incluso si ya terminó.</p></section>`;
 }
 export function dateFields(value=''){
  const [year='',month='',day='']=value.split('-');
@@ -76,5 +98,20 @@ export function syncDateFields(form){
  const end=form.querySelector('[name=end_date]');
  end.min=iso;
  end.setCustomValidity(iso&&end.value&&end.value<iso?'La fecha de fin no puede ser anterior a la actuación.':'');
+ const preview=form.querySelector('[data-concert-visibility]');
+ if(preview){
+  const valid=iso&&(!end.value||(validDate(end.value)&&end.value>=iso));
+  const status=form.elements.namedItem('status'),dates={date:iso,end_date:end.value},today=calendarDay();
+  const destination=isPastConcert(dates,today)?'archive':'agenda';
+  status.querySelector('[value=published]').textContent=valid?'Publicado · '+visibility[destination].detail:'Publicado · Según la fecha';
+  const key=concertVisibility({...dates,status:status.value},today);
+  const help={
+   agenda:'Al terminar el último día, pasará automáticamente al archivo público.',
+   archive:'Ya no aparece en la agenda. El público puede consultarlo en «Archivo de actuaciones».',
+   hidden:'No aparecerá ni en la agenda ni en el archivo público. Puedes volver a publicarlo.',
+   draft:'El público no podrá verlo. Puedes seguir editándolo aquí.',
+  };
+  preview.innerHTML=valid?concertBadge(key)+`<span>${help[key]}</span>`:'Revisa las fechas para ver dónde aparecerá el concierto.';
+ }
  form.querySelector('[data-date-description]').textContent=iso?longDate(iso):complete?'Esta fecha no existe. Revisa el día, el mes y el año.':'Escribe el día, el mes y el año.';
 }

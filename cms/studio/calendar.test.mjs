@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validDate,dateFromParts,moveMonth,monthDays,calendarDay,isPastConcert} from './public/calendar.js';
+import {validDate,dateFromParts,moveMonth,monthDays,calendarDay,isPastConcert,concertVisibility} from './public/calendar.js';
 import { publicationRevision } from './publication-data.mjs';
 
 test('manual calendar dates reject impossible days and preserve leap years',()=>{
@@ -34,4 +34,15 @@ test('changing only a concert end date changes the published revision, adding a 
  const revision=event=>publicationRevision({concerts:[event]});
  assert.equal(revision(row),revision({...row,end_date:null}));
  assert.notEqual(revision(row),revision({...row,end_date:'2028-01-04'}));
+});
+
+test('concert visibility distinguishes the public archive from manual removal and drafts',()=>{
+ const row={status:'published',date:'2026-12-02',end_date:'2026-12-08'};
+ assert.equal(concertVisibility(row,'2026-12-08'),'agenda');
+ assert.equal(concertVisibility(row,'2026-12-09'),'archive');
+ for(const day of ['2026-12-01','2026-12-20']){
+  assert.equal(concertVisibility({...row,status:'archived'},day),'hidden');
+  assert.equal(concertVisibility({...row,status:'draft'},day),'draft');
+ }
+ assert.equal(row.status,'published');
 });
