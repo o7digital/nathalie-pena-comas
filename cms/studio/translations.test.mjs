@@ -56,3 +56,39 @@ test('media translations are checked against actual records, with inactive media
  assert.throws(()=>assertTranslationsReady(rows,{concerts:[{id:'concert-1',title:'Nuevo ensayo'}]}),/stale/);
  assert.doesNotThrow(()=>assertTranslationsReady(rows,{concerts:[]}));
 });
+
+async function failureFixture(t,code,reason,recover) {
+ let count=0;
+ const server=http.createServer(async(req,res)=>{
+  for await(const chunk of req){} // consume request before responding
+  count++;
+  if(count===1||!recover){
+   res.statusCode=code;
+   return res.end(JSON.stringify({error:{code:reason,message:'internal data'}}));
+  }
+  const values=Object.fromEntries(targetLocales.map(l=>[l,{f0:l}]));
+  res.end(JSON.stringify({status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(values)}]}]}));
+ });
+ server.listen(0,'127.0.0.1');await once(server,'listening');
+ t.after(()=>{server.closeAllConnections();server.close();});
+ const endpoint='http://127.0.0.1:'+server.address().port;
+ return {run:()=>translateSpanish([{key:'title',value:'Ensayo'}],{key:'test',endpoint}),count:()=>count};
+}
+test('retry one transient translation HTTP failure and require all ten locales',async t=>{
+ const f=await failureFixture(t,503,'gateway',true);
+ const translations=await f.run();
+ assert.equal(f.count(),2);
+ assert.deepEqual(Object.keys(translations),targetLocales);
+});
+test('provider rejection or quota does not retry or copy upstream messages',async t=>{
+ for(const [code,reason] of [[401,'invalid_api_key'],[429,'insufficient_quota'],[429,'credit_balance_exhausted'],[400,'model_not_found']]){
+  const f=await failureFixture(t,code,reason,false);
+  await assert.rejects(f.run(),e=>e.providerStatus===code&&e.kind===reason&&!e.message.includes('internal data'));
+  assert.equal(f.count(),1);
+ }
+});
+test('persistent gateway failure has a strict ceiling of two attempts',async t=>{
+ const f=await failureFixture(t,502,'failure',false);
+ await assert.rejects(f.run(),e=>e.attempt===2&&e.providerStatus===502);
+ assert.equal(f.count(),2);
+});

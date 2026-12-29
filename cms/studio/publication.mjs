@@ -94,7 +94,7 @@ export function createPublication({store,prepare,token,project,team,site,preview
      }
     }
    }
-  }catch(error){await update({phase:'error',job:null,error:error.message.startsWith('No se')||error.message.startsWith('La publicación')?error.message:'Tus cambios están guardados, pero la publicación no pudo completarse. Pulsa Reintentar publicación.'});}
+  }catch(error){console.info(JSON.stringify({event:'publication.failed',at:date(),phase:state?.phase==='building'?'building':'processing'}));await update({phase:'error',job:null,error:error.message.startsWith('No se')||error.message.startsWith('La publicación')?error.message:'Tus cambios están guardados, pero la publicación no pudo completarse. Pulsa Reintentar publicación.'});}
   finally{running=false;if(pending.has(state.phase))schedule();}
  }
  return {

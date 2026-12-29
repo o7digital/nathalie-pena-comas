@@ -263,6 +263,13 @@ export function createStudioServer(options = {}) {
   if(creates.length)await upstream(config.cms,'/items/site_texts',token,'POST',creates);
   if(updates.length)await upstream(config.cms,'/items/site_texts',token,'PATCH',updates);
  }
+ // Emit only bounded metadata. Never include CMS values, provider bodies, headers or account data.
+ function concertLog(event, details={}) {
+  const context=historyContext.getStore();
+  if(!context?.concertMethod)return;
+  const entry={at:new Date().toISOString(),event,requestId:context.id,method:context.concertMethod,...details};
+  try{(config.concertLog||console.info)(JSON.stringify(entry));}catch{/* Logging must not retry a write. */}
+ }
  async function prepareSources(sources,current,token) {
   if(!sources.length)return [];
   await requireWrite(token,'site_texts','create',['key','locale','value','source_hash']);
@@ -279,7 +286,19 @@ export function createStudioServer(options = {}) {
   try{for(const group of batches){
    const translated=config.translate?await config.translate(group):await translateSpanish(group,{key:config.translationKey,model:config.translationModel});
    writes.push(...translationWrites(group,translated,current));
-  }}catch(error){throw new ApiError(503,error.message);}
+  }}catch(error){
+   const context=historyContext.getStore();
+   if(!context?.concertMethod)throw new ApiError(503,error.message);
+   const allowed=['provider_http','timeout','network','credit_balance_exhausted','insufficient_quota','invalid_api_key','model_not_found','rate_limit_exceeded','unsupported_parameter'];
+   const kind=allowed.includes(error?.kind)?error.kind:'translation_validation';
+   context.translationFailed=true;
+   concertLog('concert.translation_failed',{
+    kind,providerStatus:Number.isInteger(error?.providerStatus)?error.providerStatus:null,
+    attempts:error?.attempt===2?2:1,
+   });
+   const hint=context.newOrDraft?' Guarda como borrador y vuelve a publicar más tarde.':' La versión existente se conserva.';
+   throw new ApiError(503,'No se completó la traducción.'+hint+' Referencia '+context.id);
+  }
   return writes;
  }
  function validate(collection, input, creating) {
@@ -526,6 +545,18 @@ export function createStudioServer(options = {}) {
    const record=path.match(/^\/api\/content\/([a-z_]+)(?:\/([a-zA-Z\d_-]+))?$/);
    if(record && fields[record[1]] && ['POST','PATCH'].includes(req.method))return contentWrite(async()=>{
     const [,collection,id]=record;
+    if(collection==='concerts'){
+     const context=historyContext.getStore();
+     context.concertMethod=req.method;
+     res.setHeader('X-Studio-Request-Id',context.id);
+     res.once('finish',()=>historyContext.run(context,()=>{
+      if(res.statusCode>=400&&(!context.translationFailed||context.savingDraft))concertLog('concert.save_failed',{status:res.statusCode});
+      if(context.publication==='error')concertLog('concert.publication_failed');
+      concertLog('concert.response',{
+       status:res.statusCode,publication:context.publication||'none',
+      });
+     }));
+    }
     if(id && !idPattern.test(id)) throw new ApiError(400,'Registro no válido.');
     if((req.method==='PATCH')!==Boolean(id)) throw new ApiError(405,'Método no permitido.');
     const input=validate(collection,await jsonBody(req),!id);
@@ -564,12 +595,42 @@ export function createStudioServer(options = {}) {
      }
      return send(res,{data:current});
     }
+    const concert=collection==='concerts';
+    const privateRecord=concert&&(!id||current?.status==='draft');
+    const draftOnly=privateRecord&&(input.status??current?.status??'draft')==='draft';
+    if(concert)historyContext.getStore().newOrDraft=privateRecord;
+    // A private draft is never a source of public translations. Preserve access, date and SEO checks.
+    async function saveDraft(fallback){
+     historyContext.getStore().savingDraft=true;
+     const draft=fallback?{...data,status:'draft'}:data;
+     await guardSeoChange(s.access,{record:{collection,id:sourceId,data:draft}});
+     const result=await upstream(config.cms,`/items/concerts${id?'/'+encodeURIComponent(id):''}`,s.access,req.method,draft);
+     concertLog('concert.draft_saved',{translation:fallback?'failed':'deferred'});
+     return send(res,{...result,translationDeferred:true,translationFailed:fallback},id?200:201);
+    }
+    if(draftOnly)return saveDraft(false);
     if(localizedFields[collection]) {
      const texts=await textsFor(s.access),status=input.status||current?.status||'draft';
-     const needsRepair=field=>{const key=recordTextKey(collection,sourceId,field),bundle=texts.filter(row=>row.key===key);return bundle.some(row=>row.source_hash)&&['es',...targetLocales].some(locale=>bundle.find(row=>row.locale===locale)?.source_hash!==sourceHash(input[field]));};
-     const sources=localizedFields[collection].filter(field=>typeof input[field]==='string'&&(input[field]!==current?.[field]||needsRepair(field))).map(field=>({key:recordTextKey(collection,sourceId,field),value:input[field],status}));
+     // Promotion by a status-only PATCH must also translate the stored draft fields.
+     const promoting=concert&&current?.status!=='published'&&status==='published';
+     const values=promoting?{...current,...input}:input;
+     const sources=[];
+     for(const field of localizedFields[collection]){
+      const value=values[field];
+      if(typeof value!=='string')continue;
+      const key=recordTextKey(collection,sourceId,field);
+      const bundle=texts.filter(row=>row.key===key);
+      const tracked=bundle.some(row=>row.source_hash);
+      const needsRepair=(promoting||tracked)&&['es',...targetLocales].some(locale=>bundle.find(row=>row.locale===locale)?.source_hash!==sourceHash(value));
+      if(value!==current?.[field]||needsRepair)sources.push({key,value,status});
+     }
      await guardSeoChange(s.access,{record:{collection,id:sourceId,data},texts:sources},texts,s);
-     const writes=await prepareSources(sources,texts,s.access);
+     let writes;
+     try{writes=await prepareSources(sources,texts,s.access);}
+     catch(error){
+      if(privateRecord&&historyContext.getStore().translationFailed&&(!id||Object.keys(input).some(k=>k!=='status')))return saveDraft(true);
+      throw error;
+     }
      // Store translations before changing their source; stale/partial bundles block publication.
      await persistTexts(writes,texts,s.access);
      if(current && input.status && input.status!==current.status) {
@@ -579,7 +640,9 @@ export function createStudioServer(options = {}) {
      }
     }else await guardSeoChange(s.access,{record:{collection,id:sourceId,data}},undefined,s);
     const result=await upstream(config.cms,`/items/${collection}${id?'/'+encodeURIComponent(id):''}`,s.access,req.method,data);
-    return send(res,await publishSaved(result,(data.status||current?.status)==='published'||current?.status==='published'),id?200:201);
+    const saved=await publishSaved(result,(data.status||current?.status)==='published'||current?.status==='published');
+    if(concert)historyContext.getStore().publication=saved.publication?.phase==='error'?'error':saved.publication?'requested':'none';
+    return send(res,saved,id?200:201);
    });
    if(path==='/api/upload' && req.method==='POST') {
     await requireWrite(s.access,'directus_files','create');

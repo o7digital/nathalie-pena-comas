@@ -479,3 +479,85 @@ test('concert end dates validate against the stored date on partial updates and 
  assert.deepEqual(writes().map(c=>JSON.parse(c.body)),[{end_date:'2028-02-27'},{end_date:'2028-03-10'},{end_date:null}]);
  assert(writes().every(c=>c.method==='PATCH'&&c.path==='/items/concerts/concert-fixture'&&c.authorization==='Bearer private-access'));
 });
+
+async function concertFixture(t, options={}) {
+ const log=[];
+ const studio=await setup(t,{...options,concertLog:line=>log.push(JSON.parse(line))});
+ const {cookie}=await studio.login();
+ const save=(input,id='')=>studio.request('/api/content/concerts'+(id?'/'+id:''),{
+  method:id?'PATCH':'POST',headers:{Cookie:cookie,Origin:studio.origin,'Content-Type':'application/json'},
+  body:JSON.stringify(input)
+ });
+ const writes=()=>studio.calls.filter(c=>c.path.startsWith('/items/')&&c.method!=='GET');
+ return {...studio,log,save,writes};
+}
+const fixtureDate='2027-06-21';
+test('private concert survives a translator outage without publishing or fabricating translations',async t=>{
+ let published=0;
+ const ctx=await concertFixture(t,{translate:async()=>{throw Error('offline')},
+  publication:{enqueue:async()=>{published++;return {}},stop(){}}});
+ const res=await ctx.save({title:'Ensayo privado',date:fixtureDate,status:'draft'});
+ assert.equal(res.status,201);
+ assert.equal((await res.json()).translationDeferred,true);
+ assert.deepEqual(ctx.writes().map(x=>x.path),['/items/concerts']);
+ assert.equal(JSON.parse(ctx.writes()[0].body).status,'draft');
+ assert.equal(ctx.texts.length,0);assert.equal(published,0);
+ assert.deepEqual(ctx.log.map(x=>x.event),['concert.draft_saved','concert.response']);
+ assert.equal(ctx.log[0].requestId,res.headers.get('x-studio-request-id'));
+ assert(!JSON.stringify(ctx.log).includes('Ensayo privado'));
+});
+test('a status-only promotion translates saved concert data before publishing',async t=>{
+ const ctx=await concertFixture(t,{record:{id:'c1',title:'Recital',date:fixtureDate,venue:'Teatro',status:'draft'}});
+ const res=await ctx.save({status:'published'},'c1');
+ assert.equal(res.status,200);
+ assert.equal(ctx.texts.length,22);
+ assert(ctx.texts.every(r=>r.status==='published'));
+ assert.equal(ctx.texts.find(r=>r.locale==='fr'&&r.key.endsWith(':title')).value,'fr: Recital');
+ assert.deepEqual(ctx.writes().map(r=>r.path),['/items/site_texts','/items/concerts/c1']);
+});
+test('a failed concert promotion remains private and logs only safe details',async t=>{
+ const ctx=await concertFixture(t,{record:{id:'c1',title:'Dato privado',date:fixtureDate,status:'draft'},
+  translate:async()=>{throw Object.assign(new Error('secret-1234'),{kind:'insufficient_quota',providerStatus:429})}});
+ const res=await ctx.save({status:'published'},'c1'),message=(await res.json()).error;
+ assert.equal(res.status,503);assert.match(message,/borrador/);
+ assert(message.includes(res.headers.get('x-studio-request-id')));
+ assert.equal(ctx.log[0].kind,'insufficient_quota');assert.equal(ctx.log[0].providerStatus,429);
+ assert.equal(ctx.log.at(-1).status,503);
+ assert.doesNotMatch(JSON.stringify([ctx.log,message]),/secret-1234|Dato privado|private-access|@example/);
+ assert.equal(ctx.writes().length,0);
+});
+test('failed direct publication automatically writes one private concert',async t=>{
+ const ctx=await concertFixture(t,{translate:async()=>{throw Error('offline')}});
+ const item={title:'Canto',date:fixtureDate};
+ const res=await ctx.save({...item,status:'published'});
+ assert.equal(res.status,201);assert.equal((await res.json()).translationFailed,true);
+ assert.equal(ctx.writes().length,1);
+ assert.equal(JSON.parse(ctx.writes()[0].body).status,'draft');
+});
+test('a published concert is not demoted on a translation error',async t=>{
+ const ctx=await concertFixture(t,{record:{id:'c1',title:'Original',date:fixtureDate,status:'published'},
+  translate:async()=>{throw Error('offline')}});
+ const res=await ctx.save({title:'Cambio'},'c1');
+ assert.equal(res.status,503);
+ assert.match((await res.json()).error,/se conserva/);
+ assert.deepEqual(ctx.writes(),[]);
+});
+test('draft guard retains date validation, write permissions and logging correlation',async t=>{
+ const ctx=await concertFixture(t,{readOnly:true});
+ const r=await ctx.save({title:'Sin acceso',date:fixtureDate,status:'draft'});
+ assert.equal(r.status,403);assert.equal(ctx.writes().length,0);
+ const r2=await ctx.save({title:'Sin fecha',date:'2027-02-29',status:'draft'});
+ assert.equal(r2.status,400);assert.equal(ctx.writes().length,0);
+ assert.deepEqual(ctx.log.filter(x=>x.event==='concert.response').map(x=>x.status),[403,400]);
+ assert.notEqual(ctx.log[0].requestId,ctx.log.at(-1).requestId);
+});
+test('translation outage keeps edits on the same draft and never queues publication',async t=>{
+ const ctx=await concertFixture(t,{record:{id:'c1',title:'Antes',date:fixtureDate,status:'draft'},
+  translate:async()=>{throw Error('offline')}});
+ const res=await ctx.save({title:'Después',status:'published'},'c1');
+ assert.equal(res.status,200);
+ assert.equal((await res.json()).translationFailed,true);
+ assert.deepEqual(ctx.writes().map(x=>x.path),['/items/concerts/c1']);
+ assert.deepEqual(JSON.parse(ctx.writes()[0].body),{title:'Después',status:'draft'});
+ assert.equal(ctx.log.at(-1).publication,'none');
+});
