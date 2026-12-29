@@ -29,7 +29,7 @@ try{
    return route.fulfill({status:request.method()==='POST'?201:200,json:{data:{id:'manual-fixture',...data}}});
   }
   const fixtures={
-   '/api/config':{preview:'https://preview.example.test/es/',translationReady:true},'/api/session':{name:'Calendar fixture'},'/api/site-map':siteMap,
+   '/api/config':{preview:'https://preview.example.test/es/',translationReady:true},'/api/session':{name:'Calendar fixture',email:'calendar@example.test'},'/api/site-map':siteMap,
    '/api/content':{content:{concerts:rows,gallery:[],albums:[],videos:[],site_images:[],site_texts:[]}},
   };
   return route.fulfill({status:fixtures[path]?200:404,json:fixtures[path]||{error:'Unexpected fixture route'}});
@@ -144,6 +144,31 @@ try{
  assert.equal(await past.locator('.agenda-short').textContent(),'Archivo');
  await page.locator('[data-new-date="2026-11-18"]').click();assert.equal(await page.locator('#event-day').isVisible(),true);assert.equal(await page.locator('#event-month').isVisible(),true);assert.equal(await page.locator('#event-year').isVisible(),true);
  await page.screenshot({path:'/tmp/nathalie-agenda-studio-mobile-editor.png',fullPage:true});await page.locator('#cancel-editor').click();
+ // Reopen a published record after a failed translation and a full reload.
+ rows.find(row=>row.id==='manual-fixture').status='published';
+ await page.setViewportSize({width:1500,height:1000});
+ async function reopen(){
+  await page.reload();
+  await page.locator('[data-agenda-view=list]').click();
+  await page.locator('#agenda-period').selectOption('all');
+  await page.locator('[data-edit=manual-fixture]').click();
+ }
+ await reopen();
+ await page.locator('#editor [name=title]').fill('Edición pendiente');
+ await page.locator('#editor [name=city]').fill('Madrid');
+ failNext=true;
+ await page.locator('#editor-form [type=submit]').click();
+ await page.locator('#editor-error').filter({hasText:'copia local'}).waitFor();
+ assert.equal(writes.length,2);
+ page.once('dialog',dialog=>dialog.accept());
+ await reopen();
+ assert.equal(await page.locator('#editor [name=title]').inputValue(),'Edición pendiente');
+ assert.equal(await page.locator('#editor [name=city]').inputValue(),'Madrid');
+ assert.equal(await page.locator('#editor [name=status]').inputValue(),'published');
+ await page.locator('#editor-form [type=submit]').click();
+ await page.locator('#editor').waitFor({state:'hidden'});
+ assert.equal(writes.length,3);
+ assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('studio:concert:'))),false);
  assert.deepEqual(errors,[]);assert.deepEqual(rows.slice(0,official.events.length).map(({sort,status,...row})=>row),official.events);
  console.log(JSON.stringify({manualCalendar:'passed',months:true,yearBoundary:true,manualCreation:true,manualEditing:true,invalidDateBlocked:true,failedSavePreserved:true,keyboard:true,mobile:true,existingEventsPreserved:official.events.length,isolatedWrites:writes.length}));
 }finally{await browser.close();server.closeAllConnections();server.close();}

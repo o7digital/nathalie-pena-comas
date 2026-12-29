@@ -317,11 +317,45 @@ function findRow(collection,id){return state.data[collection]?.find(row=>String(
 function field(label,name,value,type='text',extra=''){const kind=guidanceFor({collection:state.editor.collection,id:state.editor.id,field:name});return `<label class="guided-field" data-editing-kind="${kind}">${label} ${guidanceBadge(kind)}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${extra}></label>`;}
 function select(label,name,value,choices){return `<label>${label}<select name="${name}">${choices.map(([key,text])=>`<option value="${key}" ${key===value?'selected':''}>${text}</option>`).join('')}</select></label>`;}
 function editorPhoto(){return `<div data-editing-kind="media" class="editor-photo ${state.editorImage?'':'empty'}" id="editor-photo">${guidanceBadge('media')}${state.editorImage?`<img src="/api/image/${encodeURIComponent(state.editorImage)}?w=960" alt="Vista previa de la imagen">`:''}<button type="button" class="button" data-action="editor-upload">${state.editorImage?'Subir otra fotografía':'Subir fotografía desde mi dispositivo'}</button><p class="media-upload-help">JPG, PNG, WebP o AVIF · Hasta 25 MB${state.editor?.collection==='videos'?' · Portada del vídeo':''}.</p></div>`;}
+// Keep a failed edit separate from both the public record and the CMS draft list.
+function concertRecoveryKey(collection,id){
+ if(collection!=='concerts'||!id||!state.session?.email)return null;
+ return 'studio:concert:'+encodeURIComponent(state.session.email)+':'+id;
+}
+function recoverConcert(key,row){
+ if(!key)return;
+ try{
+  const raw=localStorage.getItem(key);
+  const copy=JSON.parse(raw);
+  if(!copy)return;
+  const changed=Object.keys(copy.data).some(field=>(row[field]??'')!==(copy.original[field]??''));
+  const warning=changed?' La ficha ha cambiado desde entonces. Revisa todos los campos antes de guardar.':'';
+  if(!confirm('Hay cambios sin confirmar en este navegador.'+warning+' ¿Recuperarlos para revisarlos? Cancelar muestra la versión del Studio.'))return;
+  for(const field of ['title','date','end_date','ensemble','venue','city','ticket_status','url','status']){
+   if(Object.hasOwn(copy.data,field))row[field]=copy.data[field];
+  }
+  return raw;
+ }catch{toast('No se pudo leer la copia local de la actuación.',true);}
+}
+function protectConcertEdit(key,original,data){
+ const value=JSON.stringify({original:Object.fromEntries(Object.keys(data).map(field=>[field,original[field]])),data});
+ try{
+  const previous=localStorage.getItem(key);
+  if(previous&&previous!==state.editor.recovered&&!confirm('Hay otra copia pendiente. ¿Reemplazarla con estos cambios y guardar?'))return {cancelled:true};
+  localStorage.setItem(key,value);
+  state.editor.recovered=value;
+  return {saved:true,clear(){
+   // A later edit in another tab must survive this response.
+   try{if(localStorage.getItem(key)===value)localStorage.removeItem(key);}catch{}
+  }};
+ }catch{return {saved:false};}
+}
 function openEditor(id=null,explicitCollection=null,selectedDate=null){
  const collection=explicitCollection||collectionFor[route()],row=id?{...findRow(collection,id)}:{};
  if(seoLocks({collection,id}).length){toast('Este contenido está fijado en SEO. Desbloquea la sección para modificarlo.',true);return;}
  if(id)for(const field of ['title','detail','credit','ensemble','venue','city']){const key=targetKey({collection,id,field});if(Object.hasOwn(state.recordDrafts,key))row[field]=state.recordDrafts[key];}
- state.editor={collection,id};state.editorImage=(id?state.photoDrafts[`${collection}:${id}`]:null)||imageId(row)||'';
+ const recovered=recoverConcert(concertRecoveryKey(collection,id),row);
+ state.editor={collection,id,recovered};state.editorImage=(id?state.photoDrafts[`${collection}:${id}`]:null)||imageId(row)||'';
  $('#editor-eyebrow').textContent=labels[collection];$('#editor-title').textContent=collection==='concerts'?(id?'Editar actuación':'Nueva actuación'):(id?'Cada detalle cuenta.':'Algo nuevo empieza aquí.');$('#editor-error').textContent='';
  let html='<p class="editor-help">Verde: todos los textos, títulos y listas se editan haciendo clic. Azul: fotos y vídeos. El rojo se reserva a los ajustes SEO y a las secciones fijadas.</p>';
  if(collection==='videos')html+=videoUploadUI.open(row);else videoUploadUI.reset();
@@ -346,13 +380,21 @@ function openEditor(id=null,explicitCollection=null,selectedDate=null){
 function youtubeId(value){const raw=value.trim();if(/^[A-Za-z\d_-]{11}$/.test(raw))return raw;try{const url=new URL(raw);if(['youtube.com','www.youtube.com','m.youtube.com','youtu.be'].includes(url.hostname)){const id=url.hostname==='youtu.be'?url.pathname.split('/')[1]:url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).at(-1);if(/^[A-Za-z\d_-]{11}$/.test(id||''))return id;}}catch{}throw new Error('Revisa el enlace de YouTube.');}
 async function saveEditor(event){
  event.preventDefault();if(editorSaving||editorPhotoBusy||videoUploadUI.isBusy())return;if(state.editor.collection==='concerts'){syncDateFields(event.currentTarget);if(!event.currentTarget.reportValidity())return;}const button=$('#editor-form button[type=submit]');editorSaving=true;button.disabled=true;button.textContent=state.editor.collection==='concerts'&&event.currentTarget.elements.status?.value==='draft'?'Guardando borrador…':'Guardando y traduciendo…';$('#editor-error').textContent='';
+ let recovery;
  try{
   const {collection,id}=state.editor;const data=Object.fromEntries(new FormData(event.currentTarget));
   if(collection==='concerts'&&!data.end_date)data.end_date=null;
   if(['gallery','albums','videos','site_images'].includes(collection)){if(!state.editorImage)throw new Error('Selecciona una fotografía para este contenido.');data.image=state.editorImage;}
   if(collection==='videos'){Object.assign(data,videoUploadUI.data(event.currentTarget));if(data.source_type==='youtube')data.youtube_id=youtubeId(data.youtube_id);}
   for(const control of event.currentTarget.querySelectorAll('input,textarea,select,button'))control.disabled=true;
+  const key=concertRecoveryKey(collection,id);
+  if(key){
+   const original=findRow(collection,id);
+   if(original.status==='published'||state.editor.recovered)recovery=protectConcertEdit(key,original,data);
+   if(recovery?.cancelled)return;
+  }
   const saved=await api(`/api/content/${collection}${id?'/'+encodeURIComponent(id):''}`,{method:id?'PATCH':'POST',body:data});
+  recovery?.clear?.();
   if(id)for(const [field,value]of Object.entries(data)){const key=targetKey({collection,id,field});if(state.recordDrafts[key]===value)delete state.recordDrafts[key];if(field==='image'&&state.photoDrafts[`${collection}:${id}`]===value)delete state.photoDrafts[`${collection}:${id}`];}
   if(collection==='concerts'){state.agendaMonth=data.date.slice(0,7);state.agendaPeriod='all';}
   $('#editor').close();
@@ -360,7 +402,7 @@ async function saveEditor(event){
   if(saved.translationFailed){toast('No se pudo traducir. Tu actuación se guardó como borrador privado. Ábrela y vuelve a publicar para reintentar.',true,true);return;}
   if(saved.translationDeferred){toast('Borrador privado guardado. Se traducirá al publicar.');return;}
   toast(state.config.publication?.enabled?(data.status==='draft'?'Borrador guardado. Solo visible en tu Studio.':'Cambios guardados. Espera unos minutos y luego verifica.'):(collection==='concerts'?'Actuación guardada. Pulsa «Actualizar vista previa» para actualizar la agenda de revisión.':'Cambios guardados. Tu contenido está en buenas manos.'));
- }catch(error){$('#editor-error').textContent=error.message;}finally{editorSaving=false;for(const control of $('#editor-form').querySelectorAll('input,textarea,select,button'))control.disabled=false;button.innerHTML='Guardar cambios <span>↗</span>';if($('#editor').open&&state.editor?.collection==='videos')videoUploadUI.mounted();}
+ }catch(error){$('#editor-error').textContent=error.message+(recovery?.saved?' Hay una copia local. Abre esta actuación con la misma cuenta en este navegador para recuperarla y volver a guardar.':recovery?' No se pudo crear una copia local. No cierres esta ventana. Copia tus cambios antes de salir.':'');}finally{editorSaving=false;for(const control of $('#editor-form').querySelectorAll('input,textarea,select,button'))control.disabled=false;button.innerHTML='Guardar cambios <span>↗</span>';if($('#editor').open&&state.editor?.collection==='videos')videoUploadUI.mounted();}
 }
 async function uploadFile(file){return uploadPhoto(file,{onProgress:progress=>toast(`Subiendo fotografía… ${progress}%`,false,true)});}
 async function uploadPhotos(files){
